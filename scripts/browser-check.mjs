@@ -220,6 +220,16 @@ try {
   await journey.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
   await journey.goto(addr);await journey.waitForFunction(()=>!document.querySelector('#view-table').disabled);
   assert((await journey.locator('#panel').boundingBox()).height<=100);
+  const mapPins=()=>journey.locator('#pins .pin').evaluateAll(nodes=>nodes.map(el=>({key:el.dataset.key,x:parseFloat(el.style.left),y:parseFloat(el.style.top)})));
+  const visiblePin=journey.locator('#pins .pin:not(.group)').first();
+  await visiblePin.waitFor();const beforePin=await mapPins(),pinId=await visiblePin.getAttribute('data-key');
+  await visiblePin.tap();await journey.locator('.pin.chosen[data-key="'+pinId+'"]').waitFor();
+  assert.deepEqual((await mapPins()).map(p=>p.key),beforePin.map(p=>p.key));
+  await journey.locator('#dismiss-peek').tap();
+  await journey.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+  const afterPin=await mapPins();
+  assert.deepEqual(afterPin.map(p=>p.key),beforePin.map(p=>p.key));
+  assert(afterPin.every((p,i)=>Math.abs(p.x-beforePin[i].x)<1&&Math.abs(p.y-beforePin[i].y)<1),'Clearing a visible pin restores the same map landmarks');
   await journey.locator('#sheet-table').click();await journey.locator('#close-table').click();
   assert.equal(await journey.locator('#pins [data-key*=jeju]').count(),0);
   await journey.locator('#fit').click();await journey.locator('.pin.group').first().waitFor();

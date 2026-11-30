@@ -46,9 +46,9 @@ function writeURL() {
   for(const key of keys) {if(values[key])url.searchParams.set(key,values[key]);else url.searchParams.delete(key);}
   history.replaceState(history.state,'',url);
 }
-function setSheet(mode) {
+function setSheet(mode,previousView) {
   const previous=panel.dataset.sheet;
-  const camera=mobile.matches&&previous!==mode?map?.captureVisibleView():null;
+  const camera=mobile.matches&&previous!==mode?(previousView??map?.captureVisibleView()):null;
   if(mode==='peek'&&selected&&['expanded','detail'].includes(previous)){
     const scroll=dialog.querySelector('.detail-scroll'),match=scroll?.querySelector('[data-matched-show]');
     const bounds=scroll?.getBoundingClientRect(),row=match?.getBoundingClientRect();
@@ -177,6 +177,8 @@ function paintDetails() {
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null) {
+  const mapTap=pinKey && mobile.matches;
+  const previousView=mapTap?map.captureVisibleView():null;
   const fromTable=comparison.open;
   if(fromTable)setComparison(false);
   if(!dialog.open){
@@ -197,10 +199,9 @@ function show(t,push=true,pinKey=null) {
   resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
-  const mapTap=pinKey && mobile.matches;
-  setSheet(mapTap?'peek':'detail');
+  setSheet(mapTap?'peek':'detail',previousView);
   if(mapTap)resumeDetail=null;
-  map.focusVenue(t);
+  map.focusVenue(t,{keepVisible:mapTap&&pinKey===t.id});
   $(mapTap?'#list-toggle':'.close').focus({preventScroll:true});
 }
 function leave() {

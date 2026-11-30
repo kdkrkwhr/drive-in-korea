@@ -670,3 +670,18 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:11:45Z	published-program	run	0cff6eb	b28d54d83b8fb39f	exit 0, 0.3 s	holds
 2026-11-30T10:11:46Z	comparison	run	0cff6eb	c1a9046a1c7a1880	exit 0, 0.3 s	holds
 2026-11-30T10:11:46Z	journey	sync	0cff6eb	1fdd742a8d2494ba	Recorded a paired Naver tap/click sequence, measurement of the dock subtitle, and four simulations of safe areas in search, map, detail, pin and comparison.	holds
+2026-11-30T10:15:35Z	state	run	4d86689	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:15:35Z	transitions	run	4d86689	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:15:35Z	preconditions	run	4d86689	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:15:36Z	postconditions	run	4d86689	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:15:36Z	invariants	run	4d86689	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:15:36Z	liveness	run	4d86689	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:15:36Z	system	run	4d86689	17c56b02feb35906	exit 0, 0.1 s	holds
+2026-11-30T10:15:36Z	visit	run	4d86689	c9f943cfac8a6705	exit 0, 0.1 s	holds
+2026-11-30T10:15:36Z	journey	run	4d86689	248190d27384522a	exit 0, 28.8 s	holds
+2026-11-30T10:16:05Z	refresh	run	4d86689	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:16:05Z	forecast	run	4d86689	6de08527db2c4e15	exit 0, 0.3 s	holds
+2026-11-30T10:16:06Z	movie-metadata	run	4d86689	7f4ef09ff9fdb2e0	exit 0, 0.4 s	holds
+2026-11-30T10:16:06Z	published-program	run	4d86689	b28d54d83b8fb39f	exit 0, 0.4 s	holds
+2026-11-30T10:16:06Z	comparison	run	4d86689	c1a9046a1c7a1880	exit 0, 0.4 s	holds
+2026-11-30T10:16:07Z	journey	sync	4d86689	248190d27384522a	Three public Naver viewports retained the same adjacent pins on opening a visible marker and the original screen coordinates on clearing it. Browser verification checks the same behavior on the fallback map.	holds
