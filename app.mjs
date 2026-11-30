@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,escapeHtml as e} from './model.mjs?v=02faff741a8d';
-import {facetCount} from './project-search.mjs?v=02faff741a8d';
-import {details} from './detail-view.mjs?v=02faff741a8d';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=02faff741a8d';
-import {observeMinute} from './minute-clock.mjs?v=02faff741a8d';
-import {setupMap} from './map-engine.mjs?v=02faff741a8d';
-import {comparisonRows} from './table-view.mjs?v=02faff741a8d';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,escapeHtml as e} from './model.mjs?v=f6eaa929a69e';
+import {facetCount} from './project-search.mjs?v=f6eaa929a69e';
+import {details} from './detail-view.mjs?v=f6eaa929a69e';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=f6eaa929a69e';
+import {observeMinute} from './minute-clock.mjs?v=f6eaa929a69e';
+import {setupMap} from './map-engine.mjs?v=f6eaa929a69e';
+import {comparisonRows} from './table-view.mjs?v=f6eaa929a69e';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -73,7 +73,7 @@ function labelSheet(mode){
   const sessions=mode==='detail'?dialog.querySelectorAll('.showtimes li').length:0;
   const label={compact:'극장 목록',peek:selected?.name,expanded:'지도 넓게 보기',detail:sessions?'전체 '+sessions+'회 보기':'상세 펼치기'}[mode];
   $('#sheet-label').textContent=label;
-  $('#list-toggle').setAttribute('aria-label',mode==='compact'?'극장 목록 펼치기':mode==='peek'?label+' 상세 다시 보기':label);
+  $('#list-toggle').setAttribute('aria-label',mode==='compact'?'극장 목록 펼치기':mode==='peek'?label+' 상세 보기':label);
   if(mode==='compact')$('#list-toggle').setAttribute('aria-describedby','dock-remaining');
   else if(mode==='peek'||mode==='detail')$('#list-toggle').setAttribute('aria-describedby','dock-session');
   else $('#list-toggle').removeAttribute('aria-describedby');
@@ -111,11 +111,12 @@ function switchView(open) {
 function sheetGesture(expand) {
   const mode=panel.dataset.sheet;
   if(!selected)setSheet(expand?'expanded':'compact');
-  else if(expand)setSheet(mode==='peek'?resumeDetail?.mode||'detail':'expanded');
+  else if(expand)setSheet((mode==='peek'&&resumeDetail?.mode)||'expanded');
   else setSheet(mode==='expanded'?'detail':'peek');
   if(selected)map.focusVenue(selected);
 }
 function collapseMapSheet() {
+  if(mobile.matches&&selected&&panel.dataset.sheet==='peek'){dismissPin();return;}
   if(!mobile.matches || !['expanded','detail'].includes(panel.dataset.sheet))return;
   setSheet(selected?'peek':'compact');
   $('#list-toggle').focus({preventScroll:true});
@@ -196,11 +197,11 @@ function show(t,push=true,pinKey=null) {
   resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
-  const shortMapTap=pinKey && mobile.matches && innerHeight<=500;
-  setSheet(shortMapTap?'peek':'detail');
-  if(shortMapTap)resumeDetail=null;
+  const mapTap=pinKey && mobile.matches;
+  setSheet(mapTap?'peek':'detail');
+  if(mapTap)resumeDetail=null;
   map.focusVenue(t);
-  $(shortMapTap?'#list-toggle':'.close').focus({preventScroll:true});
+  $(mapTap?'#list-toggle':'.close').focus({preventScroll:true});
 }
 function leave() {
   if(!selected)return;
@@ -463,13 +464,20 @@ function handleControls(event){
 panel.addEventListener('click',handleControls);
 comparison.addEventListener('click',handleControls);
 $('#view-table').onclick=$('#sheet-table').onclick=()=>switchView(true);
-function focusSearch(event){
-  event?.preventDefault();
+function clearSelectionHere(){
   if(selected){
     const camera=map.capture(),url=new URL(location.href);clearVenue(url);
     history.replaceState(null,'',url);leave();
     map.restore({...camera,reframe:null},null);
   }
+}
+function dismissPin(){
+  clearSelectionHere();setSheet('compact');$('#list-toggle').focus({preventScroll:true});
+}
+$('#dismiss-peek').onclick=dismissPin;
+function focusSearch(event){
+  event?.preventDefault();
+  clearSelectionHere();
   if(mobile.matches&&!comparison.open)setSheet('expanded');
   form.q.focus({preventScroll:true});
 }
