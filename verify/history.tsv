@@ -592,3 +592,66 @@ ts	id	event	commit	hash	note	result
 2026-11-30T09:51:49Z	published-program	run	9aab8cb	b28d54d83b8fb39f	exit 0, 0.3 s	holds
 2026-11-30T09:51:49Z	comparison	run	9aab8cb	c1a9046a1c7a1880	exit 0, 0.3 s	holds
 2026-11-30T09:51:50Z	journey	sync	9aab8cb	f22355dc1bc6c6a1	Four new film/date/price-context tests and two clock-driven browser modes check filtering, exact titles, URL encoding and retention of keyboard focus at expiration.	holds
+2026-11-30T10:00:06Z	state	run	71a9b38	ae582c1b25fdf071	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	transitions	run	71a9b38	ae582c1b25fdf071	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	preconditions	run	71a9b38	ae582c1b25fdf071	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	postconditions	run	71a9b38	ae582c1b25fdf071	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	invariants	run	71a9b38	ae582c1b25fdf071	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	liveness	run	71a9b38	ae582c1b25fdf071	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	system	run	71a9b38	33fd37acfb48c73e	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	visit	run	71a9b38	cdc43216ff4983bf	exit 0, 0.1 s	holds
+2026-11-30T10:00:06Z	journey	run	71a9b38	c3066d65b1cb8bba	exit 0, 28 s	holds
+2026-11-30T10:00:34Z	refresh	run	71a9b38	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:00:35Z	forecast	run	71a9b38	a9d27c4129b46919	exit 0, 0.3 s	holds
+2026-11-30T10:00:35Z	movie-metadata	run	71a9b38	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:00:36Z	published-program	run	71a9b38	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:00:36Z	comparison	run	71a9b38	c1a9046a1c7a1880	exit 0, 0.3 s	holds
+2026-11-30T10:00:37Z	state	sync	71a9b38	ae582c1b25fdf071	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:37Z	transitions	sync	71a9b38	ae582c1b25fdf071	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:37Z	preconditions	sync	71a9b38	ae582c1b25fdf071	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:37Z	postconditions	sync	71a9b38	ae582c1b25fdf071	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:38Z	invariants	sync	71a9b38	ae582c1b25fdf071	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:38Z	liveness	sync	71a9b38	ae582c1b25fdf071	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:38Z	system	sync	71a9b38	33fd37acfb48c73e	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:39Z	visit	sync	71a9b38	cdc43216ff4983bf	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:39Z	journey	sync	71a9b38	c3066d65b1cb8bba	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:00:40Z	forecast	sync	71a9b38	a9d27c4129b46919	Checked new date-pinned show invitations with two screenings of the same film, mobile map return, schedules and open/closed sheet geometry.	holds
+2026-11-30T10:02:18Z	state	run	71a9b38	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	transitions	run	71a9b38	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	preconditions	run	71a9b38	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	postconditions	run	71a9b38	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	invariants	run	71a9b38	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	liveness	run	71a9b38	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	system	run	71a9b38	17c56b02feb35906	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	visit	run	71a9b38	c9f943cfac8a6705	exit 0, 0.1 s	holds
+2026-11-30T10:02:19Z	journey	run	71a9b38	3bd520dc54aae335	exit 0, 26.4 s	holds
+2026-11-30T10:02:46Z	refresh	run	71a9b38	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:02:46Z	forecast	run	71a9b38	6de08527db2c4e15	exit 0, 0.3 s	holds
+2026-11-30T10:02:46Z	movie-metadata	run	71a9b38	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:02:47Z	published-program	run	71a9b38	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:02:47Z	comparison	run	71a9b38	c1a9046a1c7a1880	exit 0, 0.3 s	holds
+2026-11-30T10:02:48Z	state	sync	71a9b38	39b6f60194564795	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:48Z	transitions	sync	71a9b38	39b6f60194564795	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:48Z	preconditions	sync	71a9b38	39b6f60194564795	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:49Z	postconditions	sync	71a9b38	39b6f60194564795	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:49Z	invariants	sync	71a9b38	39b6f60194564795	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:49Z	liveness	sync	71a9b38	39b6f60194564795	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:49Z	system	sync	71a9b38	17c56b02feb35906	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:50Z	visit	sync	71a9b38	c9f943cfac8a6705	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:50Z	journey	sync	71a9b38	3bd520dc54aae335	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:02:50Z	forecast	sync	71a9b38	6de08527db2c4e15	Checked landscape comparison return, same-time double features, explicit invitation across midnight, manual-copy selection and late-night one-tap tomorrow on 320px.	holds
+2026-11-30T10:05:22Z	state	run	e617e37	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	transitions	run	e617e37	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	preconditions	run	e617e37	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	postconditions	run	e617e37	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	invariants	run	e617e37	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	liveness	run	e617e37	39b6f60194564795	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	system	run	e617e37	17c56b02feb35906	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	visit	run	e617e37	c9f943cfac8a6705	exit 0, 0.1 s	holds
+2026-11-30T10:05:23Z	journey	run	e617e37	0450ea7f29b787ca	exit 0, 26.1 s	holds
+2026-11-30T10:05:49Z	refresh	run	e617e37	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:05:50Z	forecast	run	e617e37	6de08527db2c4e15	exit 0, 0.3 s	holds
+2026-11-30T10:05:50Z	movie-metadata	run	e617e37	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:05:50Z	published-program	run	e617e37	b28d54d83b8fb39f	exit 0, 0.4 s	holds
+2026-11-30T10:05:51Z	comparison	run	e617e37	c1a9046a1c7a1880	exit 0, 0.4 s	holds
+2026-11-30T10:05:52Z	journey	sync	e617e37	0450ea7f29b787ca	Mobile pin selection opens a 57px summary. One tap displays full details, Back restores a grouped pin, and the original query survives map and table returns.	holds

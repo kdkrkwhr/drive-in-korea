@@ -215,7 +215,15 @@ try {
   assert.equal(await journey.locator('.chip-row [aria-pressed=true]').count(),0);
   const group=journey.locator('.pin.group').first();
   const key=await group.getAttribute('data-key');
-  await group.click();await journey.locator('.cluster-venue').first().click();await journey.goBack();
+  await group.click();await journey.locator('.cluster-venue').first().click();
+  assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'peek');
+  assert((await journey.locator('#panel').boundingBox()).height<70);
+  const chosenName=await journey.locator('#detail h2').textContent();
+  assert.equal(await journey.locator('#sheet-label').innerText(),chosenName);
+  await journey.locator('#list-toggle').tap();
+  assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'expanded');
+  assert(await journey.locator('#detail .actions').isVisible());
+  await journey.goBack();
   await journey.waitForFunction(k=>document.activeElement?.dataset.key===k,key);
   await journey.locator('#sheet-search').click();assert(await journey.locator('#query').evaluate(el=>el===document.activeElement));
   await journey.locator('#more').click();await journey.locator('[data-value="제주"]').click();
