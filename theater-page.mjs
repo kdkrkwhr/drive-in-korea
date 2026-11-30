@@ -1,7 +1,7 @@
-import {observeMinute} from './minute-clock.mjs?v=8925ab387ced';
-import {copyAddress,handlePosterError} from './detail-format.mjs?v=8925ab387ced';
-import {details} from './detail-view.mjs?v=8925ab387ced';
-import {koreaDay} from './model.mjs?v=8925ab387ced';
+import {observeMinute} from './minute-clock.mjs?v=85d205a34bea';
+import {copyAddress,handlePosterError} from './detail-format.mjs?v=85d205a34bea';
+import {details} from './detail-view.mjs?v=85d205a34bea';
+import {koreaDay} from './model.mjs?v=85d205a34bea';
 const article=document.querySelector('article[data-id]');
 article.addEventListener('error',handlePosterError,true);
 let venue=JSON.parse(document.querySelector('#venue-data').textContent);

@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped} from './model.mjs?v=8925ab387ced';
+import {escapeHtml as e, labels, isStopped} from './model.mjs?v=85d205a34bea';
 
 const paths = {
   table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>',

@@ -1,9 +1,9 @@
-import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=8925ab387ced';
-import {details} from './detail-view.mjs?v=8925ab387ced';
-import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=8925ab387ced';
-import {observeMinute} from './minute-clock.mjs?v=8925ab387ced';
-import {setupMap} from './map-engine.mjs?v=8925ab387ced';
-import {comparisonRows} from './table-view.mjs?v=8925ab387ced';
+import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=85d205a34bea';
+import {details} from './detail-view.mjs?v=85d205a34bea';
+import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=85d205a34bea';
+import {observeMinute} from './minute-clock.mjs?v=85d205a34bea';
+import {setupMap} from './map-engine.mjs?v=85d205a34bea';
+import {comparisonRows} from './table-view.mjs?v=85d205a34bea';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -11,14 +11,14 @@ const comparison=$('#table-view'), tableRows=$('#compare-rows'), results=$('#com
 const modeSwitch=$('.view-switch'), extraOptions=$('#filter-options'), recoveryBox=$('#recovery');
 dialog.addEventListener('error',handlePosterError,true);
 list.addEventListener('error',handlePosterError,true);
-const keys=['q','region','suv','booking','food','tonight','stopped'];
-const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영',stopped:'휴업·폐업'};
+const keys=['q','region','suv','booking','food','tonight'];
+const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영'};
 const options={
   region:[['호남','호남만'],['제주','제주만']],
   suv:[['yes','제한 없음'],['conditional','조건부 가능'],['no','입장 불가'],['unknown','미확인']],
-  booking:[['onsite','현장 발권']],food:[['conditional','조건부 반입'],['no','반입 불가']],stopped:[['on','휴업·폐업 포함']]
+  booking:[['onsite','현장 발권']],food:[['conditional','조건부 반입'],['no','반입 불가']]
 };
-const labels={region:'세부 권역',suv:'SUV 입장',booking:'발권',food:'외부 음식',stopped:'운영 상태'};
+const labels={region:'세부 권역',suv:'SUV 입장',booking:'발권',food:'외부 음식'};
 $('#filter-options').innerHTML=Object.entries(options).map(([key,items])=>'<fieldset><legend>'+labels[key]+'</legend>'+items.map(([value,label])=>'<button type="button" data-filter="'+key+'" data-value="'+value+'" aria-pressed="false">'+label+'</button>').join('')+'</fieldset>').join('');
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 let theaters=[],map,selected,saved,returnFocus,lastMinute,nearby=null,values={};
@@ -138,7 +138,6 @@ function readLocation() {
 }
 function controls(){
   $('#query-clear').hidden=!values.q;
-  $('#exclude-stopped').checked=!values.stopped;
   document.querySelectorAll('[data-filter]').forEach(button=>{
     const {filter,value}=button.dataset;
     const active=(values[filter]||'')===value || (value==='호남·제주'&&['호남','제주'].includes(values.region));
@@ -149,7 +148,7 @@ function controls(){
 }
 function recovery(visible){
   const box=$('#recovery');box.hidden=visible.length>0;if(box.hidden)return;
-  const priority=['q','tonight','suv','booking','food','region','stopped'].filter(k=>values[k]);
+  const priority=['q','tonight','suv','booking','food','region'].filter(k=>values[k]);
   const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''})))||priority[0];
   const region=values.region||'전국';
   let message='현재 조건에 맞는 극장이 없습니다.',action='전체 조건 해제';
@@ -184,7 +183,7 @@ function render({clockOnly=false}={}){
     $('#compare-date').textContent=day.slice(0,4)+'년 '+dateLabel(day)+' 기준';
     if(rowId)[...tableRows.querySelectorAll('[data-venue="'+CSS.escape(rowId)+'"] a')].find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
   }
-  controls();recovery(visible);map?.update(visible,Object.keys(values).some(k=>k!=='stopped'),day,clockOnly);
+  controls();recovery(visible);map?.update(visible,Object.keys(values).length>0,day,clockOnly);
   if(selected)paintDetails();
 }
 $('#near').onclick=()=>{
@@ -217,7 +216,6 @@ panel.addEventListener('click',handleControls);
 comparison.addEventListener('click',handleControls);
 $('#view-table').onclick=()=>switchView(true);
 $('#view-map').onclick=()=>switchView(false);
-$('#exclude-stopped').onchange=event=>updateFilter('stopped',event.target.checked?'':'on');
 $('#compare-sort').onchange=()=>{results.scrollTop=0;render({clockOnly:true});};
 comparison.addEventListener('cancel',event=>{event.preventDefault();switchView(false);});
 tableRows.addEventListener('click',event=>{

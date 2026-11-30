@@ -1,13 +1,14 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels} from './model.mjs?v=8925ab387ced';
-import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=8925ab387ced';
+import {activeWeather,currentSchedule,escapeHtml as e,labels} from './model.mjs?v=85d205a34bea';
+import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=85d205a34bea';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
 
 function program(t,info,day) {
-  const {shows,status}=currentSchedule(t,day);
+  const {shows,status,reason}=currentSchedule(t,day);
   if(!shows.length) {
-    const text=info.kind==='stopped'?info.status:status==='none'?'오늘 상영 없음':'극장 문의';
+    const reasons={undatedProgram:'게시 시간표 · 날짜 미표기',noDirectoryMatch:'통합전산망 지점 미확인',noDatedProgram:'오늘 회차 미확인',sourceError:'시간표 연결 실패'};
+    const text=info.kind==='stopped'?info.status:status==='none'?'오늘 상영 없음':reasons[reason]||'극장 문의';
     return '<span class="compare-muted">'+e(text)+'</span>';
   }
   return '<ol class="compare-program">'+[...shows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
