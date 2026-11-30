@@ -28,15 +28,19 @@ export async function districtTheater(url, names, load) {
   return selected.href;
 }
 
+const scheduleTitle=title=>titleKey(title).replace(/[,，:：·]/g,'');
+
+export function includesShows(official, operator) {
+  return operator.every(row=>official.some(k=>k.time===row.time&&scheduleTitle(k.title)===scheduleTitle(row.title)));
+}
+
 // Keep operator times on a disagreement. Add new films and extra sessions of a film
 // only if KOBIS also lists every operator time for that film.
 export function additionalShows(operator, official) {
-  const key=title=>titleKey(title).replace(/[,，:：·]/g,'');
   return official.filter(row=>{
-    const matches=operator.filter(r=>key(r.title)===key(row.title));
-    return !matches.some(r=>r.time===row.time)&&matches.every(r=>
-      official.some(k=>key(k.title)===key(r.title)&&k.time===r.time));
-  }).map(row=>({...row,title:operator.find(r=>key(r.title)===key(row.title))?.title??row.title}));
+    const matches=operator.filter(r=>scheduleTitle(r.title)===scheduleTitle(row.title));
+    return !matches.some(r=>r.time===row.time)&&includesShows(official,matches);
+  }).map(row=>({...row,title:operator.find(r=>scheduleTitle(r.title)===scheduleTitle(row.title))?.title??row.title}));
 }
 
 // The public form selects the venue on GET, then requests its schedule for one KST business date.

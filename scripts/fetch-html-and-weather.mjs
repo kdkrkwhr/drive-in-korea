@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {koreaDay} from '../model.mjs';
 import {getWeather} from './weather.mjs';
-import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from './kobis.mjs';
+import {additionalShows,districtTheater,includesShows,kobisLookup,kobisSchedule,kobisSchedulePage} from './kobis.mjs';
 import {feedUrl,operatorProgram} from './operator-schedules.mjs';
 import {plainText,extractEvents,gwangjuShows,yongbongsanShows,uniqueRows,acceptsEvidence,evidencedFields,jangheungShows,movieDetail,yongbongsanMetadata} from './schedules.mjs';
 import {validate} from './validate.mjs';
@@ -116,16 +116,18 @@ async function collect(t){
   let schedule=operator;
   if(t.kobisUrl&&!['paused','closed'].includes(t.operation)){
     const kobis=await checkKobis(t,prior?.kobis);
-    const additions=operator.status==='none'?[]:additionalShows(operator.shows,kobis.shows);
+    const reconfirmed=operator.lastAttemptFailedAt&&kobis.status==='listed'&&!kobis.lastAttemptFailedAt&&includesShows(kobis.shows,operator.shows);
+    const operatorRows=reconfirmed?[]:operator.shows;
+    const additions=operator.status==='none'?[]:additionalShows(operatorRows,kobis.shows);
     if(additions.length){
       const rows=await Promise.all(additions.map(enrichMovie));
-      const hasOperator=operator.shows.length>0;
+      const hasOperator=operatorRows.length>0;
       schedule={date:day,status:'confirmed',source:hasOperator?operator.source:kobis.url,
         checkedAt:hasOperator?operator.checkedAt:kobis.checkedAt,
-        shows:uniqueRows([...operator.shows,...rows],prior?.shows),
+        shows:uniqueRows([...operatorRows,...rows],prior?.shows),
         ...(hasOperator?{evidenceUrl:kobis.url}:{}),
         ...(hasOperator&&operator.noticeUrl?{noticeUrl:operator.noticeUrl}:{}),
-        ...(kobis.lastAttemptFailedAt||operator.lastAttemptFailedAt?{lastAttemptFailedAt:checkedAt}:{})};
+        ...(kobis.lastAttemptFailedAt||(hasOperator&&operator.lastAttemptFailedAt)?{lastAttemptFailedAt:checkedAt}:{})};
     }else if(!operator.shows.length&&!operator.listedShows?.length&&!['none','unpublished'].includes(operator.status)
       &&(!t.scheduleUrl||operator.reason==='sourceError')&&kobis.checkedAt){
       schedule={date:day,status:'unavailable',source:kobis.url,checkedAt:kobis.checkedAt,shows:[],
