@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=590b50f8904f';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath} from './detail-format.mjs?v=590b50f8904f';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=c9967c21439a';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath} from './detail-format.mjs?v=c9967c21439a';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -88,7 +88,10 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const screeningAction=selection?.shared&&matched&&selection.status?'다른 회차 보기':
     supplemental||(selection?.shared&&!matched)?'회차 확인':null;
   const filmLabel=selection?.shared?'공유한 회차':'검색한 영화';
-  const missingFilm=selection&&!matched?'<p class="missing-film">'+e([selection.time,selection.title].filter(Boolean).join(' '))+' · 이 날짜에 확인된 회차 없음</p>':'';
+  const missingStart=selection?.shared&&program.shows.length?
+    selection.title+' · 공유한 '+selection.time+' 회차를 확인할 수 없어요. 다른 상영시간을 확인해 주세요.':
+    [selection?.time,selection?.title].filter(Boolean).join(' ')+' · 이 날짜에 확인된 회차 없음';
+  const missingFilm=selection&&!matched?'<p class="missing-film">'+e(missingStart)+'</p>':'';
   const matchingFilms=new Set(program?.shows);
   const rowContext={day,next:info.next,now,match:matched,schedule:s,interactive:!staticPage,invited:selection?.shared};
   const rows=ordered.map((row,index)=>{

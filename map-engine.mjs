@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=590b50f8904f';
-import {naverKey} from './runtime-config.mjs?v=590b50f8904f';
+import {koreaDay, visitInfo} from './model.mjs?v=c9967c21439a';
+import {naverKey} from './runtime-config.mjs?v=c9967c21439a';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -227,11 +227,21 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const view=viewport();
     return view.w<260 || view.h<310 ? 9 : 10;
   }
+  const pixelsAtLevel=(level,latitude)=>256*2**level/(360*Math.cos(latitude*Math.PI/180));
+  function centerGeography(x,y,pixelsPerDegree){
+    if(native){
+      const level=Math.round(Math.log2(pixelsPerDegree/pixelsAtLevel(0,y)));
+      centerOn(x,y,Math.max(native.getMinZoom?.()||5,Math.min(native.getMaxZoom?.()||20,level)),true);
+    }else{
+      const area=viewport();
+      regionalMoved=true;centerOn(x,y,pixelsPerDegree/Math.min(area.w/3.85,area.h/5.8));
+    }
+  }
   function focusSeoul(){
     const level=homeLevel();
     if(native){centerOn(seoul.lon,seoul.lat,level,true);return;}
     const view=viewport(),base=Math.min(view.w/3.85,view.h/5.8);
-    const pixelsPerDegree=256*2**level/(360*Math.cos(seoul.lat*Math.PI/180));
+    const pixelsPerDegree=pixelsAtLevel(level,seoul.lat);
     centerOn(seoul.lon,seoul.lat,pixelsPerDegree/base);
   }
   function focusResults(){
@@ -365,8 +375,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';
       background.textContent='네이버 지도 다시 연결';loadRegionalAtlas();
       if(center){
-        const view=viewport(),scale=256*2**level/(360*Math.cos(center.lat()*Math.PI/180));
-        regionalMoved=true;centerOn(center.lng(),center.lat(),scale/Math.min(view.w/3.85,view.h/5.8));
+        centerGeography(center.lng(),center.lat(),pixelsAtLevel(level,center.lat()));
       }else drawSoon();
     }
     function showTiles(){
@@ -376,10 +385,8 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       if(signature!==preparedView){
         preparedView=signature;preparingTiles=true;native=provider;
         try{
-          if(regionalMoved){
-            const level=Math.round(Math.log2(geometry().scale*360*Math.cos(lat*Math.PI/180)/256));
-            centerOn(lon,lat,Math.max(native.getMinZoom?.()||5,Math.min(native.getMaxZoom?.()||20,level)),true);
-          }else reframe();
+          if(regionalMoved)centerGeography(lon,lat,geometry().scale);
+          else reframe();
         }finally{native=null;preparingTiles=false;}
         cancelAnimationFrame(preparedFrame);
         preparedFrame=requestAnimationFrame(()=>{preparedFrame=null;showTiles();});
@@ -471,6 +478,16 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const [x,y]=focusPoint(viewport());
     return projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-surface.clientWidth/2,center.y+y-surface.clientHeight/2));
   }
+  function restoreCamera(view){
+    if(!view)return false;
+    if(view.native===Boolean(native)){
+      if(!native)regionalMoved=true;
+      centerOn(view.lon,view.lat,view.scale);return true;
+    }
+    if(!view.visible)return false;
+    const {x,y,pixelsPerDegree}=view.visible;
+    centerGeography(x,y,pixelsPerDegree);return true;
+  }
   focusSeoul();
   return {
     closeGroup,
@@ -490,16 +507,16 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     },
     capture(){
       const country=reframe===fit;
-      if(!native)return {lon,lat,scale:zoom,native:false,reframe,country};
-      const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true,reframe,country};
+      if(!native)return {lon,lat,scale:zoom,native:false,reframe,country,visible:{x:lon,y:lat,pixelsPerDegree:geometry().scale}};
+      const p=native.getCenter(),anchor=visibleNativeCenter()||p,level=native.getZoom();
+      return {lon:p.lng(),lat:p.lat(),scale:level,native:true,reframe,country,visible:{x:anchor.lng(),y:anchor.lat(),pixelsPerDegree:pixelsAtLevel(level,anchor.lat())}};
     },
     restore(view,key){
       focusKey=key||null;
       selectedVenue=null;closeGroup();
       reframe=view?.reframe||(view?.country?fit:focusResults);
       sheet.toggleAttribute('data-country',reframe===fit);
-      if(view && view.native===Boolean(native))centerOn(view.lon,view.lat,view.scale);
-      else {reframe();drawSoon();}
+      if(!restoreCamera(view)){reframe();drawSoon();}
     },
     around(coords,t){
       closeGroup();
@@ -518,15 +535,18 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
         const atlasLimit=Math.min(view.w,view.h)/(1.2*base);
         centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.min(Math.max(zoom,2.2),atlasLimit),true,true);
       };
-      if(position&&position.native===Boolean(native)){
-        reframe=centerVenue;sheet.toggleAttribute('data-country',Boolean(position.country));
-        centerOn(position.lon,position.lat,position.scale);return;
+      if(restoreCamera(position)){
+        reframe=centerVenue;sheet.toggleAttribute('data-country',Boolean(position.country));return;
       }
       if(keepVisible){
         paint();
-        if(pins.querySelector('.pin.chosen')){reframe=centerVenue;return;}
+        if(pins.querySelector('.pin.chosen')){
+          // The folded preview shares the browsing camera even when the tile provider changes.
+          if(!native)regionalMoved=true;
+          reframe=centerVenue;return;
+        }
       }
-      useView(centerVenue);
+      regionalMoved=false;useView(centerVenue);
     },
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
