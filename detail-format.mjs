@@ -1,9 +1,10 @@
-import {escapeHtml as e, labels} from './model.mjs?v=fdda9d4d40ee';
+import {escapeHtml as e, labels} from './model.mjs?v=72f6173d2740';
 
 const paths = {
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   car:'<path d="m5 10 1.7-4h10.6l1.7 4M4 10h16v8H4zM7 18v2m10-2v2M7 14h2m6 0h2"/>',
   film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16m10-16v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
+  slate:'<path d="m3 8 16-5 1 4-16 5zM7 7l3 3m2-5 3 3M4 12h16v8H4z"/>',
   locate:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
   fit:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
   layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
@@ -50,15 +51,18 @@ export function card(t,info) {
     ${tags?'<div class="tags">'+tags+'</div>':''}</a>`;
 }
 export async function copyAddress(button) {
-  const status=button.parentElement.querySelector('[role=status]');
+  const hero=button.closest('.venue-hero'), status=hero.querySelector('[role=status]');
   try {
     if(!navigator.clipboard?.writeText) throw Error();
     await navigator.clipboard.writeText(button.dataset.copy);
     status.textContent='주소를 복사했습니다.';
   } catch {
-    const node=button.parentElement.querySelector('.street');
+    const node=hero.querySelector('.street');
     const range=document.createRange();range.selectNodeContents(node);
     const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
     status.textContent='선택한 주소를 복사해 주세요.';
   }
+}
+export function handlePosterError(event) {
+  if (event.target.matches?.('img.film-art')) event.target.hidden = true;
 }

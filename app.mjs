@@ -1,11 +1,12 @@
-import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=fdda9d4d40ee';
-import {details} from './detail-view.mjs?v=fdda9d4d40ee';
-import {icon,card,dateLabel,copyAddress} from './detail-format.mjs?v=fdda9d4d40ee';
-import {observeMinute} from './minute-clock.mjs?v=fdda9d4d40ee';
-import {setupMap} from './map-engine.mjs?v=fdda9d4d40ee';
+import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=72f6173d2740';
+import {details} from './detail-view.mjs?v=72f6173d2740';
+import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=72f6173d2740';
+import {observeMinute} from './minute-clock.mjs?v=72f6173d2740';
+import {setupMap} from './map-engine.mjs?v=72f6173d2740';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
+dialog.addEventListener('error',handlePosterError,true);
 const keys=['q','region','suv','booking','food','tonight','stopped'];
 const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영',stopped:'휴업·폐업'};
 const options={
