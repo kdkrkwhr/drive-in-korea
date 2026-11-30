@@ -1,9 +1,11 @@
 import {observeMinute} from './minute-clock.mjs';
+import {copyAddress} from './detail-format.mjs';
 import {details} from './detail-view.mjs';
 import {koreaDay} from './model.mjs';
 const article=document.querySelector('article[data-id]');
 let venue=JSON.parse(document.querySelector('#venue-data').textContent);
 let previous;
+article.addEventListener('click',event=>{const button=event.target.closest('[data-copy]');if(button)copyAddress(button);});
 function render(){
   const day=koreaDay();
   const minute=Math.floor(Date.now()/60000);

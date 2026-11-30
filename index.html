@@ -1,54 +1,53 @@
 <!doctype html>
 <html lang="ko">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#163137">
-  <meta name="description" content="전국 자동차극장을 지도에서 찾고 상영시간, 차량 입장 조건, 저녁 날씨와 길찾기를 확인하세요.">
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#104f44">
+  <meta name="description" content="전국 자동차극장을 지도에서 찾고 오늘의 영화, 입장 조건과 저녁 날씨를 확인하세요.">
   <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
   <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css"><!-- canonical -->
 </head>
 <body class="map-app">
-<a class="skip" href="#explore">극장 찾기로 이동</a>
-<header class="mast">
-  <a class="identity" href="./"><img src="./assets/cinema-icon.png" alt="" width="34" height="34"><h1>전국 자동차극장 지도</h1></a>
-  <details class="guide" id="guide"><summary>이용 안내</summary><div class="guide-content">
-    <section id="sources"><h2>자료 안내</h2><p>지도 핀을 선택하면 상영시간과 입장 조건이 열립니다. 등록 자료만 있는 극장은 방문 전 운영 여부를 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section>
-    <!-- directory -->
-  </div></details>
-</header>
-<main class="workspace" id="explore">
-  <section class="toolbar" aria-label="극장 검색과 필터">
-    <div class="rail-title"><h2>극장 찾기</h2><span id="day"></span></div>
-    <form id="filters" role="search">
-      <label class="search"><i class="glass" aria-hidden="true"></i><input type="search" name="q" aria-label="극장명 또는 지역 검색" placeholder="극장명 또는 지역 검색" autocomplete="off"></label>
-      <details id="filter-options"><summary>상세 필터<span id="filter-count"></span></summary><div class="filter-grid">
-        <label class="select"><span>권역</span><select name="region"><option value="">전국</option></select></label>
-        <label class="select"><span>차량</span><select name="suv"><option value="">전체</option><option value="admit">SUV 가능 · 조건부 포함</option><option value="yes">SUV 제한 없음</option><option value="conditional">SUV 조건부</option><option value="no">SUV 불가</option><option value="unknown">SUV 정책 미확인</option></select></label>
-        <label class="select"><span>발권</span><select name="booking"><option value="">전체</option><option value="online">온라인 예매</option><option value="onsite">현장 발권</option></select></label>
-        <label class="select"><span>반입</span><select name="food"><option value="">전체</option><option value="yes">외부 음식 가능</option><option value="conditional">조건부 허용</option><option value="no">반입 불가</option></select></label>
-        <label class="suspended"><input type="checkbox" name="stopped">휴업·폐업 포함</label>
-      </div></details>
-      <label class="tonight"><input type="checkbox" name="tonight" id="tonight">오늘 상영 확인</label>
-    </form>
-    <div id="chips" class="chips" aria-label="적용된 조건"></div>
-  </section>
-  <section class="directory" aria-label="극장 목록">
-    <div class="listhead"><strong>극장 목록 <span id="count" aria-live="polite"></span></strong><button type="button" id="list-toggle" aria-controls="list" aria-expanded="false">목록 열기</button></div>
-    <div id="list" class="list"><p class="empty">극장 목록을 불러오는 중입니다.</p></div>
-  </section>
-  <section class="map" aria-label="전국 자동차극장 위치 지도">
+<a class="skip" href="#query">극장 검색으로 이동</a>
+<main id="explore">
+  <section class="map" id="map" aria-label="전국 자동차극장 위치 지도">
     <div id="navermap" hidden></div><div id="atlasmap"><canvas aria-hidden="true"></canvas></div><div id="pins"></div>
+    <div class="map-tools" aria-label="지도 도구">
+      <button id="near" aria-label="내 주변 극장 보기" title="내 주변"><i data-icon="locate"></i><span>내 주변</span></button>
+      <button id="layer" aria-label="위성 지도로 전환" aria-pressed="false" disabled title="네이버 지도에서 위성 보기"><i data-icon="layers"></i><span>위성</span></button>
+      <button id="fit" aria-label="전국 지도 보기" title="전국 보기"><i data-icon="fit"></i><span>전국</span></button>
+      <div class="zoom"><button id="plus" aria-label="지도 확대"><i data-icon="plus"></i></button><button id="minus" aria-label="지도 축소"><i data-icon="minus"></i></button></div>
+    </div>
     <div id="cluster-panel" class="map-pop" aria-label="겹친 극장 목록" hidden></div>
-    <div id="recovery" class="map-pop recovery" hidden><p role="status"></p><div></div></div>
-    <div class="map-title"><i></i><span id="map-label">전국 위치도</span></div>
-    <div class="map-tools"><button id="fit" type="button" aria-label="전국 지도 보기" title="전국 보기">전국</button><button id="near" type="button" aria-label="내 주변 극장 보기">내 주변</button><button id="plus" type="button" aria-label="지도 확대">+</button><button id="minus" type="button" aria-label="지도 축소">−</button></div>
     <p id="location-note" role="status" hidden></p>
-    <details class="map-legend"><summary>핀 안내</summary><ul><li>● 오늘 상영 확인</li><li>◆ 운영 확인</li><li>◇ 운영 확인 필요</li><li>Ⅱ 휴업·폐업</li><li>숫자 · 인접 극장 수</li></ul></details>
-    <small class="credit" id="map-credit">지도 자료 · Natural Earth</small>
+    <details class="map-legend"><summary><i data-icon="layers"></i>핀 범례</summary><ul><li class="confirmed">오늘 상영</li><li class="open">운영 확인</li><li class="unknown">확인 필요</li><li class="stopped">휴업·폐업</li><li>숫자 · 인접 극장 수</li></ul></details>
+    <small class="credit"><span id="map-label">전국 위치도</span><span id="map-credit"> · Natural Earth</span></small>
   </section>
-  <dialog id="detail" aria-label="극장 상세"><button class="close" type="button" aria-label="상세 닫기">×</button><div id="detail-content"></div></dialog>
+  <section class="panel" id="panel" aria-label="극장 탐색" data-sheet="compact">
+    <button class="handle" id="list-toggle" aria-label="패널 펼치기" aria-expanded="false" aria-controls="browse detail"><span></span></button>
+    <div id="browse">
+      <header class="mast"><a class="identity" href="./"><img src="./assets/cinema-icon.png" alt="" width="40" height="40"><h1>드라이브인 코리아</h1></a><button type="button" id="guide-open" aria-label="이용 안내" title="이용 안내"><i data-icon="info"></i></button></header>
+      <form id="filters" role="search">
+        <div class="search"><i data-icon="search"></i><input type="search" id="query" name="q" aria-label="극장명·지역·영화 제목 검색" placeholder="극장명, 지역, 영화 제목 검색" autocomplete="off"><button type="button" id="query-clear" aria-label="검색어 지우기" hidden>×</button></div>
+        <div class="chip-row" aria-label="주요 필터">
+          <button type="button" data-filter="tonight" data-value="on" id="tonight" aria-pressed="false" title="오늘 회차가 확인된 극장"><i data-icon="film"></i>오늘 상영중</button>
+          <button type="button" data-filter="suv" data-value="admit" aria-pressed="false" title="조건부 입장 포함" aria-label="SUV 가능, 조건부 입장 포함">SUV 가능</button>
+          <button type="button" data-filter="booking" data-value="online" aria-pressed="false">온라인 예매</button>
+          <button type="button" data-filter="food" data-value="yes" aria-pressed="false">외부음식 가능</button>
+        </div>
+        <div class="region-row" aria-label="권역 선택"><button type="button" data-filter="region" data-value="" aria-pressed="true">전체</button><button type="button" data-filter="region" data-value="수도권">수도권</button><button type="button" data-filter="region" data-value="충청">충청</button><button type="button" data-filter="region" data-value="강원">강원</button><button type="button" data-filter="region" data-value="영남">영남</button><button type="button" data-filter="region" data-value="호남·제주">호남·제주</button></div>
+      </form>
+      <div class="result-head"><h2>극장 목록 <span id="count" aria-live="polite"></span></h2><button type="button" id="more" aria-controls="filter-options" aria-expanded="false"><i data-icon="sliders"></i>필터 더보기<span id="filter-count"></span></button></div>
+      <div id="filter-options" hidden></div>
+      <div id="recovery" class="recovery" hidden><p role="status"></p><div></div></div>
+      <div id="list" class="list" aria-label="극장 목록"><p>극장 목록을 불러오는 중입니다.</p></div>
+    </div>
+    <dialog id="detail" aria-label="극장 상세"><div class="detail-nav"><button class="close" type="button"><i data-icon="back"></i>목록으로</button><span id="day"></span></div><div id="detail-content"></div></dialog>
+  </section>
 </main>
-<noscript><p class="no-js">지도 탐색에는 자바스크립트가 필요합니다. ‘이용 안내 → 전체 극장 페이지’에서 주소와 입장 조건을 확인하세요.</p></noscript>
+<dialog id="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">이용 안내</h2><button type="button" aria-label="이용 안내 닫기" id="guide-close">×</button></header>
+  <section id="sources"><p>지도에서 극장을 선택하면 오늘의 상영표와 차량 입장 조건을 볼 수 있습니다. 운영 정보가 미확인인 곳은 방문 전에 극장에 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section><!-- directory -->
+</dialog>
+<noscript><div class="no-js">극장별 주소와 입장 조건을 확인하세요.<!-- nojs-directory --></div></noscript>
 <script type="module" src="./app.mjs"></script>
 </body></html>

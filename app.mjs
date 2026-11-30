@@ -1,182 +1,198 @@
-import { koreaDay, matches, visitInfo, escapeHtml as e } from './model.mjs';
-import { details, dateLabel } from './detail-view.mjs';
-import { observeMinute } from './minute-clock.mjs';
-import { setupMap } from './map-engine.mjs';
+import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs';
+import {details} from './detail-view.mjs';
+import {icon,card,dateLabel,copyAddress} from './detail-format.mjs';
+import {observeMinute} from './minute-clock.mjs';
+import {setupMap} from './map-engine.mjs';
 
-const $ = selector => document.querySelector(selector);
-const form = $('#filters'), dialog = $('#detail'), list = $('#list'), guide = $('#guide');
-const filterNames = ['q','region','suv','booking','food','tonight','stopped'];
-const filterLabels = {q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'반입',tonight:'오늘 상영 확인',stopped:'휴업·폐업 포함'};
-let theaters=[], map, selected, saved, queuedFilters, returnFocus, lastMinute;
-let nearby = null;
-function filters() { return Object.fromEntries([...new FormData(form)].filter(([,value])=>value!=='')); }
-function applyFilters(values) {
-  for (const k of filterNames) {
-    const el=form.elements[k];
-    if(el.type==='checkbox') el.checked=!!values[k];
-    else el.value=values[k]||'';
-  }
+const $=selector=>document.querySelector(selector);
+const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
+const keys=['q','region','suv','booking','food','tonight','stopped'];
+const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영',stopped:'휴업·폐업'};
+const options={
+  region:[['호남','호남만'],['제주','제주만']],
+  suv:[['yes','제한 없음'],['conditional','조건부 가능'],['no','입장 불가'],['unknown','미확인']],
+  booking:[['onsite','현장 발권']],food:[['conditional','조건부 반입'],['no','반입 불가']],stopped:[['on','휴업·폐업 포함']]
+};
+const labels={region:'세부 권역',suv:'SUV 입장',booking:'발권',food:'외부 음식',stopped:'운영 상태'};
+$('#filter-options').innerHTML=Object.entries(options).map(([key,items])=>'<fieldset><legend>'+labels[key]+'</legend>'+items.map(([value,label])=>'<button type="button" data-filter="'+key+'" data-value="'+value+'" aria-pressed="false">'+label+'</button>').join('')+'</fieldset>').join('');
+document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
+let theaters=[],map,selected,saved,returnFocus,lastMinute,nearby=null,values={};
+const mobile=matchMedia('(max-width: 767px)');
+function apply(valuesToApply) {
+  values=Object.fromEntries(keys.filter(k=>valuesToApply[k]).map(k=>[k,valuesToApply[k]]));
+  form.q.value=values.q||'';
 }
-function updateUrl(values) {
+function writeURL() {
   const url=new URL(location.href);
-  for(const k of filterNames) { if(values[k]) url.searchParams.set(k,values[k]); else url.searchParams.delete(k); }
+  for(const key of keys) {if(values[key])url.searchParams.set(key,values[key]);else url.searchParams.delete(key);}
   history.replaceState(history.state,'',url);
 }
-function setExpanded(open) {
-  $('.directory').classList.toggle('expanded',open);
+function setSheet(mode) {
+  panel.dataset.sheet=mode;
+  const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
-  $('#list-toggle').textContent=open?'목록 접기':'목록 열기';
+  $('#list-toggle').setAttribute('aria-label',open?'패널 접기':'패널 펼치기');
+  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
+}
+function more(open) {
+  $('#more').setAttribute('aria-expanded',String(open));$('#filter-options').hidden=!open;
+  if(open&&mobile.matches)setSheet('expanded');
+}
+function sheetGesture(expand) {
+  setSheet(expand?'expanded':selected?'detail':'compact');
+  if(selected)map.focusVenue(selected);
+}
+function updateFilter(key,value) {
+  if(value)values[key]=value;else delete values[key];
+  if(key==='q')form.q.value=value||'';
+  list.scrollTop=0;writeURL();render();
 }
 function paintDetails() {
-  const container=$('#detail-content');
-  const href=container.contains(document.activeElement) ? document.activeElement.getAttribute('href') : null;
-  container.innerHTML=details(selected);
-  if(href) [...container.querySelectorAll('a')].find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
+  const box=$('#detail-content'),scroll=box.querySelector('.detail-scroll')?.scrollTop||0;
+  const active=box.contains(document.activeElement)?document.activeElement:null;
+  const target=active?.getAttribute('href');
+  box.innerHTML=details(selected);
+  box.querySelector('.detail-scroll').scrollTop=scroll;
+  if(target)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target)?.focus({preventScroll:true});
+  else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
   dialog.setAttribute('aria-label',selected.name);
 }
-function show(t, push=true, pinKey=null) {
-  if(!dialog.open) {
-    saved={camera:map.capture(),pinKey,scroll:list.scrollTop,expanded:$('.directory').classList.contains('expanded')};
+function show(t,push=true,pinKey=null) {
+  if(!dialog.open){
+    saved={camera:map.capture(),pinKey,scroll:list.scrollTop,sheet:panel.dataset.sheet,more:!$('#filter-options').hidden};
     returnFocus=document.activeElement;
   }
-  if(push) {
-    const u=new URL(location.href); u.searchParams.set('venue',t.id);
-    if(dialog.open) history.replaceState(history.state,'',u);
-    else history.pushState({cinemaDetail:true},'',u);
+  if(push){
+    const url=new URL(location.href);url.searchParams.set('venue',t.id);
+    if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
-  selected=t; paintDetails();
-  if(!dialog.open) dialog.show();
-  dialog.scrollTop=0; map.focusVenue(t);
-  $('.close').focus({preventScroll:true});
+  selected=t;$('#browse').hidden=true;paintDetails();
+  if(!dialog.open)dialog.show();
+  $('#detail-content .detail-scroll').scrollTop=0;
+  setSheet('detail');map.focusVenue(t);$('.close').focus({preventScroll:true});
 }
 function leave() {
   if(!selected)return;
-  selected=null; dialog.close();
+  selected=null;dialog.close();$('#browse').hidden=false;
   if(saved){
-    setExpanded(saved.expanded);
-    map.restore(saved.camera,saved.pinKey);
-    list.scrollTop=saved.scroll;
+    more(saved.more);setSheet(saved.sheet);map.restore(saved.camera,saved.pinKey);list.scrollTop=saved.scroll;
   }
-  const mapWillFocus=saved?.pinKey;
+  if(!saved?.pinKey) {
+    if(returnFocus?.isConnected&&returnFocus!==document.body)returnFocus.focus({preventScroll:true});
+    else form.q.focus({preventScroll:true});
+  }
   saved=null;
-  if(mapWillFocus)return;
-  if(returnFocus!==document.body && returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({preventScroll:true});
-  else if(getComputedStyle($('#list-toggle')).display!=='none') $('#list-toggle').focus({preventScroll:true});
-  else form.q.focus({preventScroll:true});
 }
 function closeDetail() {
-  if(history.state?.cinemaDetail) {history.back();return;}
-  const u=new URL(location.href);u.searchParams.delete('venue');history.replaceState(null,'',u);leave();
-  if(queuedFilters){applyFilters(queuedFilters);updateUrl(queuedFilters);queuedFilters=null;render();}
+  if(history.state?.cinemaDetail){history.back();return;}
+  const url=new URL(location.href);url.searchParams.delete('venue');history.replaceState(null,'',url);leave();
 }
 function readLocation() {
   const params=new URL(location.href).searchParams;
-  if(selected)leave();
-  const values=queuedFilters||Object.fromEntries(params);
-  applyFilters(values);
-  if(queuedFilters) {updateUrl(values);queuedFilters=null;}
-  render();
-  const t=theaters.find(item=>item.id===params.get('venue'));
-  if(t)show(t,false);
+  if(selected) leave();
+  apply(Object.fromEntries(params));render();
+  const venue=theaters.find(t=>t.id===params.get('venue'));if(venue)show(venue,false);
 }
-function sync() {
-  const values=filters();
-  if(selected){queuedFilters=values;closeDetail();return;}
-  updateUrl(values);render();
+function controls(){
+  $('#query-clear').hidden=!values.q;
+  document.querySelectorAll('[data-filter]').forEach(button=>{
+    const {filter,value}=button.dataset;
+    const active=(values[filter]||'')===value || (value==='호남·제주'&&['호남','제주'].includes(values.region));
+    button.setAttribute('aria-pressed',String(active));
+  });
+  const count=Object.keys(options).filter(k=>options[k].some(([v])=>v===values[k])).length;
+  $('#filter-count').textContent=count?' '+count:'';
 }
-function removeCondition(k) {
-  const el=form.elements[k]; if(!el)return;
-  if(el.type==='checkbox') el.checked=false; else el.value='';
-  sync();
-}
-function card(t,now) {
-  const info=visitInfo(t,now);
-  return `<a class="card" href="./theaters/${e(t.id)}/" data-id="${e(t.id)}"><span class="card-place">${e(t.city)}</span><h3>${e(t.name)}</h3><span class="state ${info.kind}">${e(info.status)}</span><span class="card-session">${e(info.summary)}</span>${t.suvNote?`<small class="car-note">${e(t.suvNote)}</small>`:''}</a>`;
-}
-function chips(values) {
-  $('#chips').innerHTML=Object.entries(values).filter(([k])=>k!=='q').map(([k,v])=>{
-    const label=form.elements[k].selectedOptions?.[0]?.textContent||filterLabels[k]||v;
-    return `<button data-remove="${e(k)}" aria-label="${e(label)} 해제">${e(label)} ×</button>`;
-  }).join('');
-}
-function recovery(values,visible) {
-  const panel=$('#recovery');panel.hidden=visible.length>0;
-  if(panel.hidden)return;
-  const region=values.region||'전국';
-  const compatible=k=>theaters.some(t=>matches(t,{...values,[k]:''}));
+function recovery(visible){
+  const box=$('#recovery');box.hidden=visible.length>0;if(box.hidden)return;
   const priority=['q','tonight','suv','booking','food','region','stopped'].filter(k=>values[k]);
-  const key=priority.find(compatible)||priority[0];
+  const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''})))||priority[0];
+  const region=values.region||'전국';
   let message='현재 조건에 맞는 극장이 없습니다.',action='전체 조건 해제';
   if(key==='q'){message='검색어에 맞는 극장이 없습니다.';action='검색어 지우기';}
-  else if(key==='tonight'){
-    message=region+'에서 오늘 회차가 확인된 극장이 없습니다.';
-    action=Object.keys(values).every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'오늘 상영 조건 해제';
-  }else if(key){action=filterLabels[key]+' 조건 해제';}
-  panel.querySelector('p').textContent=message;
-  panel.querySelector('div').innerHTML=`<button id="clear" ${key?'data-remove="'+e(key)+'"':'data-reset'}>${e(action)}</button>`+(priority.length>1?'<button data-reset>모두 해제</button>':'');
+  else if(key==='tonight'){message=region+'에서 오늘 회차가 확인된 극장이 없습니다.';action=priority.every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'오늘 상영 조건 해제';}
+  else if(key)action=names[key]+' 조건 해제';
+  box.innerHTML='<p role="status">'+e(message)+'</p><div><button id="clear" data-remove="'+e(key||'')+'">'+e(action)+'</button>'+(priority.length>1?'<button data-reset>모두 해제</button>':'')+'</div>';
 }
-function render({clockOnly=false}={}) {
-  const now=new Date(); lastMinute=Math.floor(now.getTime()/60000);
-  const values=filters(),day=koreaDay(now);
-  $('#day').textContent=dateLabel(day);
+function distance(t){
+  const rad=Math.PI/180;
+  return Math.sin((t.lat-nearby.latitude)*rad/2)**2+Math.cos(nearby.latitude*rad)*Math.cos(t.lat*rad)*Math.sin((t.lon-nearby.longitude)*rad/2)**2;
+}
+function render({clockOnly=false}={}){
+  const now=new Date(),day=koreaDay(now);lastMinute=Math.floor(now.getTime()/60000);
   const visible=theaters.filter(t=>matches(t,values,day));
-  if(nearby)visible.sort((a,b)=>distance(a)-distance(b));
-  const scroll=list.scrollTop;
-  const focused=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
-  list.innerHTML=visible.map(t=>card(t,now)).join('');list.scrollTop=scroll;
-  if(focused)list.querySelector('[data-id="'+CSS.escape(focused)+'"]')?.focus({preventScroll:true});
-  $('#count').textContent=visible.length+'곳';
-  $('#filter-count').textContent=Object.keys(values).filter(k=>!['q','tonight'].includes(k)).length||'';
-  chips(values); recovery(values,visible);
-  map?.update(visible,Object.keys(values).some(k=>k!=='stopped'),day,clockOnly);
+  const info=new Map(visible.map(t=>[t.id,visitInfo(t,now,day)]));
+  const order={confirmed:0,open:1,unknown:2,stopped:3};
+  visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
+  const scroll=list.scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
+  list.innerHTML=visible.map(t=>card(t,info.get(t.id))).join('');list.scrollTop=scroll;
+  if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
+  $('#count').textContent=visible.length+'곳';$('#day').textContent=dateLabel(day);
+  controls();recovery(visible);map?.update(visible,Object.keys(values).some(k=>k!=='stopped'),day,clockOnly);
   if(selected)paintDetails();
-}
-function distance(t) {
-  const radians=Math.PI/180;
-  const dlat=(t.lat-nearby.latitude)*radians,dlon=(t.lon-nearby.longitude)*radians;
-  return Math.sin(dlat/2)**2+Math.cos(nearby.latitude*radians)*Math.cos(t.lat*radians)*Math.sin(dlon/2)**2;
 }
 $('#near').onclick=()=>{
   const note=$('#location-note');note.hidden=false;
-  const failure=()=>{note.textContent='위치를 확인할 수 없어요. 상세 필터에서 권역을 선택하세요.';};
-  if(!navigator.geolocation){failure();return;}
+  const fail=()=>{note.textContent='위치를 확인할 수 없어요. 권역을 선택해 주세요.';};
+  if(!navigator.geolocation){fail();return;}
   note.textContent='현재 위치 확인 중…';
   navigator.geolocation.getCurrentPosition(({coords})=>{
-    nearby={latitude:coords.latitude,longitude:coords.longitude};render();
-    const match=theaters.filter(t=>matches(t,filters())).sort((a,b)=>distance(a)-distance(b))[0];
-    if(match){map.around(coords,match);note.textContent='현재 위치에서 가까운 순 · 직선거리 기준';}
+    nearby=coords;render();const first=theaters.filter(t=>matches(t,values)).sort((a,b)=>distance(a)-distance(b))[0];
+    if(first){map.around(coords,first);note.textContent='가까운 극장 순 · 직선거리 기준';}
     else note.textContent='이 조건에 맞는 극장이 없습니다.';
-  },failure,{timeout:8000,maximumAge:60000});
+  },fail,{timeout:8000,maximumAge:60000});
 };
-$('#list-toggle').onclick=()=>setExpanded(!$('.directory').classList.contains('expanded'));
-form.addEventListener('input',sync);
-form.addEventListener('submit',event=>{event.preventDefault();if(getComputedStyle($('#list-toggle')).display!=='none')setExpanded(true);});
-document.addEventListener('click',event=>{
-  const remove=event.target.closest('[data-remove]');
-  if(remove){removeCondition(remove.dataset.remove);form.q.focus({preventScroll:true});}
-  if(event.target.closest('[data-reset]')){form.reset();sync();form.q.focus({preventScroll:true});}
+form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
+form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){setSheet('expanded');form.q.blur();}});
+$('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
+$('#more').onclick=()=>more($('#filter-options').hidden);
+panel.addEventListener('click',event=>{
+  const button=event.target.closest('[data-filter]');
+  if(button){const {filter,value}=button.dataset;updateFilter(filter,values[filter]===value?'':value);return;}
+  const clear=event.target.closest('[data-remove]');
+  if(clear){updateFilter(clear.dataset.remove,'');return;}
+  if(event.target.closest('[data-reset]')){apply({});writeURL();render();return;}
+  const copy=event.target.closest('[data-copy]');if(copy)copyAddress(copy);
 });
 list.addEventListener('click',event=>{
   const a=event.target.closest('[data-id]');
   if(a&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();show(theaters.find(t=>t.id===a.dataset.id));}
 });
-$('.close').onclick=closeDetail;
-document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape')return;
-  if(guide.open){guide.open=false;guide.querySelector('summary').focus();}
-  else if(!$('#cluster-panel').hidden)map.closeGroup(true);
-  else if(dialog.open)closeDetail();
+const handle=$('#list-toggle');
+let dragStart=null,suppressClick=false;
+handle.addEventListener('pointerdown',event=>{dragStart=event.clientY;suppressClick=false;handle.setPointerCapture(event.pointerId);});
+handle.addEventListener('pointerup',event=>{
+  if(dragStart===null)return;
+  const delta=event.clientY-dragStart;
+  if(Math.abs(delta)>24){sheetGesture(delta<0);suppressClick=true;}
+  dragStart=null;
 });
-document.addEventListener('pointerdown',event=>{if(!guide.contains(event.target))guide.open=false;});
+handle.addEventListener('pointercancel',()=>{dragStart=null;});
+handle.onclick=()=>{if(!suppressClick)sheetGesture(panel.dataset.sheet!=='expanded');suppressClick=false;};
+let swipe=null;
+panel.addEventListener('touchstart',event=>{
+  if(!mobile.matches||event.target.closest('button,a,input')||event.touches.length!==1){swipe=null;return;}
+  const scroll=event.target.closest('.list,.detail-scroll,#filter-options');
+  const p=event.touches[0];swipe={x:p.clientX,y:p.clientY,atTop:!scroll||scroll.scrollTop<=0};
+},{passive:true});
+panel.addEventListener('touchend',event=>{
+  if(!swipe)return;const p=event.changedTouches[0],dy=p.clientY-swipe.y;
+  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(p.clientX-swipe.x)*1.5 && (dy<0||swipe.atTop))sheetGesture(dy<0);
+  swipe=null;
+},{passive:true});
+$('.close').onclick=closeDetail;
+$('#guide-open').onclick=()=>guide.showModal();$('#guide-close').onclick=()=>guide.close();
+guide.addEventListener('click',event=>{if(event.target===guide)guide.close();});
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape'||guide.open)return;
+  if(!$('#cluster-panel').hidden)map.closeGroup(true);else if(dialog.open)closeDetail();else if(!$('#filter-options').hidden){more(false);$('#more').focus();}
+});
+new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px')).observe(panel);
 window.addEventListener('popstate',()=>{if(map&&theaters.length)readLocation();});
-async function start() {
+async function start(){
   map=await setupMap(show);
-  const response=await fetch('./theater-data/latest.json');
-  if(!response.ok)throw Error(response.status);
-  theaters=(await response.json()).theaters;
-  for(const reg of [...new Set(theaters.map(t=>t.region))].sort())form.region.add(new Option(reg,reg));
-  readLocation();
+  const response=await fetch('./theater-data/latest.json');if(!response.ok)throw Error(response.status);
+  theaters=(await response.json()).theaters;setSheet('compact');readLocation();
 }
-const tick=()=>{if(theaters.length&&Math.floor(Date.now()/60000)!==lastMinute)render({clockOnly:true});};
-observeMinute(tick);
-start().catch(error=>{console.error(error);setExpanded(true);list.innerHTML='<p class="empty">목록을 불러오지 못했습니다. <a href="">다시 시도</a></p>';});
+observeMinute(()=>{if(theaters.length&&Math.floor(Date.now()/60000)!==lastMinute)render({clockOnly:true});});
+start().catch(error=>{console.error(error);list.innerHTML='<p class="empty">목록을 불러오지 못했습니다. <a href="">다시 시도</a></p>';});

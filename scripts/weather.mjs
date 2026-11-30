@@ -15,7 +15,7 @@ export function cycle(now){
   return {base_date:local.toISOString().slice(0,10).replaceAll('-',''),base_time:String(local.getUTCHours()).padStart(2,'0')+'00',issuedAt:local.toISOString().slice(0,19)+'+09:00'};
 }
 export function weatherFrom(items,day,issuedAt){
-  const hours=eveningSlots(day).map(at=>{const date=at.slice(0,10).replaceAll('-',''),time=at.slice(11).replace(':','');const pick=category=>{const row=items.find(v=>v.fcstDate===date&&v.fcstTime===time&&v.category===category);return row&&row.fcstValue!==''&&Number.isFinite(+row.fcstValue)?+row.fcstValue:null;};return {at,temp:pick('TMP'),pop:pick('POP')};}).filter(h=>h.temp!==null);return hours.length?{date:day,issuedAt,hours}:null;
+  const hours=eveningSlots(day).map(at=>{const date=at.slice(0,10).replaceAll('-',''),time=at.slice(11).replace(':','');const pick=category=>{const row=items.find(v=>v.fcstDate===date&&v.fcstTime===time&&v.category===category);return row&&row.fcstValue!==''&&Number.isFinite(+row.fcstValue)?+row.fcstValue:null;};const pty=pick('PTY'),sky=pick('SKY');const condition=pty===3?'snow':pty>0?'rain':sky===1?'clear':sky>=3?'cloud':null;return {at,temp:pick('TMP'),pop:pick('POP'),condition};}).filter(h=>h.temp!==null);return hours.length?{date:day,issuedAt,hours}:null;
 }
 export async function getWeather(t,now,key){
   if(key){
@@ -33,7 +33,11 @@ export function metForecast(properties,day){
   for(const entry of properties.timeseries){
     const at=new Date(Date.parse(entry.time)+9*3600000).toISOString().slice(0,16);
     const temp=entry.data.instant.details.air_temperature;
-    if(slots.includes(at)&&Number.isFinite(temp))hours.push({at,temp,pop:null,precip:entry.data.next_1_hours?.details?.precipitation_amount??null});
+    if(slots.includes(at)&&Number.isFinite(temp)){
+      const forecast=entry.data.next_1_hours,code=forecast?.summary?.symbol_code||'';
+      const condition=/snow|sleet/.test(code)?'snow':/rain|thunder/.test(code)?'rain':/cloud|fog/.test(code)?'cloud':/clearsky|fair/.test(code)?'clear':null;
+      hours.push({at,temp,condition,pop:forecast?.details?.probability_of_precipitation??null,precip:forecast?.details?.precipitation_amount??null});
+    }
   }
   return hours.length?{date:day,provider:'MET Norway',issuedAt:properties.meta.updated_at,hours}:null;
 }

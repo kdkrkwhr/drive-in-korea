@@ -1,0 +1,63 @@
+import {escapeHtml as e, labels} from './model.mjs';
+
+const paths = {
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
+  car:'<path d="m5 10 1.7-4h10.6l1.7 4M4 10h16v8H4zM7 18v2m10-2v2M7 14h2m6 0h2"/>',
+  film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16m10-16v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
+  locate:'<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/>',
+  fit:'<path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/>',
+  layers:'<path d="m12 3 9 5-9 5-9-5zM3 12l9 5 9-5M3 16l9 5 9-5"/>',
+  plus:'<path d="M5 12h14m-7-7v14"/>',minus:'<path d="M5 12h14"/>',
+  back:'<path d="m10 5-7 7 7 7m-7-7h17"/>',next:'<path d="m9 5 7 7-7 7"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.1"/>',
+  sliders:'<path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/>',
+  pin:'<path d="M19 10c0 5-7 11-7 11S5 15 5 10a7 7 0 1 1 14 0z"/><circle cx="12" cy="10" r="2"/>',
+  copy:'<rect x="8" y="8" width="12" height="13" rx="2"/><path d="M16 8V3H4v13h4"/>',
+  phone:'<path d="m5 3 4 1 1 5-2 2a13 13 0 0 0 5 5l2-2 5 1 1 4c-1 3-7 2-12-3S2 5 5 3z"/>',
+  radio:'<rect x="3" y="8" width="18" height="13" rx="3"/><path d="m5 8 12-5m-9 9h4m-4 4h4"/><circle cx="16" cy="15" r="2"/>',
+  ticket:'<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 7v2m0 3v1m0 3v1"/>',
+  cup:'<path d="m5 7 2 14h9l2-14M4 7h15M11 7l2-5h4"/>',
+  wallet:'<path d="M4 7V5l13-3v5m-13 0h16v13H4zM16 12h4v4h-4z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/>',
+  thermo:'<path d="M9 14V5a3 3 0 0 1 6 0v9a5 5 0 1 1-6 0Z"/><path d="M12 8v9"/>',
+  moon:'<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11z"/>',cloud:'<path d="M6 17a4 4 0 1 1 .5-8 6 6 0 0 1 11.5 1 3.5 3.5 0 0 1 0 7z"/>',snow:'<path d="M12 3v18m-8-14 16 10M4 17 20 7M9 5l3 3 3-3m-6 14 3-3 3 3"/>',
+  rain:'<path d="M6 14a4 4 0 1 1 1-8 6 6 0 0 1 11 2 3 3 0 0 1 0 6H6Zm1 3-1 3m6-3-1 3m6-3-1 3"/>',
+  external:'<path d="M13 4h7v7m0-7L10 14M9 5H4v15h15v-5"/>'
+};
+export function icon(name) {
+  return '<svg class="ico" aria-hidden="true" focusable="false" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+paths[name]+'</svg>';
+}
+export function dateLabel(day) {
+  return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(day+'T12:00:00+09:00'));
+}
+export function statusBadge(t,info) {
+  const title={confirmed:'오늘 상영',open:'운영 확인',unknown:'확인 필요',stopped:labels.operation[t.operation]}[info.kind];
+  return '<span class="state '+info.kind+'">'+e(title)+'</span>';
+}
+export function miniTags(t) {
+  const tags=[{yes:'SUV가능',conditional:'SUV조건부',no:'SUV불가'}[t.suv],
+    {online:'온라인예매',onsite:'현장발권',both:'예매·현장발권'}[t.booking],
+    {yes:'외부음식OK',conditional:'반입조건부',no:'음식반입불가'}[t.food]].filter(Boolean);
+  return tags.map(text=>'<span>#'+e(text)+'</span>').join('');
+}
+export function card(t,info) {
+  const street=t.address.split(/\s+/).slice(2).join(' ')||t.address;
+  const meta=[t.city,street,t.radio].filter(Boolean).join(' · ');
+  const tags=miniTags(t);
+  return `<a class="card" href="./theaters/${e(t.id)}/" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
+    <p class="card-meta">${e(meta)}</p>${info.next?'<p class="card-session">'+icon('clock')+' <b>'+e(info.next.time)+'</b> '+e(info.next.title)+'</p>':''}
+    ${tags?'<div class="tags">'+tags+'</div>':''}</a>`;
+}
+export async function copyAddress(button) {
+  const status=button.parentElement.querySelector('[role=status]');
+  try {
+    if(!navigator.clipboard?.writeText) throw Error();
+    await navigator.clipboard.writeText(button.dataset.copy);
+    status.textContent='주소를 복사했습니다.';
+  } catch {
+    const node=button.parentElement.querySelector('.street');
+    const range=document.createRange();range.selectNodeContents(node);
+    const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
+    status.textContent='선택한 주소를 복사해 주세요.';
+  }
+}

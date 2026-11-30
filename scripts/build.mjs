@@ -17,7 +17,7 @@ await cp('assets','dist/assets',{recursive:true});
 await cp('theater-data/latest.json','dist/theater-data/latest.json');
 const key=process.env.NAVER_MAPS_KEY||'';
 if(!/^[a-zA-Z0-9_-]{0,100}$/.test(key))throw Error('Invalid NAVER_MAPS_KEY');
-const modules = ['app.mjs','detail-view.mjs','map-engine.mjs','model.mjs','minute-clock.mjs','theater-page.mjs'];
+const modules = ['app.mjs','detail-view.mjs','detail-format.mjs','map-engine.mjs','model.mjs','minute-clock.mjs','theater-page.mjs'];
 const assets = new Map();
 for (const file of [...modules,'styles.css']) assets.set(file, await readFile(file,'utf8'));
 assets.set('runtime-config.mjs', 'export const naverKey = '+JSON.stringify(key)+';\n');
@@ -33,6 +33,7 @@ for (const [file, body] of assets) {
 let index=await readFile('index.html','utf8');
 const list=data.theaters.map(t=>`<li><a href="./theaters/${t.id}/">${e(t.name)}</a></li>`).join('');
 index=index.replace('<!-- canonical -->',`<link rel="canonical" href="${e(base.href)}">`).replace('<!-- directory -->',`<details class="static-index"><summary>전체 극장 페이지 · ${data.theaters.length}곳</summary><ul>${list}</ul></details>`);
+index = index.replace('<!-- nojs-directory -->', '<ul>'+list+'</ul>');
 index = index.replace('href="./styles.css"','href="./styles.css?v='+revision+'"')
   .replace('src="./app.mjs"','src="./app.mjs?v='+revision+'"');
 await writeFile('dist/index.html',index);

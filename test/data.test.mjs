@@ -20,6 +20,10 @@ test('unconfirmed, closed and unsubstantiated states cannot publish rows',()=>{
 });
 test('search and vehicle restrictions compose with booking and dated filter',()=>{
   assert(matches(venue,{q:'광주극장',region:'호남',suv:'admit',booking:'online',food:'yes',tonight:true},day));
+  assert(matches(venue,{q:'폭 설',region:'호남·제주'},day));
+  assert(matches({...venue,region:'제주'},{region:'호남·제주'},day));
+  assert(!matches(venue,{q:'폭설'},'2026-12-01'));
+  assert(!matches(venue,{q:'폭설',region:'수도권'},day));
   assert(!matches(venue,{tonight:true},'2026-12-01'));assert(!matches(venue,{suv:'no'},day));
 });
 test('operator-specific date ranges and matching weekdays bind the correct notice and showtimes',()=>{
@@ -55,4 +59,3 @@ test('catalog and latest agree on every permanent record; stored input validates
   assert.deepEqual(data.theaters.map(({schedule,weather,...fixed})=>fixed),catalog);
   assert.throws(()=>validate({...data,theaters:[data.theaters[0],data.theaters[0]]}));
 });
-
