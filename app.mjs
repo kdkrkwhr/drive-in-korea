@@ -1,9 +1,9 @@
-import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=29b72f0301ee';
-import {details} from './detail-view.mjs?v=29b72f0301ee';
-import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=29b72f0301ee';
-import {observeMinute} from './minute-clock.mjs?v=29b72f0301ee';
-import {setupMap} from './map-engine.mjs?v=29b72f0301ee';
-import {comparisonRows} from './table-view.mjs?v=29b72f0301ee';
+import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=8925ab387ced';
+import {details} from './detail-view.mjs?v=8925ab387ced';
+import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=8925ab387ced';
+import {observeMinute} from './minute-clock.mjs?v=8925ab387ced';
+import {setupMap} from './map-engine.mjs?v=8925ab387ced';
+import {comparisonRows} from './table-view.mjs?v=8925ab387ced';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -198,6 +198,9 @@ $('#near').onclick=()=>{
     else note.textContent='이 조건에 맞는 극장이 없습니다.';
   },fail,{timeout:8000,maximumAge:60000});
 };
+$('#fit').addEventListener('click',()=>{
+  if(mobile.matches&&!selected){more(false);setSheet('compact');}
+},{capture:true});
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
 form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){if(!comparison.open)setSheet('expanded');form.q.blur();}});
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};

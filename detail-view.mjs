@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped} from './model.mjs?v=29b72f0301ee';
-import {icon,dateLabel,statusBadge,venueLinks} from './detail-format.mjs?v=29b72f0301ee';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped} from './model.mjs?v=8925ab387ced';
+import {icon,dateLabel,statusBadge,venueLinks} from './detail-format.mjs?v=8925ab387ced';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));

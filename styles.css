@@ -383,3 +383,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 @media (max-width:370px) and (min-height:461px) {
   .panel[data-sheet=compact] .region-row { display:none; }
 }
+/* At the SDK's minimum zoom, leave space for the island pin above the short phone sheet. */
+@media (max-width:767px) and (min-height:461px) and (max-height:700px) {
+  .panel[data-sheet=compact][data-country]:not(:has(#recovery:not([hidden]))) { height:min(270px,47dvh); }
+  .panel[data-sheet=compact][data-country] .browse-header { display:none; }
+}
