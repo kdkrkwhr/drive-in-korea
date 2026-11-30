@@ -1,0 +1,5 @@
+Seeded mutation currentSchedule(t,day).status === 'confirmed' -> false
+FAIL liveness The expression evaluated to a falsy value:
+
+  assert(model.matches(fresh,{tonight:true},day))
+

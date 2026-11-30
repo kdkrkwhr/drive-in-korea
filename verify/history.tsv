@@ -1,0 +1,10 @@
+ts	id	event	commit	hash	note	result
+2026-11-30T02:31:58Z	state	add	no-commit	8c8092d4ef144402	Only documented schedule statuses reach the page	unchecked
+2026-11-30T02:31:59Z	state	run	no-commit	8c8092d4ef144402	exit null, 0 s	broken
+2026-11-30T02:35:33Z	transitions	add	no-commit	8c8092d4ef144402	The calendar day advances at Korean midnight	unchecked
+2026-11-30T02:35:34Z	preconditions	add	no-commit	8c8092d4ef144402	Unsubstantiated sessions cannot be confirmed	unchecked
+2026-11-30T02:35:34Z	postconditions	add	no-commit	8c8092d4ef144402	A changed viewing date suppresses all prior rows	unchecked
+2026-11-30T02:35:35Z	invariants	add	no-commit	8c8092d4ef144402	Evening ends at the next calendar midnight	unchecked
+2026-11-30T02:35:35Z	liveness	add	no-commit	8c8092d4ef144402	A fresh confirmed schedule becomes visible in the tonight filter	unchecked
+2026-11-30T02:35:36Z	system	add	no-commit	03b9218c5834327a	A validated operator notice may display only for eligible venues	unchecked
+2026-11-30T02:39:11Z	system	amend	no-commit	992d9066e7f8fd13	was {"property":"A validated operator notice may display only for eligible venues","covers":"model.mjs,scripts/schedules.mjs","command":"node verify/check.mjs system","level":"sampled"} evidence: verify/check.mjs now exercises the newly added dated Yongbongsan program and the Gwangju notice	unchecked

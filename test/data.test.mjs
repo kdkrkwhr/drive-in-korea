@@ -2,7 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather} from '../model.mjs';
-import {gwangjuShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
+import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
@@ -27,6 +27,12 @@ test('operator-specific date ranges and matching weekdays bind the correct notic
   assert.deepEqual(gwangjuShows(sample,day),[row,{title:'슬픈열대',time:'20:00'},{title:'폭설',time:'21:00'}]);
   assert.equal(gwangjuShows(sample.replace('2026년 ',''),day).length,0);assert.equal(gwangjuShows(sample,'2037-11-30').length,0);assert.equal(gwangjuShows(sample,'2026-12-02').length,0);assert.equal(gwangjuShows(sample,'2025-11-30').length,0);
   assert.equal(gwangjuShows(sample.replace('pm9:00','불명'),day).length,0);
+});
+test('live daily program binds the response date, heading, weekday and publisher year',()=>{
+  const text='오늘 밤 운행표 11월 30일 (월) 오늘 첫 상영 19:10 슬픈 열대 19:10 폭설 21:00 오늘 홍성 일몰 © 2026 용봉산자동차극장';
+  assert.deepEqual(yongbongsanShows(text,day,'2026-11-30T01:00:00Z'),[{title:'슬픈 열대',time:'19:10'},{title:'폭설',time:'21:00'}]);
+  assert.deepEqual(yongbongsanShows(text,'2037-11-30','2037-11-30T01:00:00Z'),[]);
+  assert.deepEqual(yongbongsanShows(text,day,'2026-11-29T01:00:00Z'),[]);
 });
 test('generic extraction requires exact date title and time and ignores event cancellations',()=>{
   const evidence='2026.11.30 폭설 19:20';assert(acceptsEvidence({...row,evidence},day,evidence));

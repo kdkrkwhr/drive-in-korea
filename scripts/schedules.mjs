@@ -30,6 +30,23 @@ export function gwangjuShows(text,day,noticeYear){
     }
   }return [];
 }
+// This operator explicitly titles its live daily program "오늘 밤 운행표".
+export function yongbongsanShows(text, day, receivedAt) {
+  if (!receivedAt || !Number.isFinite(Date.parse(receivedAt))) return [];
+  const responseDay=new Date(Date.parse(receivedAt)+9*3600000).toISOString().slice(0,10);
+  if(responseDay!==day)return [];
+  const [year,month,date]=day.split('-').map(Number);
+  if(!text.includes('© '+year+' 용봉산자동차극장'))return [];
+  const header=/오늘 밤 운행표\s*(\d{1,2})월\s*(\d{1,2})일\s*\(([일월화수목금토])\)/.exec(text);
+  if(!header||+header[1]!==month||+header[2]!==date||header[3]!==weekdays[new Date(day).getUTCDay()])return [];
+  const block=text.slice(header.index+header[0].length).split(/오늘 홍성 일몰|입장 후 차량 라디오/)[0];
+  const program=block.replace(/^\s*오늘 첫 상영\s*\d\d:\d\d\s*/,'').replace(/\s+/g,' ').trim();
+  if(program.length>600)return [];
+  const rows=[];let rest=program;
+  while(rest){const m=/^(.{1,100}?)\s+([01]\d|2[0-3]):([0-5]\d)(?:\s+|$)/.exec(rest);if(!m)return [];
+    rows.push({title:m[1].trim(),time:m[2]+':'+m[3]});rest=rest.slice(m[0].length);}
+  return rows;
+}
 export function extractEvents(html,day){
   const rows=[];
   function visit(v){if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(visit);return;}

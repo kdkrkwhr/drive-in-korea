@@ -1,0 +1,7 @@
+Seeded mutation !Object.hasOwn(labels.schedule,daily.status) -> false
+FAIL state Expected values to be strictly equal:
++ actual - expected
+
++ 'other'
+- 'unavailable'
+

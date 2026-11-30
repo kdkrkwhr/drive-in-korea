@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir,cp,rm} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,cp,rm,readdir} from 'node:fs/promises';
 import {validate} from './validate.mjs';
 import {details} from '../detail-view.mjs';
 import {escapeHtml as e} from '../model.mjs';
@@ -6,7 +6,12 @@ const data=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')
 const base=new URL(process.env.SITE_URL || 'https://kdkrkwhr.github.io/drive-in-korea/');
 if(base.protocol!=='https:')throw Error('SITE_URL must use HTTPS');
 base.pathname=base.pathname.replace(/\/?$/,'/');base.search='';base.hash='';
-await rm('dist',{recursive:true,force:true});await mkdir('dist/theater-data',{recursive:true});
+await mkdir('dist/theater-data',{recursive:true});
+await mkdir('dist/theaters',{recursive:true});
+const ids=new Set(data.theaters.map(t=>t.id));
+for(const entry of await readdir('dist/theaters',{withFileTypes:true})){
+  if(entry.isDirectory() && !ids.has(entry.name))await rm('dist/theaters/'+entry.name,{recursive:true,force:true,maxRetries:3});
+}
 for(const file of ['app.mjs','detail-view.mjs','map-engine.mjs','model.mjs','styles.css','assets'])await cp(file,'dist/'+file,{recursive:true});
 await cp('theater-data/latest.json','dist/theater-data/latest.json');
 const key=process.env.NAVER_MAPS_KEY||'';
@@ -19,9 +24,11 @@ await writeFile('dist/index.html',index);
 const urls=[base.href];
 for(const t of data.theaters){
   const path='theaters/'+t.id+'/';const canonical=new URL(path,base).href;urls.push(canonical);
-  const markup=details(t,t.schedule.date,{staticPage:true}).replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
+  // The permanent HTML keeps contacts and entry conditions usable without a clock.
+  const fallback={...t,schedule:{date:t.schedule.date,status:'unavailable',shows:[]},weather:null};
+  const markup=details(fallback,t.schedule.date,{staticPage:true,dated:false}).replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
   await mkdir('dist/'+path,{recursive:true});
-  await writeFile('dist/'+path+'index.html',`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(t.name)} · 입장 조건과 상영시간표 | 드라이브인 코리아</title><meta name="description" content="${e(t.city+' '+t.name+' 주소, 차량 조건, 공식 상영 안내 및 저녁 기상 정보')}"><link rel="canonical" href="${e(canonical)}"><link rel="icon" href="../../assets/icon.svg"><link rel="stylesheet" href="../../styles.css"></head><body><header class="top"><div class="wrap nav"><a class="brand" href="../../"><span class="brand-icon"></span>DRIVE-IN <b>KOREA</b></a></div></header><main class="standalone"><a class="back" href="../../#explore">← 전국 지도</a><article data-id="${t.id}">${markup}</article></main><script type="application/json" id="venue-data">${JSON.stringify(t).replace(/</g,'\\u003c')}</script><script type="module" src="../../theater-page.mjs"></script></body></html>`);
+  await writeFile('dist/'+path+'index.html',`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${e(t.name)} · 입장 조건과 상영시간표 | 드라이브인 코리아</title><meta name="description" content="${e(t.city+' '+t.name+' 주소, 차량 조건, 공식 상영 안내 및 저녁 기상 정보')}"><link rel="canonical" href="${e(canonical)}"><link rel="icon" href="../../assets/icon.svg"><link rel="stylesheet" href="../../styles.css"></head><body><header class="top"><div class="wrap nav"><a class="brand" href="../../"><span class="brand-icon"></span>DRIVE-IN <b>KOREA</b></a></div></header><main class="standalone"><a class="back" href="../../#explore">← 전국 지도</a><noscript><p>상영시간표와 저녁 날씨는 극장 및 기상청 링크에서 확인해 주세요.</p></noscript><article data-id="${t.id}">${markup}</article></main><script type="application/json" id="venue-data">${JSON.stringify(t).replace(/</g,'\\u003c')}</script><script type="module" src="../../theater-page.mjs"></script></body></html>`);
 }
 await cp('theater-page.mjs','dist/theater-page.mjs');
 await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(x=>'<url><loc>'+e(x)+'</loc></url>').join('')+'</urlset>');

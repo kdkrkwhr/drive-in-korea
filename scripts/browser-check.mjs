@@ -23,7 +23,8 @@ try {
     await page.locator('[name=region]').selectOption('제주');assert((await page.locator('.card').allInnerTexts()).every(v=>v.includes('제주')));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
     await page.clock.install({time:new Date('2037-12-01T00:01:00+09:00')});await page.route('**/latest.json',route=>route.abort());
-    await page.goto(addr+'/theaters/gwangju/');assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.showtimes li').count(),0);await page.close();console.log(name+' search, filters, dialog, static page and viewport passed');
+    await page.goto(addr+'/theaters/gwangju/');assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.showtimes li').count(),0);await page.close();
+    const plain=await browser.newPage({javaScriptEnabled:false});await plain.goto(addr+'/theaters/gwangju/');assert.equal(await plain.locator('.showtimes li,.weather li').count(),0);assert(await plain.locator('a[href^="tel:"]').count()>0);await plain.close();console.log(name+' search, filters, dialog, static page and viewport passed');
   }
 } finally {await browser?.close();server.kill();}
 

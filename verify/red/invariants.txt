@@ -1,0 +1,8 @@
+Seeded mutation midnight.getUTCDate() + 1 -> midnight.getUTCDate()
+FAIL invariants Expected values to be strictly equal:
++ actual - expected
+
++ '2026-11-30T00:00'
+- '2026-12-01T00:00'
+         ^
+

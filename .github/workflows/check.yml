@@ -16,14 +16,36 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - uses: actions/checkout@v4
+        with:
+          repository: DeadInternetStudios/100x-engineer-skill
+          ref: b3e610e494efe59ba4a1c1391d8e7e6d8094d38c
+          path: .local/verification-tool
+          persist-credentials: false
+      - name: Verify the seven recorded data properties
+        run: |
+          node .local/verification-tool/bin/100x.mjs verify run
+          node .local/verification-tool/bin/100x.mjs verify status
+          cat verify/ledger.tsv
       - name: Set up browser checks
         run: npm install --prefix "$RUNNER_TEMP/cinema-qa" --no-save playwright@1.58.2
       - name: Walk through desktop and mobile
         run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/cinema-qa/node_modules/playwright" CHROME_BIN="$(which google-chrome)" npm run test:browser
+      - name: Check the full responsive screenshot matrix
+        run: |
+          "$RUNNER_TEMP/cinema-qa/node_modules/.bin/playwright" install chromium --only-shell
+          node scripts/serve.mjs > "$RUNNER_TEMP/cinema-preview.log" 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
+          X100_PLAYWRIGHT_FROM="$RUNNER_TEMP/cinema-qa" node .local/verification-tool/bin/100x.mjs shots http://127.0.0.1:4173 --matrix all --label final
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: cinema-desktop-and-mobile
-          path: .100x/shots/*.png
+          path: |
+            .100x/shots/*.png
+            .100x/shots/final/
+            verify/ledger.tsv
           include-hidden-files: true
 
