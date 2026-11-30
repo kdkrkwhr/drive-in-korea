@@ -994,3 +994,19 @@ ts	id	event	commit	hash	note	result
 2026-11-30T11:42:07Z	published-program	run	c19ff77	b28d54d83b8fb39f	exit 0, 1 s	holds
 2026-11-30T11:42:08Z	comparison	run	c19ff77	7f6090f2da6b3b18	exit 0, 1 s	holds
 2026-11-30T11:42:09Z	visual-assets	run	c19ff77	2446803b27e893c1	exit 0, 11.1 s	holds
+2026-11-30T11:49:15Z	state	run	396a812	7c1cd12ea0d94c66	exit 0, 0.2 s	holds
+2026-11-30T11:49:15Z	transitions	run	396a812	7c1cd12ea0d94c66	exit 0, 0.2 s	holds
+2026-11-30T11:49:16Z	preconditions	run	396a812	7c1cd12ea0d94c66	exit 0, 0.2 s	holds
+2026-11-30T11:49:16Z	postconditions	run	396a812	7c1cd12ea0d94c66	exit 0, 0.1 s	holds
+2026-11-30T11:49:16Z	invariants	run	396a812	7c1cd12ea0d94c66	exit 0, 0.1 s	holds
+2026-11-30T11:49:16Z	liveness	run	396a812	7c1cd12ea0d94c66	exit 0, 0.1 s	holds
+2026-11-30T11:49:16Z	system	run	396a812	c2c1cc0b89cd32fc	exit 0, 0.1 s	holds
+2026-11-30T11:49:16Z	visit	run	396a812	3e4b9fe7f5650167	exit 0, 0.2 s	holds
+2026-11-30T11:49:16Z	journey	run	396a812	3fefcd4a6f509fb0	exit 0, 85 s	holds
+2026-11-30T11:50:41Z	refresh	run	396a812	c62589a69718182a	exit 0, 2.4 s	holds
+2026-11-30T11:50:44Z	forecast	run	396a812	c976d8c2417e85a7	exit 0, 1.5 s	holds
+2026-11-30T11:50:45Z	movie-metadata	run	396a812	7f4ef09ff9fdb2e0	exit 0, 1.4 s	holds
+2026-11-30T11:50:47Z	published-program	run	396a812	b28d54d83b8fb39f	exit 0, 1.3 s	holds
+2026-11-30T11:50:48Z	comparison	run	396a812	7f6090f2da6b3b18	exit 0, 0.9 s	holds
+2026-11-30T11:50:49Z	visual-assets	run	396a812	2446803b27e893c1	exit 0, 23.2 s	holds
+2026-11-30T11:51:15Z	journey	sync	396a812	3fefcd4a6f509fb0	Folded pin previews retain the national or manually zoomed camera across a browser-height change and landscape rotation. Expanding the cinema still focuses it.	holds

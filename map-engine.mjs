@@ -312,7 +312,8 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     if(native){
       const center=native.getCenter();
       const resized=sizeNativeMap();
-      if(selectedVenue&&entries.some(entry=>entry.target===el.parentElement))reframe();
+      const folded=sheet.dataset.sheet==='peek'&&sheetLayout.matches;
+      if(selectedVenue&&!folded&&entries.some(entry=>entry.target===el.parentElement))reframe();
       else if(resized)native.setCenter(center);
       drawSoon();
     }else paint();

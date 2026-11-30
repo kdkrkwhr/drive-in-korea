@@ -116,6 +116,12 @@ try {
   await sdkPage.waitForFunction(()=>document.querySelector('#map-label').textContent==='네이버 지도');
   const foldedCamera=await sdkPage.evaluate(()=>window.cameraTarget);
   assert(foldedCamera[2]>=7&&foldedCamera[2]<10,'Folded preview must keep the manually zoomed regional view after native tiles load');
+  for(const size of [{width:390,height:824},{width:844,height:390},{width:390,height:844}]){
+    await sdkPage.setViewportSize(size);
+    await sdkPage.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+    assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'peek');
+    assert.deepEqual(await sdkPage.evaluate(()=>window.cameraTarget),foldedCamera,'Resizing a folded map must retain its viewing area');
+  }
   await sdkPage.locator('#list-toggle').click();
   await sdkPage.waitForFunction(()=>window.cameraTarget[2]>=11);
   await sdkPage.locator('#minimize-detail').click();await sdkPage.locator('#dismiss-peek').click();
