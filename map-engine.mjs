@@ -2,7 +2,7 @@ import {koreaDay, visitInfo} from './model.mjs';
 import {naverKey} from './runtime-config.mjs';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
-export async function setupMap(select,sheetLayout){
+export async function setupMap(select,sheetLayout,onMapTap){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
   let coast=[],venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
   let reframe=focusResults;
@@ -183,9 +183,33 @@ export async function setupMap(select,sheetLayout){
   document.querySelector('#fit').onclick=()=>{closeGroup();useView(fit);};
   function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
   document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
-  el.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY,lon,lat];el.setPointerCapture(e.pointerId);};
-  el.onpointermove=e=>{if(!drag)return;const {scale}=geometry();lon=Math.max(123,Math.min(133,drag[2]-(e.clientX-drag[0])/(scale*.82)));lat=Math.max(32,Math.min(40,drag[3]+(e.clientY-drag[1])/scale));paint();};
-  el.onpointerup=el.onpointercancel=()=>{drag=null;};
+  function tapMap(){
+    closeGroup();
+    onMapTap?.();
+  }
+  el.onpointerdown=event=>{
+    if(drag){drag.moved=true;return;}
+    if(!event.isPrimary||event.button!==0)return;
+    drag={id:event.pointerId,x:event.clientX,y:event.clientY,lon,lat,moved:false};
+    el.setPointerCapture(event.pointerId);
+  };
+  el.onpointermove=event=>{
+    if(event.pointerId!==drag?.id)return;
+    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
+    if(Math.hypot(dx,dy)>8)drag.moved=true;
+    if(!drag.moved)return;
+    const {scale}=geometry();
+    lon=Math.max(123,Math.min(133,drag.lon-dx/(scale*.82)));
+    lat=Math.max(32,Math.min(40,drag.lat+dy/scale));
+    paint();
+  };
+  el.onpointerup=event=>{
+    if(event.pointerId!==drag?.id)return;
+    const tapped=!drag.moved && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<=8;
+    drag=null;
+    if(tapped)tapMap();
+  };
+  el.onpointercancel=event=>{if(event.pointerId===drag?.id)drag=null;};
   new ResizeObserver(()=>{
     if(native){
       const area=el.parentElement;
@@ -228,6 +252,7 @@ export async function setupMap(select,sheetLayout){
         layer.disabled=!native.setMapTypeId;
         el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
         for(const event of ['bounds_changed','idle','zoom_changed'])n.Event.addListener(native,event,drawSoon);
+        for(const event of ['tap','click'])n.Event.addListener(native,event,tapMap);
         reframe();drawSoon();
       }catch{fallback();}
     }

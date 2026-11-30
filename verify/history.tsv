@@ -433,3 +433,33 @@ ts	id	event	commit	hash	note	result
 2026-11-30T09:18:56Z	comparison	run	b33ca37	55436216e9acf92f	exit 0, 0.7 s	holds
 2026-11-30T09:18:58Z	visit	sync	b33ca37	15ff5ee3be98b240	Browser exercised dated footer, card and native share route parity with real compiled metadata.	holds
 2026-11-30T09:18:58Z	journey	sync	b33ca37	d93b22a16e1a1c58	Browser exercised dated footer, card and native share route parity with real compiled metadata.	holds
+2026-11-30T09:21:41Z	state	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.2 s	holds
+2026-11-30T09:21:41Z	transitions	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.2 s	holds
+2026-11-30T09:21:41Z	preconditions	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.2 s	holds
+2026-11-30T09:21:42Z	postconditions	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:21:42Z	invariants	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.4 s	holds
+2026-11-30T09:21:42Z	liveness	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:21:43Z	system	run	bc8acff	394d84270e2a05bb	exit 0, 0.3 s	holds
+2026-11-30T09:21:43Z	visit	run	bc8acff	15ff5ee3be98b240	exit 0, 0.3 s	holds
+2026-11-30T09:21:43Z	journey	run	bc8acff	ab8bf9f61056a4b4	exit 0, 25.2 s	holds
+2026-11-30T09:22:09Z	refresh	run	bc8acff	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T09:22:09Z	forecast	run	bc8acff	e5eef2bc39acd5a4	exit 0, 0.3 s	holds
+2026-11-30T09:22:09Z	movie-metadata	run	bc8acff	7f4ef09ff9fdb2e0	exit 0, 0.4 s	holds
+2026-11-30T09:22:10Z	published-program	run	bc8acff	b28d54d83b8fb39f	exit 0, 0.4 s	holds
+2026-11-30T09:22:10Z	comparison	run	bc8acff	55436216e9acf92f	exit 0, 0.3 s	holds
+2026-11-30T09:22:11Z	journey	sync	bc8acff	ab8bf9f61056a4b4	Mobile map tap and Escape collapse the search sheet while a real pointer pan leaves it open. Real browser checks also preserve query and focus.	holds
+2026-11-30T09:23:26Z	state	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T09:23:26Z	transitions	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T09:23:26Z	preconditions	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T09:23:26Z	postconditions	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T09:23:26Z	invariants	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T09:23:27Z	liveness	run	bc8acff	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T09:23:27Z	system	run	bc8acff	394d84270e2a05bb	exit 0, 0.1 s	holds
+2026-11-30T09:23:27Z	visit	run	bc8acff	15ff5ee3be98b240	exit 0, 0.1 s	holds
+2026-11-30T09:23:27Z	journey	run	bc8acff	ab3a2de9cfd8bbc1	exit 0, 21.3 s	holds
+2026-11-30T09:23:48Z	refresh	run	bc8acff	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T09:23:49Z	forecast	run	bc8acff	e5eef2bc39acd5a4	exit 0, 0.3 s	holds
+2026-11-30T09:23:49Z	movie-metadata	run	bc8acff	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T09:23:49Z	published-program	run	bc8acff	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T09:23:49Z	comparison	run	bc8acff	55436216e9acf92f	exit 0, 0.3 s	holds
+2026-11-30T09:23:50Z	journey	sync	bc8acff	ab3a2de9cfd8bbc1	Mobile browser exercised touch pan and tap, Escape, list card pull, the map toggle and a direct search from the minimized venue. Scroll, filter and route stay consistent.	holds

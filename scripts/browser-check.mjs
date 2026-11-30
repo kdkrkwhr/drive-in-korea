@@ -118,6 +118,32 @@ try {
   };
   assert(await landscape.locator('#query').evaluate(fitsInput));
   await landscape.locator('#query-clear').click();assert(await landscape.locator('#query').evaluate(fitsInput));
+  await landscape.setViewportSize({width:390,height:844});
+  await landscape.locator('#query').fill('광주');
+  const background=await landscape.evaluate(()=>{
+    const bottom=document.querySelector('#panel').getBoundingClientRect().top;
+    for(let y=20;y<bottom;y+=12)for(let x=24;x<innerWidth-100;x+=18){
+      if(document.elementFromPoint(x,y)?.closest('#atlasmap'))return {x,y};
+    }
+    throw Error('Expected an uncovered map surface');
+  });
+  await landscape.mouse.move(background.x,background.y);await landscape.mouse.down();
+  await landscape.mouse.move(background.x+60,background.y,{steps:6});await landscape.mouse.up();
+  assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'expanded');
+  await landscape.touchscreen.tap(background.x,background.y);
+  assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'compact');
+  await landscape.locator('#sheet-search').tap();await landscape.locator('#view-map').tap();
+  assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'compact');
+  assert.equal(await landscape.locator('#query').inputValue(),'광주');
+  await landscape.locator('#sheet-search').tap();await landscape.keyboard.press('Escape');
+  assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'compact');
+  assert.equal(await landscape.locator('#query').inputValue(),'광주');
+  assert(await landscape.locator('#list-toggle').evaluate(el=>el===document.activeElement));
+  await landscape.locator('#sheet-search').tap();await landscape.locator('.card[data-id="gwangju"]').tap();
+  await landscape.locator('#minimize-detail').tap();await landscape.locator('#sheet-search').tap();
+  assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'expanded');
+  assert.equal(new URL(landscape.url()).searchParams.has('venue'),false);
+  assert(await landscape.locator('#query').evaluate(el=>el===document.activeElement));
   await landscape.close();
   const offlinePage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await offlinePage.clock.install({time:new Date('2026-11-30T17:20:00+09:00')});

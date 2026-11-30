@@ -195,7 +195,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   #map-shortcuts button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-width:44px; min-height:44px; padding:0 10px; border:1px solid #c7d8d1; border-radius:10px; color:var(--deep); font-size:13px; font-weight:700; }
   #map-shortcuts button:first-child { background:#edf6f0; border-color:#d2e4d8; }
   #map-shortcuts .ico { width:16px; height:16px; }
-  .panel[data-sheet=peek] { padding:4px 12px calc(4px + env(safe-area-inset-bottom)); }
+  .panel[data-sheet=peek] { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; padding:4px 12px env(safe-area-inset-bottom); }
+  .panel[data-sheet=peek] #map-shortcuts { display:flex; }
+  .panel[data-sheet=peek] :is(#sheet-search span,#sheet-table) { display:none; }
   .panel[data-sheet=peek] .handle { min-height:52px; }
   .handle-copy { display:grid; min-width:0; }
   .panel[data-sheet=peek] .handle-copy { text-align:left; }
@@ -207,7 +209,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   .browse-hero h1 { font-size:22px; } #catalog-summary { font-size:12px; }
   #filters { padding:9px var(--catalog-gutter) 6px; }.chip-row { padding:5px 0; }.result-head { min-height:32px; }
   .card { padding-block:12px; }.card h3 { font-size:16px; }
-  .panel:has(#detail[open]) { padding-bottom:0; } #detail .actions { padding-bottom:calc(14px + env(safe-area-inset-bottom)); }.detail-nav { padding:0 14px; }.detail-scroll { padding:13px 13px calc(88px + env(safe-area-inset-bottom)); }
+  .panel:has(#detail[open]):not([data-sheet=peek]) { padding-bottom:0; } #detail .actions { padding-bottom:calc(14px + env(safe-area-inset-bottom)); }.detail-nav { padding:0 14px; }.detail-scroll { padding:13px 13px calc(88px + env(safe-area-inset-bottom)); }
   .map-tools { right:10px; top:max(10px, env(safe-area-inset-top));gap:4px; }.map-tools button { width:44px; }.zoom button { width:42px; }
   .map-legend { right:10px; bottom:calc(var(--sheet-size) + 10px); }.credit { right:auto;left:8px;bottom:calc(var(--sheet-size) + 4px); }
   .map-pop { left:50%;top:calc((100% - var(--sheet-size)) / 2); max-height:calc(100% - var(--sheet-size) - 12px); }.map-tools:has(+ .map-pop:not([hidden])) { opacity:.35; }
