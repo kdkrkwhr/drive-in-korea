@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=0c1b545657f8';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=6cef634c1cbc';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -101,21 +101,29 @@ export function card(t,info,day='',program=null) {
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
     ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(source?'<small class="card-meta">'+e(source)+'</small>':'')+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }
+function currentHeroFor(button) {
+  const content=button.closest('#detail-content'),key=content.dataset.detailKey;
+  return ()=>content.closest('dialog')?.open&&content.dataset.detailKey===key?content.querySelector('.venue-hero'):null;
+}
 export async function copyAddress(button) {
-  const hero=button.closest('.venue-hero'), status=hero.querySelector('[role=status]');
+  const currentHero=currentHeroFor(button);
   try {
     if(!navigator.clipboard?.writeText) throw Error();
     await navigator.clipboard.writeText(button.dataset.copy);
-    status.textContent='주소를 복사했습니다.';
+    const status=currentHero()?.querySelector('.copy-status');
+    if(status)status.textContent='주소를 복사했습니다.';
   } catch {
+    const hero=currentHero();
+    if(!hero)return;
     const node=hero.querySelector('.street');
     const range=document.createRange();range.selectNodeContents(node);
     const selection=getSelection();selection.removeAllRanges();selection.addRange(range);
-    status.textContent='선택한 주소를 복사해 주세요.';
+    hero.querySelector('.copy-status').textContent='선택한 주소를 복사해 주세요.';
   }
 }
 let toastTimer;
 export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDay=false) {
+  const currentHero=currentHeroFor(button);
   const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
   const url=new URL(theaterPath(button.dataset.share,day,koreaDay(),film?.title,film?.time,pinnedDay),base).href;
   const payload={title:name+' | 드라이브인 코리아',url};
@@ -126,10 +134,11 @@ export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDa
   if(typeof navigator.share==='function' && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0)){
     try {await navigator.share(payload);return;} catch { /* If the sheet closes without sharing, copy the link. */ }
   }
+  if(!currentHero())return;
   try {
     await navigator.clipboard.writeText(url);
   } catch {
-    const status=button.closest('.venue-hero')?.querySelector('.copy-status');
+    const status=currentHero()?.querySelector('.copy-status');
     if(!status)return;
     const field=document.createElement('input');
     field.readOnly=true;field.value=url;field.setAttribute('aria-label','공유할 극장 링크');
@@ -138,7 +147,7 @@ export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDa
     dismiss.onclick=()=>{status.replaceChildren();status.closest('.venue-hero')?.querySelector('[data-share]')?.focus({preventScroll:true});};
     status.replaceChildren('이 링크를 선택해 복사하세요. ',field,dismiss);field.focus();field.select();
     try {if(!document.execCommand('copy'))return;} catch {return;}
-    status.replaceChildren();button.focus({preventScroll:true});
+    status.replaceChildren();currentHero()?.querySelector('[data-share]')?.focus({preventScroll:true});
   }
   const toast=document.querySelector('#share-toast');
   clearTimeout(toastTimer);
