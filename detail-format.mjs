@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs?v=51f089d85930';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs?v=eee690d5b434';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -46,7 +46,7 @@ export function updateDaySelect(select,day,today){
     }));
     select.dataset.start=today;
   }
-  select.value=day;
+  if(select.value!==day)select.value=day;
 }
 export function venueLinks(t) {
   const destination=t.arrival?.name ? t.city+' '+t.arrival.name : t.address;

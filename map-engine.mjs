@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=51f089d85930';
-import {naverKey} from './runtime-config.mjs?v=51f089d85930';
+import {koreaDay, visitInfo} from './model.mjs?v=eee690d5b434';
+import {naverKey} from './runtime-config.mjs?v=eee690d5b434';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap){

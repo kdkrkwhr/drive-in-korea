@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=51f089d85930';
-import {facetCount} from './project-search.mjs?v=51f089d85930';
-import {details} from './detail-view.mjs?v=51f089d85930';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=51f089d85930';
-import {observeMinute} from './minute-clock.mjs?v=51f089d85930';
-import {setupMap} from './map-engine.mjs?v=51f089d85930';
-import {comparisonRows} from './table-view.mjs?v=51f089d85930';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=eee690d5b434';
+import {facetCount} from './project-search.mjs?v=eee690d5b434';
+import {details} from './detail-view.mjs?v=eee690d5b434';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=eee690d5b434';
+import {observeMinute} from './minute-clock.mjs?v=eee690d5b434';
+import {setupMap} from './map-engine.mjs?v=eee690d5b434';
+import {comparisonRows} from './table-view.mjs?v=eee690d5b434';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -339,7 +339,31 @@ $('#fit').addEventListener('click',()=>{
   if(mobile.matches&&!selected){more(false);setSheet('compact');}
 },{capture:true});
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
-for(const select of [$('#browse-day'),$('#detail-day')])select.onchange=()=>updateFilter('date',select.value===koreaDay()?'':select.value);
+for(const select of [$('#browse-day'),$('#detail-day')]){
+  let initialDay=null,changed=false;
+  const remember=()=>{initialDay=select.value;changed=false;};
+  const commit=()=>updateFilter('date',select.value===koreaDay()?'':select.value);
+  const cancel=event=>{
+    if(event.key!=='Escape'||!initialDay)return;
+    event.preventDefault();event.stopPropagation();
+    if(changed&&select.value!==initialDay){select.value=initialDay;commit();}
+    initialDay=null;changed=false;
+  };
+  select.addEventListener('pointerdown',remember);
+  select.addEventListener('keydown',event=>{
+    if(event.key==='Escape'){cancel(event);return;}
+    if((event.altKey&&event.key==='ArrowDown')||[' ','Enter','F4'].includes(event.key)){
+      if(!initialDay||!changed)remember();
+    }
+  });
+  select.addEventListener('keyup',event=>{
+    // Some native popups consume keydown and emit change immediately before Escape's keyup.
+    if(event.key==='Escape')cancel(event);
+    else if(event.key==='Enter'&&changed){initialDay=null;changed=false;}
+  });
+  select.addEventListener('blur',()=>{initialDay=null;changed=false;});
+  select.onchange=()=>{changed=true;commit();};
+}
 function focusResult(){
   if(mobile.matches&&!comparison.open)setSheet('expanded');
   const first=comparison.open?tableRows.querySelector('[data-open-venue]'):list.querySelector('.card');
