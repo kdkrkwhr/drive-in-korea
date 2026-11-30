@@ -8,3 +8,49 @@ ts	id	event	commit	hash	note	result
 2026-11-30T02:35:35Z	liveness	add	no-commit	8c8092d4ef144402	A fresh confirmed schedule becomes visible in the tonight filter	unchecked
 2026-11-30T02:35:36Z	system	add	no-commit	03b9218c5834327a	A validated operator notice may display only for eligible venues	unchecked
 2026-11-30T02:39:11Z	system	amend	no-commit	992d9066e7f8fd13	was {"property":"A validated operator notice may display only for eligible venues","covers":"model.mjs,scripts/schedules.mjs","command":"node verify/check.mjs system","level":"sampled"} evidence: verify/check.mjs now exercises the newly added dated Yongbongsan program and the Gwangju notice	unchecked
+2026-11-30T04:07:25Z	state	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:07:25Z	transitions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:07:25Z	preconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:07:25Z	postconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:07:25Z	invariants	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:07:25Z	liveness	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:07:26Z	system	run	bb86520	9f852ceb64a6a8f3	exit 0, 0.1 s	holds
+2026-11-30T04:07:43Z	state	sync	bb86520	2bbc2db6d3e2c15f	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:07:43Z	transitions	sync	bb86520	2bbc2db6d3e2c15f	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:07:43Z	preconditions	sync	bb86520	2bbc2db6d3e2c15f	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:07:43Z	postconditions	sync	bb86520	2bbc2db6d3e2c15f	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:07:44Z	invariants	sync	bb86520	2bbc2db6d3e2c15f	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:07:44Z	liveness	sync	bb86520	2bbc2db6d3e2c15f	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:07:44Z	system	sync	bb86520	9f852ceb64a6a8f3	Reviewed model.mjs: currentSchedule, KST and weather contracts retain behavior; visitInfo and stopped filter added. Original checks passed.	holds
+2026-11-30T04:10:32Z	visit	add	bb86520	8106455906940da0	Only active venues offer a verified upcoming KST showing and paused venues lead with the notice	unchecked
+2026-11-30T04:10:32Z	journey	add	bb86520	62ee925146081c4e	A visitor can restore cluster keyboard focus and recover from empty results; shared sessions expire at the clock boundary	unchecked
+2026-11-30T04:10:42Z	state	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:10:42Z	transitions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:10:42Z	preconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:10:42Z	postconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:10:42Z	invariants	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:10:42Z	liveness	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:10:43Z	system	run	bb86520	9f852ceb64a6a8f3	exit 0, 0.1 s	holds
+2026-11-30T04:10:43Z	visit	run	bb86520	8106455906940da0	exit 0, 0.1 s	holds
+2026-11-30T04:10:43Z	journey	run	bb86520	62ee925146081c4e	exit 0, 3.3 s	holds
+2026-11-30T04:11:11Z	state	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:11:11Z	transitions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:11:11Z	preconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:11:11Z	postconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:11:11Z	invariants	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:11:12Z	liveness	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:11:12Z	system	run	bb86520	9f852ceb64a6a8f3	exit 0, 0.1 s	holds
+2026-11-30T04:11:12Z	visit	run	bb86520	8106455906940da0	exit 0, 0.1 s	holds
+2026-11-30T04:11:12Z	journey	run	bb86520	62ee925146081c4e	exit 0, 3.4 s	holds
+2026-11-30T04:13:42Z	refresh	add	bb86520	365478d0486b7a1c	Refreshing an offline venue rejects invalid car coordinates, records matching snapshots and reports lost confirmations	unchecked
+2026-11-30T04:13:42Z	journey	amend	bb86520	da68fbead09e339e	was {"property":"A visitor can restore cluster keyboard focus and recover from empty results; shared sessions expire at the clock boundary","covers":"app.mjs,map-engine.mjs,theater-page.mjs,minute-clock.mjs","command":"node scripts/browser-check.mjs","level":"sampled"} evidence: scripts/browser-check.mjs exercises the dev server and the generated HTML, modules, minute timer and group focus through their public entry points.	unchecked
+2026-11-30T04:13:53Z	state	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:13:53Z	transitions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:13:53Z	preconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:13:53Z	postconditions	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:13:53Z	invariants	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:13:53Z	liveness	run	bb86520	2bbc2db6d3e2c15f	exit 0, 0.1 s	holds
+2026-11-30T04:13:54Z	system	run	bb86520	9f852ceb64a6a8f3	exit 0, 0.1 s	holds
+2026-11-30T04:13:54Z	visit	run	bb86520	8106455906940da0	exit 0, 0.1 s	holds
+2026-11-30T04:13:54Z	journey	run	bb86520	da68fbead09e339e	exit 0, 4.1 s	holds
+2026-11-30T04:13:58Z	refresh	run	bb86520	365478d0486b7a1c	exit 0, 0.2 s	holds

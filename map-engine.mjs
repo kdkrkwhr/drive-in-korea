@@ -7,7 +7,12 @@ export async function setupMap(select){
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
   let selectedId=null, frame=0, day=koreaDay();
-  const closeGroup=()=>{popup.hidden=true;popup.replaceChildren();};
+  let groupKey=null, focusKey=null;
+  const closeGroup=(returnToPin=false)=>{
+    popup.hidden=true;popup.replaceChildren();
+    if(returnToPin && groupKey){focusKey=groupKey;drawSoon();}
+    groupKey=null;
+  };
   function drawSoon(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});}
   function geometry(){
     const w=el.clientWidth,h=el.clientHeight, scale=Math.min(w/5.8,h/5.85)*zoom;
@@ -36,18 +41,19 @@ export async function setupMap(select){
     const projection=native.getProjection?.();
     if(!projection?.fromCoordToOffset)return null;
     const p=projection.fromCoordToOffset(new window.naver.maps.LatLng(t.lat,t.lon));
-    return [p.x,p.y];
+    const center=projection.fromCoordToOffset(native.getCenter());
+    return [pins.clientWidth/2+p.x-center.x,pins.clientHeight/2+p.y-center.y];
   }
-  function clusterMenu(items){
-    closeGroup();popup.hidden=false;
+  function clusterMenu(items,key){
+    closeGroup();groupKey=key;popup.hidden=false;
     const header=document.createElement('div');header.className='cluster-heading';
     const caption=document.createElement('strong');caption.textContent='이 위치의 극장 '+items.length+'곳';
-    const close=document.createElement('button');close.type='button';close.textContent='닫기';close.onclick=closeGroup;
+    const close=document.createElement('button');close.type='button';close.textContent='닫기';close.onclick=()=>closeGroup(true);
     header.append(caption,close);popup.append(header);
     for(const t of items){
       const btn=document.createElement('button');btn.type='button';btn.className='cluster-venue';
       btn.textContent=t.name+' · '+visitInfo(t,new Date(),day).status;
-      btn.onclick=()=>{closeGroup();select(t);};popup.append(btn);
+      btn.onclick=()=>{closeGroup();select(t,true,key);};popup.append(btn);
     }
     popup.querySelector('.cluster-venue')?.focus({preventScroll:true});
   }
@@ -69,17 +75,26 @@ export async function setupMap(select){
       btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
       btn.setAttribute('aria-label',btn.title);
-      if(group){btn.textContent=items.length;btn.onclick=()=>clusterMenu(items);}
+      if(group){
+        const confirmed=items.filter(t=>visitInfo(t,new Date(),day).kind==='confirmed').length;
+        btn.textContent=items.length;
+        if(confirmed){btn.classList.add('has-shows');btn.title+=' · 오늘 상영 확인 '+confirmed+'곳';btn.setAttribute('aria-label',btn.title);}
+        btn.onclick=()=>clusterMenu(items,btn.dataset.key);
+      }
       else{
         const mark=document.createElement('span');mark.className='pin-mark';mark.setAttribute('aria-hidden','true');
         mark.textContent={confirmed:'●',open:'◆',unknown:'◇',stopped:'Ⅱ'}[info.kind];btn.append(mark);
         if(selected){const label=document.createElement('span');label.className='pin-name';label.textContent=first.name;btn.append(label);}
-        btn.onclick=()=>select(first);
+        btn.onclick=()=>select(first,true,btn.dataset.key);
       }
       fragment.append(btn);
     }
     pins.replaceChildren(fragment);
-    if(active)pins.querySelector('[data-key="'+CSS.escape(active)+'"]')?.focus({preventScroll:true});
+    const targetKey=focusKey||active;
+    if(targetKey){
+      const target=pins.querySelector('[data-key="'+CSS.escape(targetKey)+'"]');
+      if(target){target.focus({preventScroll:true});focusKey=null;}
+    }
   }
   function fit(){
     lon=127.6;lat=36;zoom=1;
@@ -96,7 +111,7 @@ export async function setupMap(select){
     lon=(west+east)/2;lat=(south+north)/2;
     if(native){
       const n=window.naver.maps;
-      if(venues.length===1){native.setCenter(new n.LatLng(lat,lon));native.setZoom(12);}
+      if(venues.length===1){native.updateBy(new n.LatLng(lat,lon),12);}
       else native.fitBounds(new n.LatLngBounds(new n.LatLng(south,west),new n.LatLng(north,east)),40);
     }else{
       const {w,h}=geometry(),base=Math.min(w/5.8,h/5.85);
@@ -111,9 +126,9 @@ export async function setupMap(select){
   el.onpointerup=el.onpointercancel=()=>{drag=null;};
   new ResizeObserver(()=>{
     if(native){
-      const host=document.querySelector('#navermap');
+      const area=el.parentElement;
       const center=native.getCenter();
-      native.setSize(new window.naver.maps.Size(host.clientWidth,host.clientHeight));
+      native.setSize(new window.naver.maps.Size(area.clientWidth,area.clientHeight));
       native.setCenter(center);
       drawSoon();
     }else paint();
@@ -149,7 +164,11 @@ export async function setupMap(select){
     document.head.append(script);
   }
   function centerOn(x,y,scale){
-    if(native){native.setZoom(scale);native.setCenter(new window.naver.maps.LatLng(y,x));}
+    if(native){
+      const area=el.parentElement;
+      native.setSize(new window.naver.maps.Size(area.clientWidth,area.clientHeight));
+      native.updateBy(new window.naver.maps.LatLng(y,x),scale);
+    }
     else{lon=x;lat=y;zoom=scale;}
     drawSoon();
   }
@@ -159,7 +178,8 @@ export async function setupMap(select){
       if(!native)return {lon,lat,scale:zoom,native:false};
       const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true};
     },
-    restore(view){
+    restore(view,key){
+      focusKey=key||null;
       selectedId=null;closeGroup();
       if(view && view.native===Boolean(native))centerOn(view.lon,view.lat,view.scale);
       else {focusResults();drawSoon();}
@@ -172,7 +192,7 @@ export async function setupMap(select){
         bounds.extend(new n.LatLng(t.lat,t.lon));native.fitBounds(bounds,44);drawSoon();
       }else centerOn(t.lon,t.lat,6);
     },
-    focusVenue(t){selectedId=t.id;closeGroup();centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.max(zoom,6));},
+    focusVenue(t){selectedId=t.id;closeGroup();centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.max(zoom,2.2));},
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
       const key=items.map(t=>t.id).join('|');

@@ -22,15 +22,16 @@ jobs:
           ref: b3e610e494efe59ba4a1c1391d8e7e6d8094d38c
           path: .local/verification-tool
           persist-credentials: false
-      - name: Verify the seven recorded data properties
+      - name: Set up browser checks
+        run: |
+          npm install --prefix "$RUNNER_TEMP/cinema-qa" --no-save playwright@1.58.2
+          echo "PLAYWRIGHT_MODULE=$RUNNER_TEMP/cinema-qa/node_modules/playwright" >> "$GITHUB_ENV"
+          echo "CHROME_BIN=$(which google-chrome)" >> "$GITHUB_ENV"
+      - name: Verify data and browser properties
         run: |
           node .local/verification-tool/bin/100x.mjs verify run
           node .local/verification-tool/bin/100x.mjs verify status
           cat verify/ledger.tsv
-      - name: Set up browser checks
-        run: npm install --prefix "$RUNNER_TEMP/cinema-qa" --no-save playwright@1.58.2
-      - name: Walk through desktop and mobile
-        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/cinema-qa/node_modules/playwright" CHROME_BIN="$(which google-chrome)" npm run test:browser
       - name: Check the full responsive screenshot matrix
         run: |
           "$RUNNER_TEMP/cinema-qa/node_modules/.bin/playwright" install chromium --only-shell
@@ -55,4 +56,3 @@ jobs:
             .100x/shots/final/
             verify/ledger.tsv
           include-hidden-files: true
-

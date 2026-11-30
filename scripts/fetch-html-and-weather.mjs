@@ -61,5 +61,18 @@ await mkdir('theater-data/archive',{recursive:true});
 async function save(file){const tmp=file+'.'+process.pid+'.tmp';await writeFile(tmp,body);await rename(tmp,file);}
 if(new Date(JSON.parse(await readFile('theater-data/latest.json','utf8')).updatedAt)>now)throw Error('A newer snapshot already exists');
 await save('theater-data/archive/'+day+'.json');await save('theater-data/latest.json');
-console.log(day, theaters.length+' venues;',theaters.filter(t=>t.schedule.status==='confirmed').length+' schedules;',theaters.filter(t=>t.weather).length+' forecasts');
-
+const countStatus = status => theaters.filter(t => t.schedule.status === status).length;
+const lost = theaters.filter(t => {
+  const before = previous.theaters.find(old => old.id === t.id);
+  return before?.schedule.status === 'confirmed' &&
+    (t.schedule.status === 'unavailable' || t.schedule.lastAttemptFailedAt);
+});
+const summary = [
+  '### '+day+' KST 자동차극장 수집',
+  '',
+  '상영 확인 '+countStatus('confirmed')+'곳 · 상영 없음 '+countStatus('none')+'곳 · 미공지 '+countStatus('unpublished')+'곳 · 확인 필요 '+countStatus('unavailable')+'곳',
+  '저녁 예보 '+theaters.filter(t=>t.weather?.date===day).length+'곳 / 등록 '+theaters.length+'곳',
+  '직전 상영 확인 후 재확인 필요: '+(lost.map(t=>t.name).join(', ') || '없음')
+].join('\n');
+console.log(summary);
+if(process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY,summary+'\n',{flag:'a'});

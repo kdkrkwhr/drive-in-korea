@@ -12,6 +12,11 @@ export function validate(data){
     for(const key of ['operation','suv','booking','food'])assert(Object.hasOwn(labels[key],t[key]),key);
     assert(date(t.checked)&&url(t.source));assert(t.lat>=32&&t.lat<=39&&t.lon>=124&&t.lon<=132);
     for(const k of ['scheduleUrl','bookingUrl'])if(t[k])assert(url(t[k]));
+    if(t.arrival){
+      const a=t.arrival;
+      assert(typeof a.name==='string' && a.name.trim() && url(a.source) && date(a.checked));
+      assert(Number.isFinite(a.lat) && a.lat>=32 && a.lat<=39 && Number.isFinite(a.lon) && a.lon>=124 && a.lon<=132);
+    }
     const s=t.schedule;assert(date(s.date)&&Object.hasOwn(labels.schedule,s.status));assert(Array.isArray(s.shows));
     assert(s.checkedAt==null||stamp(s.checkedAt));assert(s.source==null||url(s.source));
     if(s.status==='confirmed'||s.status==='none'){assert(url(s.source)&&stamp(s.checkedAt));assert(['paused','closed'].includes(t.operation)===false);}

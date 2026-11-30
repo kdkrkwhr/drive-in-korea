@@ -1,0 +1,8 @@
+Seeded change: discard the originating pin key before restoring the map.
+FAIL waitForFunction: Timeout 30000ms exceeded.
+    at <test directory>\scripts\browser-check.mjs:45:17 {
+  log: [],
+  name: 'TimeoutError'
+}
+
+Node.js v24.14.1

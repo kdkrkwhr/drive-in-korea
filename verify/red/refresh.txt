@@ -1,0 +1,2 @@
+Seeded change: only report venues that previously had no shows.
+FAIL AssertionError [ERR_ASSERTION]: the summary must identify the lost confirmed venue

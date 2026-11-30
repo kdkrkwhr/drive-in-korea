@@ -1,0 +1,4 @@
+Seeded change: include sessions starting in the current minute.
+FAIL visit decisions: next at 19:20
+
+'19:20' !== '20:00'

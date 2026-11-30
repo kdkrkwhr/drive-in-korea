@@ -1,5 +1,6 @@
 import { koreaDay, matches, visitInfo, escapeHtml as e } from './model.mjs';
 import { details, dateLabel } from './detail-view.mjs';
+import { observeMinute } from './minute-clock.mjs';
 import { setupMap } from './map-engine.mjs';
 
 const $ = selector => document.querySelector(selector);
@@ -8,7 +9,7 @@ const filterNames = ['q','region','suv','booking','food','tonight','stopped'];
 const filterLabels = {q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'반입',tonight:'오늘 상영 확인',stopped:'휴업·폐업 포함'};
 let theaters=[], map, selected, saved, queuedFilters, returnFocus, lastMinute;
 let nearby = null;
-function filters() { return Object.fromEntries(new FormData(form)); }
+function filters() { return Object.fromEntries([...new FormData(form)].filter(([,value])=>value!=='')); }
 function applyFilters(values) {
   for (const k of filterNames) {
     const el=form.elements[k];
@@ -33,9 +34,9 @@ function paintDetails() {
   if(href) [...container.querySelectorAll('a')].find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
   dialog.setAttribute('aria-label',selected.name);
 }
-function show(t, push=true) {
+function show(t, push=true, pinKey=null) {
   if(!dialog.open) {
-    saved={camera:map.capture(),scroll:list.scrollTop,expanded:$('.directory').classList.contains('expanded')};
+    saved={camera:map.capture(),pinKey,scroll:list.scrollTop,expanded:$('.directory').classList.contains('expanded')};
     returnFocus=document.activeElement;
   }
   if(push) {
@@ -53,11 +54,13 @@ function leave() {
   selected=null; dialog.close();
   if(saved){
     setExpanded(saved.expanded);
-    map.restore(saved.camera);
+    map.restore(saved.camera,saved.pinKey);
     list.scrollTop=saved.scroll;
   }
+  const mapWillFocus=saved?.pinKey;
   saved=null;
-  if(returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({preventScroll:true});
+  if(mapWillFocus)return;
+  if(returnFocus!==document.body && returnFocus?.isConnected && returnFocus.getClientRects().length) returnFocus.focus({preventScroll:true});
   else if(getComputedStyle($('#list-toggle')).display!=='none') $('#list-toggle').focus({preventScroll:true});
   else form.q.focus({preventScroll:true});
 }
@@ -161,7 +164,7 @@ $('.close').onclick=closeDetail;
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   if(guide.open){guide.open=false;guide.querySelector('summary').focus();}
-  else if(!$('#cluster-panel').hidden)map.closeGroup();
+  else if(!$('#cluster-panel').hidden)map.closeGroup(true);
   else if(dialog.open)closeDetail();
 });
 document.addEventListener('pointerdown',event=>{if(!guide.contains(event.target))guide.open=false;});
@@ -175,5 +178,5 @@ async function start() {
   readLocation();
 }
 const tick=()=>{if(theaters.length&&Math.floor(Date.now()/60000)!==lastMinute)render({clockOnly:true});};
-setInterval(tick,1000);document.addEventListener('visibilitychange',tick);
+observeMinute(tick);
 start().catch(error=>{console.error(error);setExpanded(true);list.innerHTML='<p class="empty">목록을 불러오지 못했습니다. <a href="">다시 시도</a></p>';});

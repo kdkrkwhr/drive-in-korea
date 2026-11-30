@@ -1,3 +1,4 @@
+import {observeMinute} from './minute-clock.mjs';
 import {details} from './detail-view.mjs';
 import {koreaDay} from './model.mjs';
 const article=document.querySelector('article[data-id]');
@@ -10,9 +11,7 @@ function render(){
   previous=minute;
   article.innerHTML=details(venue,day,{staticPage:true}).replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
 }
-render();
-setInterval(render,15000);
-document.addEventListener('visibilitychange',render);
+observeMinute(render);
 try{
   const response=await fetch(new URL('./theater-data/latest.json',import.meta.url));
   if(response.ok){
