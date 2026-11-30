@@ -1,16 +1,48 @@
 <!doctype html>
-<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#15252c"><meta name="description" content="전국 자동차극장의 위치, 방문 조건, 날짜별 상영시간과 저녁 예보를 찾아보세요."><title>드라이브인 코리아 · 전국 자동차극장 지도</title><link rel="icon" href="./assets/icon.svg"><link rel="stylesheet" href="./styles.css"><!-- canonical --></head>
-<body><a class="skip" href="#explore">극장 찾기로 이동</a>
-<header class="top"><div class="wrap nav"><a href="./" class="brand" aria-label="드라이브인 코리아 홈"><span class="brand-icon" aria-hidden="true">▰</span> DRIVE-IN <b>KOREA</b></a><nav><a href="#explore">극장 찾기</a><a href="#sources">자료 안내</a></nav></div></header>
-<main><section class="hero"><div class="wrap hero-in"><div class="eyebrow"><i></i> DRIVE-IN CINEMA GUIDE</div><h1>전국 자동차극장 지도</h1><p>오늘 저녁 상영시간과 내 차의 입장 조건을 한눈에.</p><a class="hero-link" href="#explore">극장 탐색하기 <span>↓</span></a></div></section>
-<section id="explore" class="wrap explore"><div class="section-top"><div><p class="kicker">THEATER ATLAS</p><h2>극장 찾기</h2></div><span class="today" id="day"></span></div>
-<form id="filters" role="search"><label class="search"><span aria-hidden="true" class="glass"></span><input type="search" name="q" aria-label="극장명 또는 지역 검색" placeholder="극장명 또는 지역 검색" autocomplete="off"></label>
-<label class="select"><span>권역</span><select name="region"><option value="">전국</option></select></label>
-<label class="select"><span>차량</span><select name="suv"><option value="">모든 차량 조건</option><option value="admit">SUV 입장 가능</option><option value="conditional">SUV 조건부</option><option value="no">SUV 불가</option></select></label>
-<label class="select"><span>발권</span><select name="booking"><option value="">모든 발권 방식</option><option value="online">온라인 예매</option><option value="onsite">현장 발권</option></select></label>
-<label class="select"><span>반입</span><select name="food"><option value="">모든 반입 조건</option><option value="yes">외부 음식 가능</option><option value="conditional">조건부 허용</option><option value="no">반입 불가</option></select></label></form>
-<div class="atlas"><section class="directory"><div class="listhead"><strong>검색 결과 <span id="count" aria-live="polite"></span></strong><label class="tonight"><input type="checkbox" form="filters" name="tonight" id="tonight"> 오늘 상영 확인</label></div><div id="list" class="list"><p>극장 목록을 불러오는 중입니다.</p></div></section>
-<section class="map" aria-label="전국 자동차극장 위치 지도"><div id="navermap" hidden></div><div id="atlasmap"><canvas aria-hidden="true"></canvas><div id="pins"></div></div><div class="map-title"><i></i><span id="map-label">전국 위치도</span></div><div class="map-tools"><button id="fit" type="button" aria-label="전국 지도 보기" title="전국 보기">◎</button><button id="plus" type="button" aria-label="지도 확대">+</button><button id="minus" type="button" aria-label="지도 축소">−</button></div><small class="credit" id="map-credit">지도 자료 · Natural Earth</small></section></div>
-<noscript><p>지도 탐색에는 자바스크립트가 필요합니다. 아래에서 극장별 페이지를 열 수 있습니다.</p></noscript><!-- directory --></section>
-<section id="sources" class="wrap sources"><h2>자료 안내</h2><p>극장 위치는 인허가 자료를 바탕으로 정리했습니다. 운영 여부와 입장 조건은 극장별 출처에서 확인할 수 있습니다. 시간표 확인이 어려운 곳은 공식 안내나 연락처를 제공합니다.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a> <a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section></main>
-<footer><div class="wrap">DRIVE-IN KOREA <span>전국 자동차극장 지도</span></div></footer><dialog id="detail"><button class="close" aria-label="상세 닫기" autofocus>×</button><div id="detail-content"></div></dialog><script type="module" src="./app.mjs"></script></body></html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#163137">
+  <meta name="description" content="전국 자동차극장을 지도에서 찾고 상영시간, 차량 입장 조건, 저녁 날씨와 길찾기를 확인하세요.">
+  <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
+  <link rel="icon" href="./assets/icon.svg"><link rel="stylesheet" href="./styles.css"><!-- canonical -->
+</head>
+<body class="map-app">
+<a class="skip" href="#explore">극장 찾기로 이동</a>
+<header class="mast">
+  <a class="identity" href="./"><img src="./assets/icon.svg" alt="" width="34" height="34"><h1>전국 자동차극장 지도</h1></a>
+  <details class="guide" id="guide"><summary>이용 안내</summary><div class="guide-content">
+    <section id="sources"><h2>자료 안내</h2><p>지도 핀을 선택하면 상영시간과 입장 조건이 열립니다. 등록 자료만 있는 극장은 방문 전 운영 여부를 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section>
+    <!-- directory -->
+  </div></details>
+</header>
+<main class="workspace" id="explore">
+  <section class="toolbar" aria-label="극장 검색과 필터">
+    <div class="rail-title"><h2>극장 찾기</h2><span id="day"></span></div>
+    <form id="filters" role="search">
+      <label class="search"><i class="glass" aria-hidden="true"></i><input type="search" name="q" aria-label="극장명 또는 지역 검색" placeholder="극장명 또는 지역 검색" autocomplete="off"></label>
+      <details id="filter-options"><summary>상세 필터<span id="filter-count"></span></summary><div class="filter-grid">
+        <label class="select"><span>권역</span><select name="region"><option value="">전국</option></select></label>
+        <label class="select"><span>차량</span><select name="suv"><option value="">전체</option><option value="admit">SUV 입장 가능</option><option value="conditional">SUV 조건부</option><option value="no">SUV 불가</option></select></label>
+        <label class="select"><span>발권</span><select name="booking"><option value="">전체</option><option value="online">온라인 예매</option><option value="onsite">현장 발권</option></select></label>
+        <label class="select"><span>반입</span><select name="food"><option value="">전체</option><option value="yes">외부 음식 가능</option><option value="conditional">조건부 허용</option><option value="no">반입 불가</option></select></label>
+      </div></details>
+      <label class="tonight"><input type="checkbox" name="tonight" id="tonight">오늘 상영 확인</label>
+    </form>
+  </section>
+  <section class="directory" aria-label="극장 목록">
+    <div class="listhead"><strong>극장 목록 <span id="count" aria-live="polite"></span></strong><button type="button" id="list-toggle" aria-controls="list" aria-expanded="false">목록 열기</button></div>
+    <div id="list" class="list"><p class="empty">극장 목록을 불러오는 중입니다.</p></div>
+  </section>
+  <section class="map" aria-label="전국 자동차극장 위치 지도">
+    <div id="navermap" hidden></div><div id="atlasmap"><canvas aria-hidden="true"></canvas><div id="pins"></div></div>
+    <div class="map-title"><i></i><span id="map-label">전국 위치도</span></div>
+    <div class="map-tools"><button id="fit" type="button" aria-label="전국 지도 보기" title="전국 보기">◎</button><button id="plus" type="button" aria-label="지도 확대">+</button><button id="minus" type="button" aria-label="지도 축소">−</button></div>
+    <small class="credit" id="map-credit">지도 자료 · Natural Earth</small>
+  </section>
+  <dialog id="detail" aria-label="극장 상세"><button class="close" type="button" aria-label="상세 닫기">×</button><div id="detail-content"></div></dialog>
+</main>
+<noscript><p class="no-js">지도 탐색에는 자바스크립트가 필요합니다. ‘이용 안내 → 전체 극장 페이지’에서 주소와 입장 조건을 확인하세요.</p></noscript>
+<script type="module" src="./app.mjs"></script>
+</body></html>

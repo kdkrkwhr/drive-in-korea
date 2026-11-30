@@ -8,12 +8,12 @@ const link=(url,text,cls='')=>`<a class="${cls}" href="${e(url)}" target="_blank
 export function details(t, day=koreaDay(), {staticPage=false,dated=true}={}) {
   const s=currentSchedule(t,day), hours=activeWeather(t,day);
   const field=(a,b)=>`<div><dt>${a}</dt><dd>${e(b||'미확인')}</dd></div>`;
-  const map='https://map.kakao.com/?q='+encodeURIComponent(t.address);
+  const map='https://map.naver.com/p/search/'+encodeURIComponent(t.address);
   const stopped=['paused','closed'].includes(t.operation);
   const rows=s.shows.map(r=>`<li><time>${e(r.time)}</time><b>${e(r.title)}</b></li>`).join('');
   const msg=stopped?labels.operation[t.operation]:labels.schedule[s.status];
   return `<p class="kicker">${e(t.region)} · ${e(t.city)}</p><h2>${e(t.name)}</h2><p class="address">${e(t.address)}</p>
-    <div class="actions">${link(map,'지도·길찾기','primary')}${t.bookingUrl&&!stopped?link(t.bookingUrl,'예매 안내','secondary'):''}${t.phone?`<a class="secondary" href="tel:${e(t.phone)}">전화 문의</a>`:''}</div>
+    <div class="actions">${link(map,'네이버 지도에서 길찾기','primary')}${t.bookingUrl&&!stopped?link(t.bookingUrl,'예매 안내','secondary'):''}${t.phone?`<a class="secondary" href="tel:${e(t.phone)}">전화 문의</a>`:''}</div>
     <section><h3>${dated?(staticPage?e(day.slice(0,4))+'년 ':'')+e(dateLabel(day))+' ':''}상영시간표</h3>${rows?`<ul class="showtimes">${rows}</ul>`:`<p>${e(msg)}${s.status==='unavailable'&&!stopped?' · 방문 전 극장 공지를 확인해 주세요.':''}</p>`}
     <div class="meta">${s.checkedAt?(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt))+' · ':''}${t.scheduleUrl?link(t.scheduleUrl,'극장 상영 안내'):link(t.source,'등록 자료')}</div></section>
     <section><h3>입장 조건</h3><dl>${field('운영 상태',labels.operation[t.operation])}${field('관람 요금',t.price)}${field('SUV 입장',t.suvNote||labels.suv[t.suv])}${field('발권',labels.booking[t.booking])}${field('음식 반입',labels.food[t.food])}${field('라디오',t.radio)}${t.phone?field('전화번호',t.phone):''}</dl></section>
