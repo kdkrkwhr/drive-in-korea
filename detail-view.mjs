@@ -1,24 +1,14 @@
 import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped} from './model.mjs';
-import {icon,dateLabel,statusBadge} from './detail-format.mjs';
+import {icon,dateLabel,statusBadge,venueLinks} from './detail-format.mjs';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
 const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noreferrer">${text}</a>`;
 const source = t => link(t.source,'정보 출처 ↗');
 function actionBar(t) {
-  const query=encodeURIComponent(t.arrival?.name ? t.city+' '+t.arrival.name : t.address);
-  const map=link('https://map.naver.com/p/search/'+query,icon('pin')+'네이버지도에서 보기','map-link');
-  let primary;
-  if(isStopped(t)) primary=link(t.scheduleUrl||t.source,'운영 공지 보기','primary');
-  else if(t.bookingUrl) {
-    const bookingHost=new URL(t.bookingUrl).hostname;
-    const bookable=['online','both'].includes(t.booking) && t.operation==='open' && ['booking.naver.com','cinema.bigbrothers.co.kr'].includes(bookingHost);
-    primary=link(t.bookingUrl,bookable?'예매하기':'극장 홈페이지','primary');
-  }
-  else if(t.scheduleUrl) primary=link(t.scheduleUrl,'극장 홈페이지','primary');
-  else if(t.phone) primary='<a class="primary" href="tel:'+e(t.phone)+'">전화 문의</a>';
-  else primary=link(t.source,'등록 정보 보기','primary');
-  return '<div class="actions">'+map+primary+'</div>';
+  const {map,url,label}=venueLinks(t);
+  const primary=t.phone&&url==='tel:'+t.phone?'<a class="primary" href="'+e(url)+'">'+label+'</a>':link(url,label,'primary');
+  return '<div class="actions">'+link(map,icon('pin')+'네이버지도에서 보기','map-link')+primary+'</div>';
 }
 function weatherCard(t,day,dated) {
   const hours=activeWeather(t,day);
@@ -71,6 +61,10 @@ function radioLabel(t) {
 }
 export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Date()}={}) {
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
+  const unavailable={noSource:'공개 시간표 주소를 확인하지 못했습니다.',sourceError:'극장 시간표에 연결하지 못했습니다.',
+    noDatedProgram:'공식 안내에서 이 날짜의 회차를 확인하지 못했습니다.',imageNotice:'극장이 이미지로 게시한 시간표입니다.',
+    undatedProgram:'극장 게시 시간표 · 적용 날짜 미표기'};
+  const scheduleLink=s.noticeUrl||t.scheduleUrl;
   const radio=radioLabel(t);
   const rows=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time))
     .map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');
@@ -84,9 +78,10 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${info.kind==='unknown'||isStopped(t)?'<p class="meta">기본 정보 확인 '+e(t.checked)+' · '+source(t)+'</p>':''}</div>
     ${(isStopped(t)||t.operation==='unknown')&&t.statusNote?'<p class="venue-status-note">'+e(t.statusNote)+'</p>':''}
     <section class="info-box"><div class="section-title"><h3>오늘의 상영시간표</h3><span>${dated?e(dateLabel(day)):''}</span></div>
-    ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:labels.schedule[s.status])+'</p>'}
+    ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:unavailable[s.reason]||labels.schedule[s.status])+'</p>'}
+    ${s.listedShows?.length?'<ul class="posted-program">'+s.listedShows.map(r=>'<li><time>'+e(r.time)+'</time> '+e(r.title)+'</li>').join('')+'</ul>':''}
     ${dated&&rows&&!info.next?'<p class="meta">'+e(info.summary)+'</p>':''}
-    <p class="meta">${s.checkedAt?(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt))+' · ':''}${t.scheduleUrl?link(t.scheduleUrl,'공식 상영 안내 ↗'):source(t)}</p></section>
+    <p class="meta">${s.checkedAt?(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt))+' · ':''}${scheduleLink?link(scheduleLink,s.noticeUrl?'날짜별 공지 보기 ↗':'공식 상영 안내 ↗'):source(t)}${s.evidenceUrl?' · '+link(s.evidenceUrl,'편성 원자료 ↗'):''}</p></section>
     ${weatherCard(t,day,dated)}
     ${admission(t)}
     ${!isStopped(t)?visitorGuide(t):''}

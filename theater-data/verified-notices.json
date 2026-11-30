@@ -43,5 +43,41 @@
         "url": "https://cinecar.com/now-showing/42"
       }
     ]
+  },
+  {
+    "id": "gangneung",
+    "source": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
+    "from": "2026-11-30",
+    "through": "2026-12-01",
+    "heading": "11.30(월)-12.1(화)",
+    "checked": "2026-11-30"
+  },
+  {
+    "id": "jeju",
+    "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
+    "from": "2026-11-30",
+    "through": "2026-11-30",
+    "heading": "11 .30(월요일)",
+    "checked": "2026-11-30",
+    "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083",
+    "image": "http://www.driveinjeju.com/data/file/movita/3529735978_hHbpAcsB_f1a19aadb6efc1e3515dc8609fa7bb38a07b8324.JPG",
+    "sha256": "12c2e8f7fdb91958e83c46dcfc19c86eaaa7686f560f8f5ef3abe65553fbf070",
+    "shows": [
+      {
+        "title": "폭설",
+        "time": "19:30",
+        "releaseDate": "2026-11-18"
+      },
+      {
+        "title": "폭설",
+        "time": "21:10",
+        "releaseDate": "2026-11-18"
+      },
+      {
+        "title": "폭설",
+        "time": "22:50",
+        "releaseDate": "2026-11-18"
+      }
+    ]
   }
 ]

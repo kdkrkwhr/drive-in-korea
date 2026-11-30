@@ -97,6 +97,8 @@ try {
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(addr);const first=page.locator('.card').first();await page.locator('.pin').first().waitFor();
+    const fonts=await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.family==='Pretendard'&&f.status==='loaded').length;});
+    assert(fonts>=2,'Korean UI weights must load from the Pages build');
     const mapBox = await page.locator('.map').boundingBox();
     assert.equal(mapBox.x,0);assert.equal(mapBox.y,0);assert.equal(mapBox.width,width);assert.equal(mapBox.height,height);
     const panelBox=await page.locator('#panel').boundingBox();
@@ -127,6 +129,43 @@ try {
       }), 'Cinema list must not cover source links');
     }
     await page.keyboard.press('Escape');
+    await page.locator('#view-table').click();
+    await page.locator('#table-view[open]').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('view'),'table');
+    assert(await page.locator('#exclude-stopped').isChecked());
+    assert.equal(await page.locator('#compare-rows tr').count(),await page.locator('.card').count());
+    const layout=await page.locator('.cinema-table').evaluate(t=>({
+      row:getComputedStyle(t.tBodies[0].rows[0]).display,head:getComputedStyle(t.tHead.rows[0].cells[0]).position,
+      width:t.getBoundingClientRect().width,available:document.querySelector('#compare-results').clientWidth
+    }));
+    assert(layout.width<=layout.available+1);
+    if(name==='mobile')assert.equal(layout.row,'flex');else assert.equal(layout.head,'sticky');
+    await page.screenshot({path:out+'/'+name+'-table.png'});
+    await page.locator('#exclude-stopped').uncheck();
+    assert(await page.locator('#compare-rows .stopped').count()>0);
+    await page.locator('#exclude-stopped').check();
+    await page.locator('#compare-sort').selectOption('name');
+    await page.locator('#compare-filters [data-value="호남·제주"]').click();
+    await page.locator('#query').fill('광주자동차');
+    assert.equal(await page.locator('#compare-rows tr').count(),1);
+    await page.locator('[data-open-venue]').click();
+    await page.locator('#detail[open]').waitFor();
+    assert.equal(new URL(page.url()).searchParams.get('venue'),'gwangju');
+    assert.equal(new URL(page.url()).searchParams.has('view'),false);
+    await page.goBack();await page.locator('#table-view[open]').waitFor();
+    assert.equal(await page.locator('#query').inputValue(),'광주자동차');
+    assert(await page.locator('[data-open-venue]').evaluate(a=>a===document.activeElement));
+    await page.reload();await page.locator('#table-view[open]').waitFor();
+    assert.equal(await page.locator('#compare-rows tr').count(),1);
+    await page.locator('#query').fill('없는극장');await page.locator('#clear').click();
+    await page.locator('#compare-filters [data-filter="region"][data-value=""]').click();
+    await page.keyboard.press('Escape');await page.locator('#table-view').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#query').inputValue(),'');
+    await page.locator('#view-table').click();await page.locator('#query').fill('광주자동차');
+    await page.goBack();await page.locator('#table-view').waitFor({state:'hidden'});
+    assert.equal(await page.locator('#query').inputValue(),'광주자동차');
+    assert.equal(new URL(page.url()).searchParams.get('q'),'광주자동차');
+    await page.locator('#query-clear').click();
     await page.locator('#tonight').click();assert(new URL(page.url()).searchParams.has('tonight'));await page.locator('#tonight').click();
     await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();
     await page.locator('dialog[open] h2').waitFor();

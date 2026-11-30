@@ -1,6 +1,7 @@
-import {escapeHtml as e, labels} from './model.mjs';
+import {escapeHtml as e, labels, isStopped} from './model.mjs';
 
 const paths = {
+  table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   car:'<path d="m5 10 1.7-4h10.6l1.7 4M4 10h16v8H4zM7 18v2m10-2v2M7 14h2m6 0h2"/>',
   film:'<rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 4v16m10-16v16M3 9h4m-4 6h4m10-6h4m-4 6h4"/>',
@@ -31,6 +32,19 @@ export function icon(name) {
 export function dateLabel(day) {
   return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(day+'T12:00:00+09:00'));
 }
+export function venueLinks(t) {
+  const destination=t.arrival?.name ? t.city+' '+t.arrival.name : t.address;
+  const map='https://map.naver.com/p/search/'+encodeURIComponent(destination);
+  if(isStopped(t))return {map,url:t.scheduleUrl||t.source,label:'운영 공지 보기'};
+  if(t.bookingUrl){
+    const booking=['online','both'].includes(t.booking) && t.operation==='open' &&
+      ['booking.naver.com','cinema.bigbrothers.co.kr'].includes(new URL(t.bookingUrl).hostname);
+    return {map,url:t.bookingUrl,label:booking?'예매하기':'극장 홈페이지'};
+  }
+  if(t.scheduleUrl)return {map,url:t.scheduleUrl,label:'극장 홈페이지'};
+  if(t.phone)return {map,url:'tel:'+t.phone,label:'전화 문의'};
+  return {map,url:t.source,label:'등록 정보 보기'};
+}
 export function statusBadge(t,info) {
   const title={confirmed:'오늘 상영',open:'운영 확인',unknown:'확인 필요',stopped:labels.operation[t.operation]}[info.kind];
   return '<span class="state '+info.kind+'">'+e(title)+'</span>';
@@ -46,9 +60,12 @@ export function card(t,info) {
   const channel=t.fmFrequency?'FM '+t.fmFrequency:(t.radio?.includes('입장권')?'FM 입장권 안내':null);
   const meta=[street,channel].filter(Boolean).join(' · ');
   const tags=miniTags(t);
+  const next=info.next;
+  const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
+  const session=next?'<p class="card-session">'+icon('clock')+'<small>다음 회차</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'';
   return `<a class="card" href="./theaters/${e(t.id)}/" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
-    <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>${info.next?'<p class="card-session">'+icon('clock')+' <b>'+e(info.next.time)+'</b> '+e(info.next.title)+'</p>':''}
-    ${tags?'<div class="tags">'+tags+'</div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
+    <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
+    ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }
 export async function copyAddress(button) {
   const hero=button.closest('.venue-hero'), status=hero.querySelector('[role=status]');

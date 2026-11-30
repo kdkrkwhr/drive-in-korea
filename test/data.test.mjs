@@ -1,14 +1,59 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather} from '../model.mjs';
+import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo} from '../model.mjs';
+import {comparisonRows} from '../table-view.mjs';
 import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
 import {kobisLookup} from '../scripts/kobis.mjs';
+import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('comparison prioritizes verified shows, expires at midnight and preserves venue links and filter conditions',()=>{
+  const posted={...venue,id:'backup',name:'가극장',schedule:{date:day,status:'unavailable',shows:[],listedShows:[{title:'날짜 없는 영화',time:'22:22'}]}};
+  const active={...venue,bookingUrl:'https://booking.naver.com/booking/12/bizes/123',weather:{date:day,hours:[{at:day+'T19:00',temp:0,pop:0,precip:null}]}};
+  const make=(date,sort)=>comparisonRows([posted,active],new Map([posted,active].map(t=>[t.id,visitInfo(t,new Date(date+'T19:00:00+09:00'),date)])),date,sort,'?view=table&region=호남');
+  const today=make(day,'status');
+  assert.match(today,/^<tr role="row" data-venue="one">/);
+  assert.match(make(day,'name'),/^<tr role="row" data-venue="backup">/);
+  assert.match(today,/19:20/);assert.match(today,/예매하기/);assert.match(today,/강수확률 최대 0%/);
+  assert.match(today,/region=[^"]+&amp;venue=one/);assert.doesNotMatch(today,/22:22|view=table/);
+  const expired=make('2026-12-01','status');assert.doesNotMatch(expired,/19:20|강수확률 최대/);assert.match(expired,/극장 문의/);
+});
+test('operator feeds isolate venue, weekday and date; undated hours stay outside today’s screenings',async()=>{
+  const film={movieCode:'1',bizCode:'00033',movieName:'영화',playDate:'20261130',scheduleList:[{viewTypeList:[
+    {movieCode:'1',bizCode:'00033',playDate:'20261130',startTime:'1930'},
+    {movieCode:'1',bizCode:'00034',playDate:'20261130',startTime:'2010'},
+    {movieCode:'1',bizCode:'00033',playDate:'20261201',startTime:'2220'}
+  ]}]};
+  const feed=JSON.stringify({code:'200',body:[film]});
+  assert.deepEqual((await operatorProgram({id:'osong'},feed,day)).shows.map(s=>s.time),['19:30']);
+  assert.deepEqual((await operatorProgram({id:'blumacine'},feed,day)).shows,[]);
+  const pt=JSON.stringify({now:[{isVisible:true,status:'현재 상영중',titleKr:'영화',releaseDate:'2026.11.25',showtimes:['23:00'],
+    showtimesSchedule:[{days:'월 · 화',times:['21:10']},{days:'금 · 토',times:['23:00']}]}]});
+  assert.deepEqual((await operatorProgram({id:'pyeongtaek'},pt,day)).shows.map(s=>s.time),['21:10']);
+  const jy=['폭설: 상영중','개봉 2026.11.18.','폭설','월 - 금요일','1회 : PM 07시 40분','토요일','1회 : PM 10시 00분','옛 영화: 상영예정작','월요일','1회 : PM 08시 00분'].join('<br>');
+  assert.deepEqual((await operatorProgram({id:'jayuro'},jy,day)).shows.map(s=>s.time),['19:40']);
+  const venue={id:'gangneung',scheduleUrl:'http://example.org/html/timetable/'};
+  const table='<h4>[ 영화 ]</h4><table><tr><td>11.30(월)-12.1(화)</td><td>pm7:20</td></tr><!-- <tr><td>11.30(월)-12.1(화)</td><td>pm11:00</td></tr> --></table>';
+  const load=async()=>({html:'[ 영화 ] 상영중<br>등급<br>전체<br>개봉일<br>2026.11.18'});
+  assert.deepEqual((await operatorProgram(venue,table,day,null,load)).shows.map(s=>s.time),['19:20']);
+  assert.deepEqual((await operatorProgram(venue,table,'2037-11-30',null,load)).shows,[]);
+  const undated=await operatorProgram({id:'pocheon'},'<p>1회 7:50 (pm)<br>폭설</p>',day);
+  assert.deepEqual(undated,{listedShows:[{time:'19:50',title:'폭설'}]});
+});
+test('operator OCR requires the printed KST date, numbered row, time and corroborated movie title',()=>{
+  const line=(n,text,x,y)=>['5','1',n,'1','1','1',x,y,30,20,95,text].join('\t');
+  const tsv=[line(1,"2026'11월.30일.(월)상영시간표",100,10),line(2,'상영시작',150,100),line(3,'영화',400,100),
+    line(4,'1회',40,150),line(5,'저녁7시30분',120,150),line(6,'폭설',400,150)].join('\n');
+  const titles=new Map([['폭설','폭설']]);
+  assert.deepEqual(jejuImageShows(tsv,day,titles),[{time:'19:30',title:'폭설'}]);
+  assert.deepEqual(jejuImageShows(tsv,'2026-12-01',titles),[]);
+  assert.deepEqual(jejuImageShows(tsv,day,new Map()),[]);
+  assert.deepEqual(jejuImageShows(tsv.replace('1회','2회'),day,titles),[]);
+});
 test('KOBIS joins exact titles across result pages and resolves homonyms only by release date',async()=>{
   const listing=(code,name,total)=>`<span class="total">총 <em class="fwb">${total}</em>건</span><table><caption>검색 결과</caption><tr><td><a onclick="mstView('movie','${code}');return false;">${name}</a></td></tr></table>`;
   const detail=date=>`<div class="info_basic"><div class="thumb"><img src="/common/mast/movie/poster.jpg"></div><div class="desc">

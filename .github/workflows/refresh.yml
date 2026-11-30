@@ -2,7 +2,7 @@ name: Refresh schedules and evening forecasts
 on:
   push:
     branches: [main]
-    paths: ['theater-data/theaters-master.json', 'theater-data/verified-notices.json', 'scripts/schedules.mjs', 'scripts/kobis.mjs', 'scripts/codex-schema.json', 'scripts/weather.mjs', 'scripts/fetch-html-and-weather.mjs']
+    paths: ['theater-data/theaters-master.json', 'theater-data/verified-notices.json', 'scripts/schedules.mjs', 'scripts/kobis.mjs', 'scripts/operator-schedules.mjs', 'scripts/codex-schema.json', 'scripts/weather.mjs', 'scripts/fetch-html-and-weather.mjs']
   schedule:
     - cron: '0 22 * * *'
   workflow_dispatch:
@@ -24,6 +24,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Enable Korean OCR for image-only timetables
+        if: ${{ !vars.DAILY_RUNNER }}
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr tesseract-ocr-kor
+        continue-on-error: true
       - name: Fetch operator notices and KMA forecast
         env:
           USE_CODEX: ${{ vars.DAILY_RUNNER && '1' || '0' }}

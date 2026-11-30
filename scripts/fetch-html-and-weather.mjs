@@ -5,6 +5,7 @@ import path from 'node:path';
 import {koreaDay} from '../model.mjs';
 import {getWeather} from './weather.mjs';
 import {kobisLookup} from './kobis.mjs';
+import {feedUrl,operatorProgram} from './operator-schedules.mjs';
 import {plainText,extractEvents,gwangjuShows,yongbongsanShows,uniqueRows,acceptsEvidence,evidencedFields,jangheungShows,movieDetail,yongbongsanMetadata} from './schedules.mjs';
 import {validate} from './validate.mjs';
 const now=new Date(),day=koreaDay(now),checkedAt=now.toISOString(),dir='work/'+day;
@@ -25,12 +26,12 @@ async function normalize(text,id){
   return JSON.parse(await readFile(dest,'utf8')).shows.filter(row=>acceptsEvidence(row,day,text)).map(evidencedFields);
 }
 async function fetchHtml(url){
-  const response=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{'User-Agent':'DriveInKorea/1.0 (public cinema schedule reader)','Accept':'text/html'}});
+  const response=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{'User-Agent':'DriveInKorea/1.0 (public cinema schedule reader)','Accept':'*/*'}});
   if(!response.ok||!response.body)throw Error('HTTP '+response.status);
   const chunks=[];let size=0;for await(const bytes of response.body){size+=bytes.length;if(size>8e6)throw Error('HTML too large');chunks.push(bytes);}
   const bytes=Buffer.concat(chunks),head=bytes.subarray(0,4096).toString('latin1');
   const korean=/euc-kr|ks_c_5601|cp949/i.test((response.headers.get('content-type')||'')+head);
-  return {html:new TextDecoder(korean?'euc-kr':'utf-8').decode(bytes),receivedAt:response.headers.get('date')};
+  return {html:new TextDecoder(korean?'euc-kr':'utf-8').decode(bytes),receivedAt:response.headers.get('date'),bytes};
 }
 const enrichMovie=kobisLookup(async url=>(await fetchHtml(url)).html);
 const filmPages=new Map();
@@ -48,7 +49,8 @@ async function collect(t){
   let schedule={date:day,status:'unavailable',shows:[],checkedAt:null};
   let weather=old?.weather?.date===day?old.weather:null;
   if(t.scheduleUrl&&!['paused','closed'].includes(t.operation)){
-    try{const {html,receivedAt}=await fetchHtml(t.scheduleUrl);await writeFile(dir+'/'+t.id+'.html',html);const txt=plainText(html);
+    try{const feed=feedUrl(t,day),{html,receivedAt}=await fetchHtml(feed);
+      await writeFile(dir+'/'+t.id+(feed===t.scheduleUrl?'.html':'.json'),html);const txt=plainText(html);
       let rows=extractEvents(html,day);
       const compact=txt.replace(/\s/g,'');
       const note=notices.find(n=>n.id===t.id&&n.source===t.scheduleUrl&&day>=n.from&&day<=n.through&&compact.includes(n.heading.replace(/\s/g,'')));
@@ -57,7 +59,9 @@ async function collect(t){
       }
       if(!rows.length&&t.id==='yongbongsan')rows=yongbongsanShows(txt,day,receivedAt);
       if(!rows.length&&t.id==='jangheung')rows=jangheungShows(html,day,note);
-      if(!rows.length&&useCodex)rows=await normalize(txt,t.id);
+      const program=rows.length?{}:await operatorProgram(t,html,day,note,fetchHtml);
+      if(program.shows)rows=program.shows;
+      if(!rows.length&&useCodex&&!Object.keys(program).length)rows=await normalize(txt,t.id);
       if(rows.length&&t.id==='yongbongsan')rows=await yongbongsanMetadata(rows,html,fetchFilm);
       for(const film of note?.films??[]){
         if(!compact.includes(film.evidence.replace(/\s/g,''))||!rows.some(r=>r.title===film.title))continue;
@@ -71,9 +75,16 @@ async function collect(t){
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 상영 없음'))status='none';
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 시간표 미공지'))status='unpublished';
       schedule={date:day,status,source:t.scheduleUrl,checkedAt,shows:rows};
+      if(program.noticeUrl)schedule.noticeUrl=program.noticeUrl;
+      if(feed!==t.scheduleUrl)schedule.evidenceUrl=feed;
+      if(status==='unavailable'){
+        if(program.listedShows?.length)schedule.listedShows=uniqueRows(program.listedShows);
+        schedule.reason=program.reason||(schedule.listedShows?'undatedProgram':'noDatedProgram');
+      }
     }catch{console.warn('Schedule fetch/normalization failed:',t.id);
+      schedule.reason='sourceError';
       if(old?.schedule?.date===day && old.schedule.status==='confirmed' && old.schedule.source===t.scheduleUrl)schedule={...old.schedule,shows:uniqueRows(old.schedule.shows),lastAttemptFailedAt:checkedAt};}
-  }
+  }else if(!t.scheduleUrl)schedule.reason='noSource';
   try{const latest=await getWeather(t,now,process.env.KMA_SERVICE_KEY);weather=latest||weather;}catch{console.warn('Forecast unavailable:',t.id);}
   return {...t,schedule,weather};
 }

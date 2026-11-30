@@ -1,0 +1,3 @@
+FAIL comparison prioritizes
+Seeded defect: table-view.mjs replaced "confirmed:0,open:1" with "confirmed:1,open:0".
+Observed data-venue="backup" when testing the altered copy. Exit 1.

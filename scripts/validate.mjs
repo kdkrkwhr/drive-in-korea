@@ -38,6 +38,9 @@ export function validate(data){
       assert(Number.isFinite(a.lat) && a.lat>=32 && a.lat<=39 && Number.isFinite(a.lon) && a.lon>=124 && a.lon<=132);
     }
     const s=t.schedule;assert(date(s.date)&&Object.hasOwn(labels.schedule,s.status));assert(Array.isArray(s.shows));
+    if(s.reason)assert(['noSource','sourceError','imageNotice','undatedProgram','noDatedProgram'].includes(s.reason));
+    for(const k of ['noticeUrl','evidenceUrl'])if(s[k])assert(url(s[k]));
+    if(s.listedShows)assert(s.status==='unavailable'&&stamp(s.checkedAt)&&url(s.source)&&Array.isArray(s.listedShows)&&s.listedShows.every(validRow));
     assert(s.checkedAt==null||stamp(s.checkedAt));assert(s.source==null||url(s.source));
     if(s.status==='confirmed'||s.status==='none'){assert(url(s.source)&&stamp(s.checkedAt));assert(['paused','closed'].includes(t.operation)===false);}
     if(s.status==='confirmed'){assert(s.shows.length&&s.shows.every(validRow));assert.equal(new Set(s.shows.map(r=>r.time+'|'+r.title)).size,s.shows.length);}

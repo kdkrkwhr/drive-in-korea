@@ -1,0 +1,3 @@
+FAIL operator feeds
+Seeded defect: scripts/operator-schedules.mjs replaced "show.bizCode!==code||" with "".
+Observed '20:10' when testing the altered copy. Exit 1.

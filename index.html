@@ -5,6 +5,7 @@
   <meta name="theme-color" content="#104f44">
   <meta name="description" content="전국 자동차극장을 지도에서 찾고 오늘의 영화, 입장 조건과 저녁 날씨를 확인하세요.">
   <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
+  <link rel="preload" href="./assets/fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css"><!-- canonical -->
 </head>
 <body class="map-app">
@@ -28,7 +29,13 @@
     <div id="browse">
       <header class="browse-header">
         <div class="mast"><a class="identity" href="./"><img src="./assets/cinema-icon.png" alt="" width="32" height="32">드라이브인 코리아</a><button type="button" id="guide-open" aria-label="이용 안내" title="이용 안내"><i data-icon="info"></i><span>이용 안내</span></button></div>
-        <div class="browse-hero"><h1>전국 자동차극장 지도</h1><p id="catalog-summary"></p></div>
+        <div class="browse-hero">
+          <h1>전국 자동차극장 지도</h1><p id="catalog-summary"></p>
+        </div>
+          <div id="map-mode-slot"><div class="view-switch" role="group" aria-label="보기 방식">
+            <button type="button" id="view-map" aria-pressed="true"><i data-icon="pin"></i>지도 보기</button>
+            <button type="button" id="view-table" aria-controls="table-view" aria-pressed="false" disabled><i data-icon="table"></i>전체 표 보기</button>
+          </div></div>
       </header>
       <form id="filters" role="search">
         <div class="search-tools">
@@ -44,13 +51,34 @@
         <div class="region-row" aria-label="권역 선택"><button type="button" data-filter="region" data-value="" aria-pressed="true">전체</button><button type="button" data-filter="region" data-value="수도권">수도권</button><button type="button" data-filter="region" data-value="충청">충청</button><button type="button" data-filter="region" data-value="강원">강원</button><button type="button" data-filter="region" data-value="영남">영남</button><button type="button" data-filter="region" data-value="호남·제주">호남·제주</button></div>
       </form>
       <div id="filter-options" hidden></div>
-      <div class="result-head"><h2>검색 결과</h2><span id="count" aria-live="polite"></span></div>
+      <div class="result-head"><h2>검색 결과</h2><span id="count" aria-live="polite"></span><div id="panel-mode-slot"></div></div>
       <div id="recovery" class="recovery" hidden><p role="status"></p><div></div></div>
       <div id="list" class="list" aria-label="극장 목록"><p>극장 목록을 불러오는 중입니다.</p></div>
     </div>
     <dialog id="detail" aria-label="극장 상세"><div class="detail-nav"><button class="close" type="button"><i data-icon="back"></i>목록으로</button><span id="day"></span></div><div id="detail-content"></div></dialog>
   </section>
 </main>
+<dialog id="table-view" aria-labelledby="table-title">
+  <header class="compare-header">
+    <div class="compare-title"><img src="./assets/cinema-icon.png" width="38" height="38" alt=""><div><h2 id="table-title">전국 자동차극장 비교표</h2><p id="compare-date"></p></div></div>
+    <div id="table-mode-slot"></div>
+  </header>
+  <div class="compare-workspace">
+    <div id="compare-filters"></div>
+    <div class="compare-toolbar"><p id="compare-count" role="status"></p><div class="compare-settings">
+      <label><input type="checkbox" id="exclude-stopped" checked>휴업·폐업 제외</label>
+      <select id="compare-sort" aria-label="극장 정렬"><option value="status">오늘 상영 우선</option><option value="name">극장명순</option><option value="region">권역순</option></select>
+    </div></div>
+    <div id="compare-results" tabindex="0" role="region" aria-label="극장 비교 결과">
+      <table class="cinema-table" aria-labelledby="table-title">
+        <colgroup><col class="col-venue"><col class="col-state"><col class="col-shows"><col class="col-price"><col class="col-admit"><col class="col-weather"><col class="col-actions"></colgroup>
+        <thead><tr><th scope="col">극장명 <small>지역</small></th><th scope="col">상태</th><th scope="col">오늘의 상영시간표</th><th scope="col">관람 요금</th><th scope="col">입장 조건</th><th scope="col">저녁 날씨 <small>19–24시</small></th><th scope="col">바로가기</th></tr></thead>
+        <tbody id="compare-rows"></tbody>
+      </table>
+      <p class="compare-credit" hidden>저녁 예보 자료 · <a href="https://api.met.no/" target="_blank" rel="noreferrer">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
+    </div>
+  </div>
+</dialog>
 <dialog id="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">이용 안내</h2><button type="button" aria-label="이용 안내 닫기" id="guide-close">×</button></header>
   <section id="sources"><p>지도에서 극장을 선택하면 오늘의 상영표와 차량 입장 조건을 볼 수 있습니다. 운영 정보가 미확인인 곳은 방문 전에 극장에 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section><!-- directory -->
 </dialog>

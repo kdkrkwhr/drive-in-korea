@@ -3,10 +3,14 @@ import {details} from './detail-view.mjs';
 import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs';
 import {observeMinute} from './minute-clock.mjs';
 import {setupMap} from './map-engine.mjs';
+import {comparisonRows} from './table-view.mjs';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
+const comparison=$('#table-view'), tableRows=$('#compare-rows'), results=$('#compare-results');
+const modeSwitch=$('.view-switch'), extraOptions=$('#filter-options'), recoveryBox=$('#recovery');
 dialog.addEventListener('error',handlePosterError,true);
+list.addEventListener('error',handlePosterError,true);
 const keys=['q','region','suv','booking','food','tonight','stopped'];
 const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영',stopped:'휴업·폐업'};
 const options={
@@ -19,6 +23,11 @@ $('#filter-options').innerHTML=Object.entries(options).map(([key,items])=>'<fiel
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 let theaters=[],map,selected,saved,returnFocus,lastMinute,nearby=null,values={};
 const mobile=matchMedia('(max-width: 767px)');
+function dockSwitch(){
+  if(!comparison.open)(mobile.matches?$('#panel-mode-slot'):$('#map-mode-slot')).append(modeSwitch);
+}
+mobile.addEventListener('change',dockSwitch);
+dockSwitch();
 function apply(valuesToApply) {
   values=Object.fromEntries(keys.filter(k=>valuesToApply[k]).map(k=>[k,valuesToApply[k]]));
   form.q.value=values.q||'';
@@ -37,7 +46,32 @@ function setSheet(mode) {
 }
 function more(open) {
   $('#more').setAttribute('aria-expanded',String(open));$('#filter-options').hidden=!open;
-  if(open&&mobile.matches)setSheet('expanded');
+  if(open&&mobile.matches&&!comparison.open)setSheet('expanded');
+}
+function setComparison(open) {
+  if(open===comparison.open)return;
+  if(open){
+    $('#table-mode-slot').append(modeSwitch);
+    $('#compare-filters').append(form,extraOptions);
+    results.prepend(recoveryBox);
+    comparison.showModal();
+  }else{
+    comparison.close();
+    dockSwitch();
+    $('.result-head').before(form,extraOptions);
+    list.before(recoveryBox);
+  }
+  $('#view-map').setAttribute('aria-pressed',String(!open));
+  $('#view-table').setAttribute('aria-pressed',String(open));
+}
+function switchView(open) {
+  if(open===comparison.open)return;
+  if(!open&&history.state?.cinemaTable){history.back();return;}
+  const url=new URL(location.href);
+  if(open)url.searchParams.set('view','table');else url.searchParams.delete('view');
+  if(open)history.pushState({cinemaTable:true},'',url);else history.replaceState(null,'',url);
+  setComparison(open);render({clockOnly:true});
+  (open?$('#view-map'):$('#view-table')).focus({preventScroll:true});
 }
 function sheetGesture(expand) {
   setSheet(expand?'expanded':selected?'detail':'compact');
@@ -46,7 +80,7 @@ function sheetGesture(expand) {
 function updateFilter(key,value) {
   if(value)values[key]=value;else delete values[key];
   if(key==='q')form.q.value=value||'';
-  list.scrollTop=0;writeURL();render();
+  list.scrollTop=0;results.scrollTop=0;writeURL();render();
 }
 function paintDetails() {
   const box=$('#detail-content'),scroll=box.querySelector('.detail-scroll')?.scrollTop||0;
@@ -59,12 +93,13 @@ function paintDetails() {
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null) {
+  if(comparison.open)setComparison(false);
   if(!dialog.open){
     saved={camera:map.capture(),pinKey,scroll:list.scrollTop,sheet:panel.dataset.sheet,more:!$('#filter-options').hidden};
     returnFocus=document.activeElement;
   }
   if(push){
-    const url=new URL(location.href);url.searchParams.set('venue',t.id);
+    const url=new URL(location.href);url.searchParams.delete('view');url.searchParams.set('venue',t.id);
     if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
   selected=t;$('#browse').hidden=true;paintDetails();
@@ -90,12 +125,20 @@ function closeDetail() {
 }
 function readLocation() {
   const params=new URL(location.href).searchParams;
+  const previousVenue=selected?.id;
+  const returningToMap=comparison.open&&!params.has('venue')&&params.get('view')!=='table';
   if(selected) leave();
-  apply(Object.fromEntries(params));render();
-  const venue=theaters.find(t=>t.id===params.get('venue'));if(venue)show(venue,false);
+  const venue=theaters.find(t=>t.id===params.get('venue'));
+  setComparison(!venue&&params.get('view')==='table');
+  if(returningToMap)writeURL();else apply(Object.fromEntries(params));
+  render();
+  if(venue)show(venue,false);
+  else if(comparison.open&&previousVenue)tableRows.querySelector('[data-venue="'+CSS.escape(previousVenue)+'"] [data-open-venue]')?.focus({preventScroll:true});
+  else if(returningToMap)$('#view-table').focus({preventScroll:true});
 }
 function controls(){
   $('#query-clear').hidden=!values.q;
+  $('#exclude-stopped').checked=!values.stopped;
   document.querySelectorAll('[data-filter]').forEach(button=>{
     const {filter,value}=button.dataset;
     const active=(values[filter]||'')===value || (value==='호남·제주'&&['호남','제주'].includes(values.region));
@@ -131,6 +174,16 @@ function render({clockOnly=false}={}){
   list.innerHTML=visible.map(t=>card(t,info.get(t.id))).join('');list.scrollTop=scroll;
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   $('#count').textContent=visible.length+'곳';$('#day').textContent=dateLabel(day);
+  if(comparison.open){
+    const focused=document.activeElement?.closest('#compare-rows a');
+    const rowId=focused?.closest('tr').dataset.venue,href=focused?.getAttribute('href');
+    tableRows.innerHTML=comparisonRows(visible,info,day,$('#compare-sort').value,location.search);
+    results.querySelector('table').hidden=!visible.length;
+    $('.compare-credit').hidden=!visible.some(t=>t.weather?.date===day&&t.weather.provider==='MET Norway'&&t.weather.hours?.length);
+    $('#compare-count').textContent='검색 결과 '+visible.length+'곳';
+    $('#compare-date').textContent=day.slice(0,4)+'년 '+dateLabel(day)+' 기준';
+    if(rowId)[...tableRows.querySelectorAll('[data-venue="'+CSS.escape(rowId)+'"] a')].find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
+  }
   controls();recovery(visible);map?.update(visible,Object.keys(values).some(k=>k!=='stopped'),day,clockOnly);
   if(selected)paintDetails();
 }
@@ -146,16 +199,28 @@ $('#near').onclick=()=>{
   },fail,{timeout:8000,maximumAge:60000});
 };
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
-form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){setSheet('expanded');form.q.blur();}});
+form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){if(!comparison.open)setSheet('expanded');form.q.blur();}});
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
 $('#more').onclick=()=>more($('#filter-options').hidden);
-panel.addEventListener('click',event=>{
+function handleControls(event){
   const button=event.target.closest('[data-filter]');
   if(button){const {filter,value}=button.dataset;updateFilter(filter,values[filter]===value?'':value);return;}
   const clear=event.target.closest('[data-remove]');
   if(clear){updateFilter(clear.dataset.remove,'');return;}
   if(event.target.closest('[data-reset]')){apply({});writeURL();render();return;}
   const copy=event.target.closest('[data-copy]');if(copy)copyAddress(copy);
+}
+panel.addEventListener('click',handleControls);
+comparison.addEventListener('click',handleControls);
+$('#view-table').onclick=()=>switchView(true);
+$('#view-map').onclick=()=>switchView(false);
+$('#exclude-stopped').onchange=event=>updateFilter('stopped',event.target.checked?'':'on');
+$('#compare-sort').onchange=()=>{results.scrollTop=0;render({clockOnly:true});};
+comparison.addEventListener('cancel',event=>{event.preventDefault();switchView(false);});
+tableRows.addEventListener('click',event=>{
+  const link=event.target.closest('[data-open-venue]');
+  if(!link||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+  event.preventDefault();show(theaters.find(t=>t.id===link.closest('tr').dataset.venue));
 });
 list.addEventListener('click',event=>{
   const a=event.target.closest('[data-id]');
@@ -187,7 +252,7 @@ $('.close').onclick=closeDetail;
 $('#guide-open').onclick=()=>guide.showModal();$('#guide-close').onclick=()=>guide.close();
 guide.addEventListener('click',event=>{if(event.target===guide)guide.close();});
 document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape'||guide.open)return;
+  if(event.key!=='Escape'||guide.open||comparison.open)return;
   if(!$('#cluster-panel').hidden)map.closeGroup(true);else if(dialog.open)closeDetail();else if(!$('#filter-options').hidden){more(false);$('#more').focus();}
 });
 new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px')).observe(panel);
@@ -195,7 +260,7 @@ window.addEventListener('popstate',()=>{if(map&&theaters.length)readLocation();}
 async function start(){
   map=await setupMap(show);
   const response=await fetch('./theater-data/latest.json');if(!response.ok)throw Error(response.status);
-  theaters=(await response.json()).theaters;setSheet('compact');readLocation();
+  theaters=(await response.json()).theaters;$('#view-table').disabled=false;setSheet('compact');readLocation();
 }
 observeMinute(()=>{if(theaters.length&&Math.floor(Date.now()/60000)!==lastMinute)render({clockOnly:true});});
 start().catch(error=>{console.error(error);list.innerHTML='<p class="empty">목록을 불러오지 못했습니다. <a href="">다시 시도</a></p>';});
