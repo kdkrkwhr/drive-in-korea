@@ -102,8 +102,9 @@ export async function setupMap(select){
       const btn=document.createElement('button');
       btn.type='button';btn.className='pin '+(group?'group':info.kind)+(selected?' chosen':'');
       const halfWidth=group?24:68;
-      if(x>width-halfWidth)btn.classList.add('edge-right');
-      else if(x<halfWidth)btn.classList.add('edge-left');
+      const near=covered.filter(box=>y>=box.top && y-40<=box.bottom);
+      if(x>width-halfWidth || near.some(box=>x<=box.left && x+halfWidth>box.left))btn.classList.add('edge-right');
+      else if(x<halfWidth || near.some(box=>x>=box.right && x-halfWidth<box.right))btn.classList.add('edge-left');
       if(y<44)btn.classList.add('edge-top');
       btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
@@ -280,7 +281,7 @@ export async function setupMap(select){
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
       const key=items.map(t=>t.id).join('|');
-      if(key!==selectionKey){selectionKey=key;closeGroup();if(!clockOnly)useView(focusResults);}
+      if(key!==selectionKey){selectionKey=key;closeGroup();if(!clockOnly&&!selectedVenue)useView(focusResults);}
       drawSoon();
     }
   };

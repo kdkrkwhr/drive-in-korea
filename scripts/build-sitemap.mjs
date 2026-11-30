@@ -58,19 +58,28 @@ export async function buildTheaterPages({base,theaters,revision,cover}) {
       shows.length && '[오늘 상영] '+today.slice(5).replace('-','/')+' '+shows.map(r=>r.time+' '+r.title).join(', '),
       price||'차량 요금 문의',labels.suv[t.suv],!shows.length&&'저녁 날씨 및 상영시간표 안내','위치: '+t.address
     ].filter(Boolean).join(' · ');
-    const preview=socialHead({title,description,url,image,imageType,alt});
+    const daily={title,description,url,image,imageType,alt};
     const fallback={...t,schedule:{date:today,status:'unavailable',shows:[]},weather:null};
     const markup=details(fallback,today,{staticPage:true,dated:false}).replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
-    await mkdir('dist/'+path,{recursive:true});
-    await writeFile('dist/'+path+'index.html',`<!doctype html>
+    // This permanent second URL can be shared for any selected day, even after the week rolls over.
+    const weekly={
+      title:t.name+' · 주간 상영시간표 및 입장조건 | 드라이브인 코리아',
+      description:['선택한 날짜의 상영시간표와 입장 조건',price||'차량 요금 문의',labels.suv[t.suv],'위치: '+t.address].join(' · '),
+      url:new URL('week/',url).href,image:cover,alt:'드라이브인 코리아 · 전국 자동차극장 지도'
+    };
+    for(const [suffix,root,meta] of [['','../../',daily],['week/','../../../',weekly]]){
+      const directory='dist/'+path+suffix;
+      await mkdir(directory,{recursive:true});
+      await writeFile(directory+'index.html',`<!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>${e(title)}</title><meta name="description" content="${e(description)}">
-${preview}
-<link rel="icon" href="../../assets/cinema-icon.png"><link rel="stylesheet" href="../../styles.css?v=${revision}">
-<script type="module" src="../../theater-page.mjs?v=${revision}"></script></head>
-<body><header class="top"><div class="wrap nav"><a class="brand" href="../../"><img src="../../assets/cinema-icon.png" alt="" width="32" height="32">전국 자동차극장 지도</a></div></header>
-<main class="standalone"><a class="back" href="../../?venue=${e(t.id)}#explore">지도에서 극장 보기</a>
+<title>${e(meta.title)}</title><meta name="description" content="${e(meta.description)}">
+${socialHead(meta)}
+<link rel="icon" href="${root}assets/cinema-icon.png"><link rel="stylesheet" href="${root}styles.css?v=${revision}">
+<script type="module" src="${root}theater-page.mjs?v=${revision}"></script></head>
+<body><header class="top"><div class="wrap nav"><a class="brand" href="${root}"><img src="${root}assets/cinema-icon.png" alt="" width="32" height="32">전국 자동차극장 지도</a></div></header>
+<main class="standalone"><a class="back" href="${root}?venue=${e(t.id)}#explore">지도에서 극장 보기</a>
 <article data-id="${e(t.id)}">${markup}</article></main></body></html>`);
+    }
   }
   await writeFile('dist/sitemap.xml','<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+urls.map(url=>'<url><loc>'+e(url)+'</loc></url>').join('')+'</urlset>');
 }

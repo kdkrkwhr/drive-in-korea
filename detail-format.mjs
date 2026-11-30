@@ -99,8 +99,9 @@ export async function copyAddress(button) {
 let toastTimer;
 export async function shareTheater(button,name,day=koreaDay()) {
   const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
-  const target=new URL('theaters/'+encodeURIComponent(button.dataset.share)+'/',base);
-  if(day!==koreaDay() && weekDays().includes(day))target.searchParams.set('date',day);
+  const dated=day!==koreaDay() && weekDays().includes(day);
+  const target=new URL('theaters/'+encodeURIComponent(button.dataset.share)+(dated?'/week/':'/'),base);
+  if(dated)target.searchParams.set('date',day);
   const url=target.href;
   if(typeof navigator.share==='function' && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0)){
     try {await navigator.share({title:name+' | 드라이브인 코리아',url});return;} catch { /* If the sheet closes without sharing, copy the link. */ }

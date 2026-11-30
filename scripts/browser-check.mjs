@@ -38,6 +38,10 @@ try {
       assert(tags['og:image'].endsWith('/assets/share-cover.jpg')||shows.some(r=>r.posterUrl===tags['og:image']));
     }
   }
+  await scraper.goto(addr+'/theaters/gwangju/week/?date=2026-12-06');
+  assert((await scraper.locator('meta[property="og:url"]').getAttribute('content')).endsWith('/theaters/gwangju/week/'));
+  assert.match(await scraper.locator('meta[property="og:title"]').getAttribute('content'),/주간 상영시간표/);
+  assert.doesNotMatch(await scraper.locator('meta[property="og:description"]').getAttribute('content'),/오늘 상영|\d{2}:\d{2}/);
   await scraper.goto(addr+'/theaters/gwangju/');assert.equal(new URL(scraper.url()).pathname,'/theaters/gwangju/');
   assert(await scraper.locator('h1').isVisible());await scraper.close();
   // Exercise the ordering of the production SDK without using the Naver account in CI.
@@ -73,6 +77,12 @@ try {
     const right=document.querySelector('#panel').getBoundingClientRect().right;
     return window.panned && chosen && Math.abs(parseFloat(chosen.style.left)-(innerWidth+right)/2)<2;
   });
+  const selectedPin=sdkPage.locator('.pin.chosen[data-key="gwangju"]');
+  const pinPosition=await selectedPin.boundingBox();
+  await sdkPage.locator('#detail-day').selectOption({index:1});
+  await sdkPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+  const changedDayPosition=await selectedPin.boundingBox();
+  assert(changedDayPosition && Math.abs(changedDayPosition.x-pinPosition.x)<2 && Math.abs(changedDayPosition.y-pinPosition.y)<2,'Changing the date keeps the selected venue in view');
   await sdkPage.locator('#detail .close').click();
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'hybrid');
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'normal');
@@ -180,7 +190,12 @@ try {
   });
   await journey.getByRole('button',{name:'공유하기'}).click();
   await journey.waitForFunction(()=>!!window.futureShare);
-  assert.equal(new URL(await journey.evaluate(()=>window.futureShare)).searchParams.get('date'),'2026-12-02');
+  const futureUrl=new URL(await journey.evaluate(()=>window.futureShare));
+  assert(futureUrl.pathname.endsWith('/theaters/gwangju/week/'));
+  assert.equal(futureUrl.searchParams.get('date'),'2026-12-02');
+  await journey.goto(addr+'/theaters/gwangju/week/'+futureUrl.search);
+  await journey.locator('#detail[open]').waitFor();
+  assert.equal(await journey.locator('#detail-day').inputValue(),'2026-12-02');
   assert.equal(await journey.locator('.showtimes li').count(),0);
   await journey.locator('.week-program summary').click();
   assert.equal(await journey.locator('.week-program dt').count(),7);
