@@ -90,6 +90,15 @@ try {
   await sdkPage.locator('.pin').first().waitFor();
   assert(await sdkPage.locator('#atlasmap').isVisible());
   await sdkPage.close();
+  const landscape=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+  await landscape.goto(addr);await landscape.locator('#sheet-table:enabled').waitFor();
+  assert((await landscape.locator('#panel').boundingBox()).height<80);
+  await landscape.keyboard.press('Tab');assert(await landscape.locator('.skip').evaluate(el=>el===document.activeElement));
+  await landscape.keyboard.press('Enter');assert(await landscape.locator('#query').evaluate(el=>el===document.activeElement));
+  await landscape.locator('#query').fill('광주');await landscape.locator('.card[data-id="gwangju"]').click();
+  assert.equal(new URL(landscape.url()).searchParams.get('venue'),'gwangju');
+  await landscape.locator('#minimize-detail').click();assert((await landscape.locator('#panel').boundingBox()).height<80);
+  assert(await landscape.locator('#dock-session').isVisible());await landscape.close();
   const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await journey.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
   await journey.goto(addr);await journey.waitForFunction(()=>!document.querySelector('#view-table').disabled);
