@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=9f3f9ff0dad8';
-import {facetCount} from './project-search.mjs?v=9f3f9ff0dad8';
-import {details} from './detail-view.mjs?v=9f3f9ff0dad8';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=9f3f9ff0dad8';
-import {observeMinute} from './minute-clock.mjs?v=9f3f9ff0dad8';
-import {setupMap} from './map-engine.mjs?v=9f3f9ff0dad8';
-import {comparisonRows} from './table-view.mjs?v=9f3f9ff0dad8';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=1b50aa35bd3d';
+import {facetCount} from './project-search.mjs?v=1b50aa35bd3d';
+import {details} from './detail-view.mjs?v=1b50aa35bd3d';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=1b50aa35bd3d';
+import {observeMinute} from './minute-clock.mjs?v=1b50aa35bd3d';
+import {setupMap} from './map-engine.mjs?v=1b50aa35bd3d';
+import {comparisonRows} from './table-view.mjs?v=1b50aa35bd3d';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -242,7 +242,7 @@ function render({clockOnly=false}={}){
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
   const scroll=listScroller().scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
-  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date?'week/?date='+day:'',values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
+  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date,values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   $('#count').textContent=visible.length+'곳';$('#dock-count').textContent=visible.length+'곳';
   if(comparison.open){
