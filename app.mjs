@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=98bcfe38322b';
-import {facetCount} from './project-search.mjs?v=98bcfe38322b';
-import {details} from './detail-view.mjs?v=98bcfe38322b';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=98bcfe38322b';
-import {observeMinute} from './minute-clock.mjs?v=98bcfe38322b';
-import {setupMap} from './map-engine.mjs?v=98bcfe38322b';
-import {comparisonRows} from './table-view.mjs?v=98bcfe38322b';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=f5377ed6ed41';
+import {facetCount} from './project-search.mjs?v=f5377ed6ed41';
+import {details} from './detail-view.mjs?v=f5377ed6ed41';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=f5377ed6ed41';
+import {observeMinute} from './minute-clock.mjs?v=f5377ed6ed41';
+import {setupMap} from './map-engine.mjs?v=f5377ed6ed41';
+import {comparisonRows} from './table-view.mjs?v=f5377ed6ed41';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -239,11 +239,7 @@ function controls(day){
 }
 function recovery(visible,day){
   const box=$('#recovery');box.hidden=visible.length>0;if(box.hidden)return;
-  const reset='<button type="button" data-reset>필터 초기화</button>';
-  if(values.unverified!=='on' && theaters.some(t=>matches(t,{...values,unverified:'on'},day))){
-    box.innerHTML='<p role="status">조건에 맞는 극장이 없습니다</p><div>'+reset+'<button data-filter="unverified" data-value="on">영업 미확인 극장 포함</button></div>';
-    return;
-  }
+  const include=values.unverified!=='on'&&theaters.some(t=>matches(t,{...values,unverified:'on'},day));
   const priority=['q','remaining','tonight','suv','booking','food','region'].filter(k=>values[k]);
   const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''},day)))||priority[0];
   const region=values.region||'전국';
@@ -251,7 +247,13 @@ function recovery(visible,day){
   if(key==='q'){action='검색어 지우기';}
   else if(key==='tonight'){action=priority.every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'상영 조건 해제';}
   else if(key)action=names[key]+' 조건 해제';
-  box.innerHTML='<p role="status">조건에 맞는 극장이 없습니다</p><div>'+reset+'<button id="clear" data-remove="'+e(key||'')+'">'+e(action)+'</button></div>';
+  const suggestion=include?'<button data-filter="unverified" data-value="on">영업 미확인 극장 포함</button>':
+    '<button id="clear" data-remove="'+e(key||'')+'">'+e(action)+'</button>';
+  if(box.dataset.suggestion===suggestion)return;
+  const focused=box.contains(document.activeElement);
+  box.dataset.suggestion=suggestion;
+  box.innerHTML='<p role="status">조건에 맞는 극장이 없습니다</p><div><button type="button" data-reset>필터 초기화</button>'+suggestion+'</div>';
+  if(focused)box.querySelector('button').focus({preventScroll:true});
 }
 function distance(t){
   const rad=Math.PI/180;
@@ -281,9 +283,14 @@ function render({clockOnly=false}={}){
   $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · '+when+' 상영 확인 '+confirmed+'곳';
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
-  const scroll=listScroller().scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
+  const scroll=listScroller().scrollTop,activeCard=document.activeElement?.closest('#list .card');
+  const cardIndex=activeCard?[...list.children].indexOf(activeCard):-1;
+  let needsRecoveryFocus=false;
   list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date,values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
-  if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
+  if(activeCard){
+    const target=list.querySelector('[data-id="'+CSS.escape(activeCard.dataset.id)+'"]')||list.children[Math.min(cardIndex,list.children.length-1)];
+    if(target)target.focus({preventScroll:true});else needsRecoveryFocus=true;
+  }
   $('#count').textContent=visible.length+'곳';$('#dock-count').textContent=visible.length+'곳';
   const excluded=$('#excluded');
   const hiddenCount=values.unverified==='on'?0:facetCount(theaters,values,'unverified','on',day)-visible.length;
@@ -298,6 +305,7 @@ function render({clockOnly=false}={}){
     const focused=document.activeElement?.closest('#compare-rows a,#compare-rows summary');
     const rowId=focused?.closest('tr').dataset.venue,href=focused?.getAttribute('href');
     const disclosureClass=focused?.closest('details')?.className;
+    const rowIndex=focused?.closest('tr')?.sectionRowIndex;
     tableRows.innerHTML=comparisonRows(visible,info,day,$('#compare-sort').value,location.search,now);
     for(const disclosure of tableRows.querySelectorAll('details')){
       disclosure.open=openDetails.has(disclosureKey(disclosure));
@@ -308,11 +316,13 @@ function render({clockOnly=false}={}){
     $('#compare-date').textContent=day.slice(0,4)+'년 '+dateLabel(day)+' 기준';
     if(rowId){
       const row=tableRows.querySelector('[data-venue="'+CSS.escape(rowId)+'"]');
-      const target=disclosureClass?row?.querySelector('details.'+CSS.escape(disclosureClass)+' summary'):[...row?.querySelectorAll('a')||[]].find(a=>a.getAttribute('href')===href);
-      target?.focus({preventScroll:true});
+      const same=disclosureClass?row?.querySelector('details.'+CSS.escape(disclosureClass)+' summary'):[...row?.querySelectorAll('a')||[]].find(a=>a.getAttribute('href')===href);
+      const target=same||tableRows.rows[Math.min(rowIndex,tableRows.rows.length-1)]?.querySelector('[data-open-venue]');
+      if(target)target.focus({preventScroll:true});else needsRecoveryFocus=true;
     }
   }
   controls(day);recovery(visible,day);map?.update(visible,Object.keys(values).some(key=>key!=='date'),day,clockOnly);
+  if(needsRecoveryFocus)(recoveryBox.querySelector('button')||form.q).focus({preventScroll:true});
   if(selected)paintDetails();
 }
 $('#near').onclick=()=>{
