@@ -29,9 +29,26 @@ export function currentSchedule(theater, day = koreaDay()) {
   return { ...daily, shows:daily.status === 'confirmed' ? daily.shows : [] };
 }
 
-export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false}, day = koreaDay()) {
+export function isStopped(theater) {
+  return ['paused', 'closed'].includes(theater.operation);
+}
+
+export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
+  const schedule = currentSchedule(theater, day);
+  const minute = new Date(now.getTime() + 9 * 3600000).toISOString().slice(11, 16);
+  const next = day === koreaDay(now)
+    ? schedule.shows.filter(row => row.time > minute).sort((a,b) => a.time.localeCompare(b.time))[0]
+    : undefined;
+  if (isStopped(theater)) return {kind:'stopped', status:labels.operation[theater.operation], summary:'운영 공지를 확인해 주세요.'};
+  if (schedule.status === 'confirmed') {
+    return {kind:'confirmed', status:'오늘 상영 확인', next, summary:next ? next.time + ' ' + next.title : '오늘 남은 회차 없음'};
+  }
+  return {kind:theater.operation === 'open' ? 'open' : 'unknown', status:labels.operation[theater.operation], summary:labels.schedule[schedule.status]};
+}
+
+export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, stopped=false}, day = koreaDay()) {
   const compact = s => s.toLowerCase().replace(/\s/g,'');
-  return compact([t.name,t.city,t.region,t.address].join(' ')).includes(compact(q)) &&
+  return (stopped || !isStopped(t)) && compact([t.name,t.city,t.region,t.address].join(' ')).includes(compact(q)) &&
     (!region || t.region === region) && (!suv || (suv === 'admit' ? ['yes','conditional'].includes(t.suv) : t.suv === suv)) &&
     (!booking || t.booking === booking || (t.booking === 'both' && ['online','onsite'].includes(booking))) &&
     (!food || t.food === food) && (!tonight || currentSchedule(t,day).status === 'confirmed');
@@ -46,4 +63,3 @@ export function activeWeather(t, day = koreaDay()) {
 export function escapeHtml(value) {
   return String(value ?? '').replace(/[&<>"']/g, ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
 }
-

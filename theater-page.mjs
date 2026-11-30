@@ -5,8 +5,9 @@ let venue=JSON.parse(document.querySelector('#venue-data').textContent);
 let previous;
 function render(){
   const day=koreaDay();
-  if(day===previous)return;
-  previous=day;
+  const minute=Math.floor(Date.now()/60000);
+  if(minute===previous)return;
+  previous=minute;
   article.innerHTML=details(venue,day,{staticPage:true}).replace(/<h2>(.*?)<\/h2>/,'<h1>$1</h1>');
 }
 render();
@@ -19,4 +20,3 @@ try{
     if(fresh){venue=fresh;previous=null;render();}
   }
 }catch{/* The embedded, dated venue record also works offline. */}
-
