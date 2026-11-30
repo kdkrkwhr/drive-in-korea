@@ -46,6 +46,9 @@ function fetchFilm(url) {
 }
 async function collect(t){
   const old=previous.theaters.find(v=>v.id===t.id);
+  const sameDay=old?.schedule?.date===day&&old.schedule.source===t.scheduleUrl?old.schedule:null;
+  const lastKnown=sameDay?.status==='confirmed'||sameDay?.listedShows?.length
+    ?{...sameDay,shows:uniqueRows(sameDay.shows),lastAttemptFailedAt:checkedAt}:null;
   let schedule={date:day,status:'unavailable',shows:[],checkedAt:null};
   let weather=old?.weather?.date===day?old.weather:null;
   if(t.scheduleUrl&&!['paused','closed'].includes(t.operation)){
@@ -70,7 +73,7 @@ async function collect(t){
           rows=rows.map(r=>r.title===film.title?{...r,...fields}:r);
         } catch { /* Film lookup failures must preserve the verified showtime. */ }
       }
-      const prior=old?.schedule?.date===day&&old.schedule.source===t.scheduleUrl?old.schedule.shows:[];
+      const prior=sameDay?.shows||[];
       rows=uniqueRows(await Promise.all(rows.map(enrichMovie)),prior);let status=rows.length?'confirmed':'unavailable';
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 상영 없음'))status='none';
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 시간표 미공지'))status='unpublished';
@@ -80,10 +83,11 @@ async function collect(t){
       if(status==='unavailable'){
         if(program.listedShows?.length)schedule.listedShows=uniqueRows(program.listedShows);
         schedule.reason=program.reason||(schedule.listedShows?'undatedProgram':'noDatedProgram');
+        if(program.missingNotice&&lastKnown)schedule=lastKnown;
       }
     }catch{console.warn('Schedule fetch/normalization failed:',t.id);
       schedule.reason='sourceError';
-      if(old?.schedule?.date===day && old.schedule.status==='confirmed' && old.schedule.source===t.scheduleUrl)schedule={...old.schedule,shows:uniqueRows(old.schedule.shows),lastAttemptFailedAt:checkedAt};}
+      if(lastKnown)schedule=lastKnown;}
   }else if(!t.scheduleUrl)schedule.reason='noSource';
   try{const latest=await getWeather(t,now,process.env.KMA_SERVICE_KEY);weather=latest||weather;}catch{console.warn('Forecast unavailable:',t.id);}
   return {...t,schedule,weather};

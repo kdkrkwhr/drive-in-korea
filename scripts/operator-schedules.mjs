@@ -158,10 +158,10 @@ async function jejuProgram(html,day,note,load){
   const label=Number(day.slice(5,7))+'.'+Number(day.slice(8))+'('+weekday(day)+'요일)';
   const articles=[...clean(html).matchAll(/<a\b[^>]*href="(http:\/\/www\.driveinjeju\.com\/bbs\/board\.php\?bo_table=movita&amp;wr_id=\d+)"[^>]*>([\s\S]*?)<\/a>/gi)]
     .filter(m=>plainText(m[2]).replace(/\s/g,'').startsWith(label));
-  if(articles.length!==1)return {};
+  if(articles.length!==1)return {missingNotice:articles.length===0};
   const noticeUrl=articles[0][1].replace('&amp;','&'), title=plainText(articles[0][2]);
   const article=(await load(noticeUrl)).html;
-  if(plainText(/<h1>([\s\S]*?)<\/h1>/i.exec(article)?.[1]||'')!==title)return {};
+  if(plainText(/<h1>([\s\S]*?)<\/h1>/i.exec(article)?.[1]||'')!==title)return {missingNotice:true};
   const source={noticeUrl,reason:'imageNotice'};
   const imageUrl=article.match(/<img\s+itemprop="image"\s+content="(https?:\/\/www\.driveinjeju\.com\/data\/file\/movita\/[\w.-]+)"/i)?.[1];
   if(!imageUrl)return source;
@@ -180,6 +180,9 @@ export async function operatorProgram(t,html,day,note,load){
   if(t.id==='jayuro')return {shows:jayuroShows(html,day)};
   if(t.id==='gangneung')return {shows:await gangneungShows(t,html,day,note,load)};
   if(t.id==='jeju')return jejuProgram(html,day,note,load);
-  if(t.id==='pocheon'||t.id==='starlight')return {listedShows:undatedShows(t.id,html)};
+  if(t.id==='pocheon'||t.id==='starlight'){
+    const listedShows=undatedShows(t.id,html);
+    return listedShows.length?{listedShows}:{missingNotice:!/(휴관|상영\s*취소|상영\s*없음)/.test(plainText(html))};
+  }
   return {};
 }

@@ -179,3 +179,21 @@ ts	id	event	commit	hash	note	result
 2026-11-30T06:11:28Z	journey	run	c96701a	41a7ce80fdb69b64	exit 0, 8.5 s	holds
 2026-11-30T06:11:50Z	journey	sync	c96701a	41a7ce80fdb69b64	Browser checks confirmed shared history and navigation, poster and booking fallbacks, and locally served Korean fonts	holds
 2026-11-30T06:11:51Z	comparison	sync	c96701a	2032bf7d66648de2	Verified active-only showtimes and weather while formatting region names and mobile headings	holds
+2026-11-30T06:15:06Z	refresh	run	d06d527	9e818d99e41aafb0	exit 0, 0.8 s	holds
+2026-11-30T06:16:56Z	state	run	d06d527	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	transitions	run	d06d527	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	preconditions	run	d06d527	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	postconditions	run	d06d527	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	invariants	run	d06d527	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	liveness	run	d06d527	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	system	run	d06d527	104ed50fde012bec	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	visit	run	d06d527	27a0b7cd87024b45	exit 0, 0.1 s	holds
+2026-11-30T06:16:56Z	journey	run	d06d527	721dcce5791662fd	exit 0, 7.8 s	holds
+2026-11-30T06:17:04Z	refresh	run	d06d527	9e818d99e41aafb0	exit 0, 0.5 s	holds
+2026-11-30T06:17:05Z	forecast	run	d06d527	db8f3e542aff416c	exit 0, 0.4 s	holds
+2026-11-30T06:17:05Z	movie-metadata	run	d06d527	3908727c470d0d80	exit 0, 0.4 s	holds
+2026-11-30T06:17:06Z	published-program	run	d06d527	58c25ee8b6b1c4b6	exit 0, 0.4 s	holds
+2026-11-30T06:17:06Z	comparison	run	d06d527	2032bf7d66648de2	exit 0, 0.4 s	holds
+2026-11-30T06:17:19Z	journey	sync	d06d527	721dcce5791662fd	Tested the national fit at the real NAVER minimum zoom on a short phone and verified browser history	holds
+2026-11-30T06:17:20Z	refresh	sync	d06d527	9e818d99e41aafb0	Offline and unreadable feeds retain only same-day source-matched confirmed or undated evidence with its original check time	holds
+2026-11-30T06:17:20Z	published-program	sync	d06d527	58c25ee8b6b1c4b6	Missing boards are distinct from new dated notices and official cancellation text	holds

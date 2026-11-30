@@ -43,6 +43,24 @@ try {
   assert.ok(summary.includes('확인 필요 1곳'), 'the summary must count the unavailable schedule');
   assert.ok(summary.includes('재확인 필요: ' + venue.name), 'the summary must identify the lost confirmed venue');
   console.log('PASS offline refresh, invalid arrival, daily archive and confirmation-loss summary');
+  const venues=catalog.filter(t=>['jeju','pocheon','starlight'].includes(t.id));
+  const show={time:'19:30',title:'검증 영화',runtime:null,rating:null,posterUrl:null};
+  const seen=new Date().toISOString();
+  const current={version:2,updatedAt:seen,theaters:venues.map(t=>({...t,weather:null,schedule:{
+    date:day,source:t.scheduleUrl,checkedAt:seen,...(t.id==='jeju'?{status:'confirmed',shows:[show]}:
+      {status:'unavailable',shows:[],reason:'undatedProgram',listedShows:[show]})
+  }}))};
+  await writeFile(join(dir,'theaters-master.json'),JSON.stringify(venues));
+  await writeFile(join(dir,'latest.json'),JSON.stringify(validate(current)));
+  await writeFile(offline,"globalThis.fetch=async url=>{if(String(url).includes('expocinema'))throw Error('offline');return new Response('<html>no readable board</html>');};");
+  execFileSync(process.execPath,['--import',pathToFileURL(offline).href,collector],{cwd,env:{...process.env,USE_CODEX:'0',KMA_SERVICE_KEY:''},stdio:'pipe'});
+  const retried=validate(JSON.parse(await readFile(join(dir,'latest.json'))));
+  for(const t of retried.theaters){
+    assert(t.schedule.lastAttemptFailedAt);assert.equal(t.schedule.checkedAt,seen);
+    assert.deepEqual(t.schedule.shows,t.id==='jeju'?[show]:[]);
+    if(t.id!=='jeju')assert.deepEqual(t.schedule.listedShows,[show]);
+  }
+  console.log('PASS same-day public notices survive unreadable responses while undated rows stay separate');
 } finally {
   await rm(cwd, { recursive: true, force: true });
 }

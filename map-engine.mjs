@@ -6,7 +6,7 @@ export async function setupMap(select){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
   let coast=[],venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
   let reframe=focusResults;
-  function useView(frameView){reframe=frameView;frameView();}
+  function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
   let selectedId=null, frame=0, day=koreaDay();
@@ -250,6 +250,7 @@ export async function setupMap(select){
       focusKey=key||null;
       selectedId=null;closeGroup();
       reframe=view?.reframe||focusResults;
+      sheet.toggleAttribute('data-country',reframe===fit);
       if(view && view.native===Boolean(native))centerOn(view.lon,view.lat,view.scale);
       else {reframe();drawSoon();}
     },

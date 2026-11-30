@@ -198,6 +198,9 @@ $('#near').onclick=()=>{
     else note.textContent='이 조건에 맞는 극장이 없습니다.';
   },fail,{timeout:8000,maximumAge:60000});
 };
+$('#fit').addEventListener('click',()=>{
+  if(mobile.matches&&!selected){more(false);setSheet('compact');}
+},{capture:true});
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
 form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){if(!comparison.open)setSheet('expanded');form.q.blur();}});
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
