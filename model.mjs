@@ -48,10 +48,13 @@ export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
 
 export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, stopped=false}, day = koreaDay()) {
   const compact = s => s.toLowerCase().replace(/\s/g,'');
-  return (stopped || !isStopped(t)) && compact([t.name,t.city,t.region,t.address].join(' ')).includes(compact(q)) &&
-    (!region || t.region === region) && (!suv || (suv === 'admit' ? ['yes','conditional'].includes(t.suv) : t.suv === suv)) &&
+  const schedule = currentSchedule(t, day);
+  const haystack = [t.name, t.city, t.region, t.address, ...schedule.shows.map(row => row.title)];
+  const inRegion = !region || t.region === region || (region === '호남·제주' && ['호남','제주'].includes(t.region));
+  return (stopped || !isStopped(t)) && (!q || compact(haystack.join(' ')).includes(compact(q))) &&
+    inRegion && (!suv || (suv === 'admit' ? ['yes','conditional'].includes(t.suv) : t.suv === suv)) &&
     (!booking || t.booking === booking || (t.booking === 'both' && ['online','onsite'].includes(booking))) &&
-    (!food || t.food === food) && (!tonight || currentSchedule(t,day).status === 'confirmed');
+    (!food || t.food === food) && (!tonight || schedule.status === 'confirmed');
 }
 
 export function activeWeather(t, day = koreaDay()) {
