@@ -1,9 +1,12 @@
-import {koreaDay, visitInfo} from './model.mjs?v=72f6173d2740';
-import {naverKey} from './runtime-config.mjs?v=72f6173d2740';
+import {koreaDay, visitInfo} from './model.mjs?v=9f81bc395520';
+import {naverKey} from './runtime-config.mjs?v=9f81bc395520';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
+const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
-  let coast=[],venues=[],zoom=1,lon=127.6,lat=36.0,native=null,drag=null,selectionKey=null,filtered=false;
+  let coast=[],venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
+  let reframe=focusResults;
+  function useView(frameView){reframe=frameView;frameView();}
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
   let selectedId=null, frame=0, day=koreaDay();
@@ -70,9 +73,12 @@ export async function setupMap(select){
   }
   function drawPins(){
     const groups=[], width=pins.clientWidth,height=pins.clientHeight;
+    const covered=[sheet,...document.querySelectorAll('.map-tools,.map-legend')].map(el=>el.getBoundingClientRect());
     for(const t of venues){
       const p=project(t);if(!p)continue;
-      const [x,y]=p;if(x<-20||x>width+20||y<-20||y>height+40)continue;
+      const [x,y]=p;
+      if(x<0||x>width||y<0||y>height)continue;
+      if(covered.some(box=>x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom))continue;
       // On a folded phone the edge labels extend inward and may wrap to two lines.
       const narrow=width<310;
       const near=t.id===selectedId?null:groups.find(g=>!g.selected &&
@@ -86,8 +92,10 @@ export async function setupMap(select){
       const info=visitInfo(first,new Date(),day);
       const btn=document.createElement('button');
       btn.type='button';btn.className='pin '+(group?'group':info.kind)+(selected?' chosen':'');
-      if(!group && x>width-110)btn.classList.add('edge-right');
-      else if(!group && x<84)btn.classList.add('edge-left');
+      const halfWidth=group?24:68;
+      if(x>width-halfWidth)btn.classList.add('edge-right');
+      else if(x<halfWidth)btn.classList.add('edge-left');
+      if(y<44)btn.classList.add('edge-top');
       btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
       btn.setAttribute('aria-label',btn.title);
@@ -134,8 +142,19 @@ export async function setupMap(select){
       frameBounds(125.98,33.20,129.62,38.27,9);
     }else paint();
   }
+  function homeLevel(){
+    const view=viewport();
+    return view.w<260 || view.h<310 ? 9 : 10;
+  }
+  function focusSeoul(){
+    const level=homeLevel();
+    if(native){centerOn(seoul.lon,seoul.lat,level,true);return;}
+    const view=viewport(),base=Math.min(view.w/3.85,view.h/5.8);
+    const pixelsPerDegree=256*2**level/(360*Math.cos(seoul.lat*Math.PI/180));
+    centerOn(seoul.lon,seoul.lat,pixelsPerDegree/base);
+  }
   function focusResults(){
-    if(!filtered||!venues.length){fit();return;}
+    if(!filtered||!venues.length){focusSeoul();return;}
     const xs=venues.map(t=>t.lon),ys=venues.map(t=>t.lat);
     const west=Math.min(...xs),east=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys);
     lon=(west+east)/2;lat=(south+north)/2;
@@ -147,7 +166,7 @@ export async function setupMap(select){
       zoom=Math.max(1,Math.min(16,Math.max(32,w-40)/(base*.82*Math.max(.001,east-west)),Math.max(32,h-40)/(base*Math.max(.001,north-south))));
     }
   }
-  document.querySelector('#fit').onclick=fit;
+  document.querySelector('#fit').onclick=()=>{closeGroup();useView(fit);};
   function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
   document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
   el.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY,lon,lat];el.setPointerCapture(e.pointerId);};
@@ -162,6 +181,8 @@ export async function setupMap(select){
       drawSoon();
     }else paint();
   }).observe(el.parentElement);
+  const overlays=new ResizeObserver(drawSoon);
+  for(const overlay of [sheet,document.querySelector('.map-legend')])overlays.observe(overlay);
   layer.onclick=()=>{
     if(!native)return;
     const satellite=layer.getAttribute('aria-pressed')!=='true';
@@ -179,7 +200,7 @@ export async function setupMap(select){
     let denied=false;
     const fallback=()=>{
       denied=true; native=null; el.hidden=false; host.hidden=true;
-      label.textContent='전국 위치도'; credit.hidden=false; layer.disabled=true;layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';focusResults();drawSoon();
+      label.textContent='전국 위치도'; credit.hidden=false; layer.disabled=true;layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';reframe();drawSoon();
     };
     window.navermap_authFailure=fallback;
     function mountNaverMap(){
@@ -189,11 +210,11 @@ export async function setupMap(select){
         host.hidden=false;
         const position=window.innerWidth<768?n.Position?.TOP_LEFT:n.Position?.TOP_CENTER;
         const controls=position!=null?{logoControlOptions:{position},mapDataControlOptions:{position},scaleControl:false}:{};
-        native=new n.Map(host,{center:new n.LatLng(36,127.6),zoom:6,...controls});
+        native=new n.Map(host,{center:new n.LatLng(seoul.lat,seoul.lon),zoom:homeLevel(),...controls});
         layer.disabled=!native.setMapTypeId;
         el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
         for(const event of ['bounds_changed','idle','zoom_changed'])n.Event.addListener(native,event,drawSoon);
-        focusResults();drawSoon();
+        reframe();drawSoon();
       }catch{fallback();}
     }
     // The SDK can call its callback before its script has published window.naver.
@@ -218,31 +239,35 @@ export async function setupMap(select){
     else{lon=x;lat=y;zoom=scale;}
     drawSoon();
   }
+  focusSeoul();
   return {
     closeGroup,
     capture(){
-      if(!native)return {lon,lat,scale:zoom,native:false};
-      const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true};
+      if(!native)return {lon,lat,scale:zoom,native:false,reframe};
+      const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true,reframe};
     },
     restore(view,key){
       focusKey=key||null;
       selectedId=null;closeGroup();
+      reframe=view?.reframe||focusResults;
       if(view && view.native===Boolean(native))centerOn(view.lon,view.lat,view.scale);
-      else {focusResults();drawSoon();}
+      else {reframe();drawSoon();}
     },
     around(coords,t){
       closeGroup();
-      if(native){
+      useView(()=>{
+        if(!native){centerOn(t.lon,t.lat,6);return;}
         const n=window.naver.maps;
         const bounds=new n.LatLngBounds(new n.LatLng(coords.latitude,coords.longitude),new n.LatLng(coords.latitude,coords.longitude));
-        bounds.extend(new n.LatLng(t.lat,t.lon));const {left,right,top,bottom}=viewport();native.fitBounds(bounds,{left,right,top,bottom,maxZoom:13});drawSoon();
-      }else centerOn(t.lon,t.lat,6);
+        bounds.extend(new n.LatLng(t.lat,t.lon));const {left,right,top,bottom}=viewport();
+        native.fitBounds(bounds,{left,right,top,bottom,maxZoom:13});drawSoon();
+      });
     },
-    focusVenue(t){selectedId=t.id;closeGroup();centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.max(zoom,2.2),true);},
+    focusVenue(t){selectedId=t.id;closeGroup();useView(()=>centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.max(zoom,2.2),true));},
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
       const key=items.map(t=>t.id).join('|');
-      if(key!==selectionKey){selectionKey=key;closeGroup();if(!clockOnly)focusResults();}
+      if(key!==selectionKey){selectionKey=key;closeGroup();if(!clockOnly)useView(focusResults);}
       drawSoon();
     }
   };

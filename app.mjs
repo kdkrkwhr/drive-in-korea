@@ -1,8 +1,8 @@
-import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=72f6173d2740';
-import {details} from './detail-view.mjs?v=72f6173d2740';
-import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=72f6173d2740';
-import {observeMinute} from './minute-clock.mjs?v=72f6173d2740';
-import {setupMap} from './map-engine.mjs?v=72f6173d2740';
+import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=9f81bc395520';
+import {details} from './detail-view.mjs?v=9f81bc395520';
+import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=9f81bc395520';
+import {observeMinute} from './minute-clock.mjs?v=9f81bc395520';
+import {setupMap} from './map-engine.mjs?v=9f81bc395520';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -122,7 +122,9 @@ function distance(t){
 function render({clockOnly=false}={}){
   const now=new Date(),day=koreaDay(now);lastMinute=Math.floor(now.getTime()/60000);
   const visible=theaters.filter(t=>matches(t,values,day));
-  const info=new Map(visible.map(t=>[t.id,visitInfo(t,now,day)]));
+  const info=new Map(theaters.map(t=>[t.id,visitInfo(t,now,day)]));
+  const confirmed=[...info.values()].filter(v=>v.kind==='confirmed').length;
+  $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · 오늘 상영 확인 '+confirmed+'곳';
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
   const scroll=list.scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;

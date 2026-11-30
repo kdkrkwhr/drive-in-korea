@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels} from './model.mjs?v=72f6173d2740';
+import {escapeHtml as e, labels} from './model.mjs?v=9f81bc395520';
 
 const paths = {
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
@@ -44,11 +44,11 @@ export function miniTags(t) {
 export function card(t,info) {
   const street=t.address.split(/\s+/).slice(2).join(' ')||t.address;
   const channel=t.fmFrequency?'FM '+t.fmFrequency:(t.radio?.includes('입장권')?'FM 입장권 안내':null);
-  const meta=[t.city,street,channel].filter(Boolean).join(' · ');
+  const meta=[street,channel].filter(Boolean).join(' · ');
   const tags=miniTags(t);
   return `<a class="card" href="./theaters/${e(t.id)}/" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
-    <p class="card-meta">${e(meta)}</p>${info.next?'<p class="card-session">'+icon('clock')+' <b>'+e(info.next.time)+'</b> '+e(info.next.title)+'</p>':''}
-    ${tags?'<div class="tags">'+tags+'</div>':''}</a>`;
+    <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>${info.next?'<p class="card-session">'+icon('clock')+' <b>'+e(info.next.time)+'</b> '+e(info.next.title)+'</p>':''}
+    ${tags?'<div class="tags">'+tags+'</div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }
 export async function copyAddress(button) {
   const hero=button.closest('.venue-hero'), status=hero.querySelector('[role=status]');
