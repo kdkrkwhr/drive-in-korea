@@ -37,7 +37,7 @@ const ageBadges = {
   '전체관람가':['all','전체'], '12세이상관람가':['12','12'], '15세이상관람가':['15','15'], '청소년관람불가':['adult','청불']
 };
 function showtimeRow(row,index,context,filmLabel) {
-  const {day,next,now,match,schedule,interactive}=context;
+  const {day,next,now,match,schedule,interactive,invited}=context;
   const start=day+'T'+row.time+':00+09:00';
   const imminent=row.time===next?.time;
   const pastLabel=startedLabel(row,day,now),past=Boolean(pastLabel);
@@ -45,7 +45,7 @@ function showtimeRow(row,index,context,filmLabel) {
   const origin=screeningSource(schedule,row);
   const share=interactive?'<button class="share-show" type="button" data-share-start="'+e(row.time)+'" data-share-film="'+e(row.title)+'" aria-label="'+e(row.time+' '+row.title+' 회차 공유')+'" title="이 회차 공유">'+icon('share')+'</button>':'';
   const poster=row.posterUrl?`<img class="film-art" src="${e(row.posterUrl)}" alt="" decoding="async" referrerpolicy="no-referrer" width="38" height="54">`:'';
-  return `<li ${row===match?'data-matched-show ':''}class="${past?'past':imminent?'upcoming':''}">
+  return `<li ${row===match?'data-matched-show ':''}${invited&&row===match?'data-invited aria-current="true" ':''}class="${past?'past':imminent?'upcoming':''}">
     <span class="film-entry"><span class="film-poster" aria-hidden="true">${icon('slate')}${poster}</span>
       <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${filmLabel?'<small class="query-film">'+filmLabel+'</small>':''}${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
       <small>${index+1}회차${row.runtime?' · '+e(row.runtime)+'분':''}</small>${origin?'<small class="screening-source">'+e(origin)+'</small>':''}</span></span>
@@ -83,7 +83,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const filmLabel=selection?.shared?'공유한 회차':'검색한 영화';
   const missingFilm=selection&&!matched?'<p class="missing-film">'+e([selection.time,selection.title].filter(Boolean).join(' '))+' · 이 날짜에 확인된 회차 없음</p>':'';
   const matchingFilms=new Set(program?.shows);
-  const rowContext={day,next:info.next,now,match:matched,schedule:s,interactive:!staticPage};
+  const rowContext={day,next:info.next,now,match:matched,schedule:s,interactive:!staticPage,invited:selection?.shared};
   const rows=ordered.map((row,index)=>{
     const badge=matchingFilms.has(row)?(selection.shared&&row!==matched?'같은 상영작':filmLabel):'';
     return showtimeRow(row,index,rowContext,badge);

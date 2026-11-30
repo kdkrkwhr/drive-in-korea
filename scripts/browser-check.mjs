@@ -103,6 +103,8 @@ try {
   assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'peek');
   assert.equal(new URL(sdkPage.url()).searchParams.get('venue'),'gwangju');
   await touchMap();
+  assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'peek');
+  await sdkPage.locator('#dismiss-peek').click();
   assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'compact');
   assert(!new URL(sdkPage.url()).searchParams.has('venue'));
   await sdkPage.evaluate(() => window.navermap_authFailure());

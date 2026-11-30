@@ -726,3 +726,19 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:22:56Z	comparison	run	973576e	c5fc4148679bce91	exit 0, 0.3 s	holds
 2026-11-30T10:22:57Z	visit	sync	973576e	62c6120e9496bbf6	Checked explicit-day forwarding, row-specific and source-aware sharing, country-map history after reading, corrected film spacing and last-pin keyboard focus.	holds
 2026-11-30T10:22:57Z	journey	sync	973576e	350d442c75102612	Checked explicit-day forwarding, row-specific and source-aware sharing, country-map history after reading, corrected film spacing and last-pin keyboard focus.	holds
+2026-11-30T10:33:07Z	state	run	2205600	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:33:07Z	transitions	run	2205600	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:33:07Z	preconditions	run	2205600	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:33:07Z	postconditions	run	2205600	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:33:07Z	invariants	run	2205600	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:33:08Z	liveness	run	2205600	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:33:08Z	system	run	2205600	f21982793378fe15	exit 0, 0.1 s	holds
+2026-11-30T10:33:08Z	visit	run	2205600	2875f2de65e61ec0	exit 0, 0.1 s	holds
+2026-11-30T10:33:08Z	journey	run	2205600	8b9de4215c063c85	exit 0, 30.3 s	holds
+2026-11-30T10:33:38Z	refresh	run	2205600	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:33:39Z	forecast	run	2205600	bd72b4276937a5f5	exit 0, 0.3 s	holds
+2026-11-30T10:33:39Z	movie-metadata	run	2205600	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:33:39Z	published-program	run	2205600	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:33:40Z	comparison	run	2205600	c5fc4148679bce91	exit 0, 0.3 s	holds
+2026-11-30T10:33:40Z	visit	sync	2205600	2875f2de65e61ec0	On the phone the pin remains selected on background taps, the expanded timetable has one action row, the invited start has its own emphasis, and the verified KOBIS-only source is represented in daily metadata.	holds
+2026-11-30T10:33:41Z	journey	sync	2205600	8b9de4215c063c85	On the phone the pin remains selected on background taps, the expanded timetable has one action row, the invited start has its own emphasis, and the verified KOBIS-only source is represented in daily metadata.	holds

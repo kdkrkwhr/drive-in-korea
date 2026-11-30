@@ -48,6 +48,7 @@ function writeURL() {
 }
 function setSheet(mode,previousView) {
   const previous=panel.dataset.sheet;
+  const fromHandle=document.activeElement===$('#list-toggle');
   const camera=mobile.matches&&previous!==mode?(previousView??map?.captureVisibleView()):null;
   if(mode==='peek'&&selected&&['expanded','detail'].includes(previous)){
     const scroll=dialog.querySelector('.detail-scroll'),match=scroll?.querySelector('[data-matched-show]');
@@ -58,6 +59,7 @@ function setSheet(mode,previousView) {
   const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
   labelSheet(mode);
+  if(fromHandle&&mobile.matches&&selected&&mode==='expanded')$('#minimize-detail').focus({preventScroll:true});
   document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
   if(camera)map.restoreVisibleView(camera);
   if(previous==='peek'&&mode===resumeDetail?.mode){
@@ -116,7 +118,6 @@ function sheetGesture(expand) {
   if(selected)map.focusVenue(selected);
 }
 function collapseMapSheet() {
-  if(mobile.matches&&selected&&panel.dataset.sheet==='peek'){dismissPin();return;}
   if(!mobile.matches || !['expanded','detail'].includes(panel.dataset.sheet))return;
   setSheet(selected?'peek':'compact');
   $('#list-toggle').focus({preventScroll:true});
@@ -512,7 +513,10 @@ $('#dismiss-missing').onclick=()=>{
   $('#missing-venue').hidden=true;
   (mobile.matches?$('#list-toggle'):form.q).focus({preventScroll:true});
 };
-$('#minimize-detail').onclick=()=>{setSheet('peek');map.focusVenue(selected);$('#list-toggle').focus({preventScroll:true});};
+$('#minimize-detail').onclick=()=>{
+  if(!suppressClick){setSheet('peek');map.focusVenue(selected);$('#list-toggle').focus({preventScroll:true});}
+  suppressClick=false;
+};
 $('#view-map').onclick=()=>comparison.open?switchView(false):collapseMapSheet();
 $('#close-table').onclick=()=>switchView(false);
 $('#compare-sort').onchange=()=>{results.scrollTop=0;render({clockOnly:true});};
@@ -528,14 +532,16 @@ list.addEventListener('click',event=>{
 });
 const handle=$('#list-toggle');
 let dragStart=null,suppressClick=false;
-handle.addEventListener('pointerdown',event=>{dragStart=event.clientY;suppressClick=false;handle.setPointerCapture(event.pointerId);});
-handle.addEventListener('pointerup',event=>{
-  if(dragStart===null)return;
-  const delta=event.clientY-dragStart;
-  if(Math.abs(delta)>24){sheetGesture(delta<0);suppressClick=true;}
-  dragStart=null;
-});
-handle.addEventListener('pointercancel',()=>{dragStart=null;});
+for(const grip of [handle,$('#minimize-detail')]){
+  grip.addEventListener('pointerdown',event=>{dragStart=event.clientY;suppressClick=false;grip.setPointerCapture(event.pointerId);});
+  grip.addEventListener('pointerup',event=>{
+    if(dragStart===null)return;
+    const delta=event.clientY-dragStart;
+    if(Math.abs(delta)>24){sheetGesture(delta<0);suppressClick=true;}
+    dragStart=null;
+  });
+  grip.addEventListener('pointercancel',()=>{dragStart=null;});
+}
 handle.onclick=()=>{
   if(!suppressClick){
     if(selected&&panel.dataset.sheet==='expanded'){setSheet('peek');map.focusVenue(selected);}

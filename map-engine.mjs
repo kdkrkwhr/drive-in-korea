@@ -5,7 +5,7 @@ const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
   const surface=document.querySelector('#map-frame')||el.parentElement;
-  let coast=[],venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
+  let coast=[],atlas=null,atlasRequested=false,venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
   let reframe=focusResults;
   function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
   const ctx=canvas.getContext('2d');
@@ -52,19 +52,38 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   }
   function paint(){
     if(native){drawPins();return;}
-    const {w,h,point}=geometry();if(!w||!h)return;
+    const {w,h,point,scale}=geometry();if(!w||!h)return;
     const density = window.devicePixelRatio || 1;
-    canvas.width = Math.round(w * density);
-    canvas.height = Math.round(h * density);
-    ctx.scale(canvas.width / w, canvas.height / h);
+    if(canvas.width!==Math.round(w*density))canvas.width=Math.round(w*density);
+    if(canvas.height!==Math.round(h*density))canvas.height=Math.round(h*density);
+    ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0);
     ctx.fillStyle='#d8e6e7';ctx.fillRect(0,0,w,h);
     ctx.lineWidth=1;ctx.strokeStyle='#c6d9dc';
     for(let x=117;x<141;x++){let [px]=point(x,lat);ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h);ctx.stroke();}
     for(let y=26;y<47;y++){let [,py]=point(lon,y);ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();}
     ctx.fillStyle='#f5f1e3';ctx.strokeStyle='#a8b9ab';
     for(const ring of coast){ctx.beginPath();ring.forEach(([x,y],i)=>{const p=point(x,y);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});ctx.closePath();ctx.fill();ctx.stroke();}
-    ctx.font='12px system-ui';ctx.fillStyle='#506360';
-    for(const [name,x,y] of cities){const p=point(x,y);ctx.fillText(name,p[0]+12,p[1]+12);}
+    if(atlas){
+      const stroke=(lines,color,weight)=>{
+        ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=weight;
+        for(const line of lines){
+          line.forEach(([x,y],i)=>{const p=point(x,y);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});
+        }
+        ctx.stroke();
+      };
+      stroke(atlas.boundaries,'#c5c6b2',.8);
+      if(scale>160)stroke(atlas.roads,'#ded7c3',1);
+      stroke(atlas.majorRoads,scale>160?'#d4b98c':'#d9cdb5',scale>160?1.6:.8);
+      stroke(atlas.rivers,'#a3cbd5',scale>160?2.4:1.3);
+    }
+    ctx.font='600 12px system-ui';ctx.lineWidth=3;ctx.strokeStyle='#f5f1e3';
+    const placed=[];
+    for(const [name,x,y] of atlas?.places||cities){
+      const [px,py]=point(x,y);
+      if(px<0||py<0||px>w||py>h||placed.some(p=>Math.abs(px-p[0])<58&&Math.abs(py-p[1])<20))continue;
+      placed.push([px,py]);ctx.fillStyle='#78867b';ctx.beginPath();ctx.arc(px,py,2,0,2*Math.PI);ctx.fill();
+      ctx.strokeText(name,px+5,py+4);ctx.fillStyle='#455b50';ctx.fillText(name,px+5,py+4);
+    }
     ctx.fillStyle='#628187';ctx.font='italic 14px Georgia';for(const [name,x,y] of [['황해',124.8,36.4],['동해',130.4,37.25],['남해',128.15,34.05]])ctx.fillText(name,...point(x,y));
     drawPins();
   }
@@ -261,7 +280,15 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     layer.setAttribute('aria-pressed',String(satellite));layer.setAttribute('aria-label',satellite?'일반 지도로 전환':'위성 지도로 전환');
     layer.querySelector('span').textContent=satellite?'일반':'위성';
   };
-  fetch('./assets/coast.json').then(r=>r.json()).then(data=>{coast=data;paint();}).catch(()=>{document.querySelector('#map-label').textContent='극장 위치 · 해안선 로드 실패';});
+  function loadRegionalAtlas(){
+    if(native||atlasRequested)return;
+    atlasRequested=true;
+    fetch('./assets/korea-atlas.json').then(r=>r.json()).then(data=>{
+      if(['boundaries','roads','majorRoads','rivers','places'].every(key=>Array.isArray(data[key]))){atlas=data;drawSoon();}
+    }).catch(()=>{});
+  }
+  fetch('./assets/coast.json').then(r=>r.json()).then(data=>{coast=data;paint();}).catch(()=>{if(!native)document.querySelector('#map-label').textContent='극장 위치 · 해안선 로드 실패';});
+  if(!naverKey)loadRegionalAtlas();else setTimeout(loadRegionalAtlas,2500);
   if(naverKey){
     const script=document.createElement('script');
     const host=document.querySelector('#navermap');
@@ -270,6 +297,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     let denied=false;
     const fallback=()=>{
       denied=true; native=null; el.hidden=false; host.hidden=true;
+      loadRegionalAtlas();
       label.textContent='전국 위치도'; credit.hidden=false; layer.disabled=true;layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';reframe();drawSoon();
     };
     window.navermap_authFailure=fallback;
@@ -284,14 +312,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
         layer.disabled=!native.setMapTypeId;
         el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
         for(const event of ['bounds_changed','idle','zoom_changed'])n.Event.addListener(native,event,drawSoon);
-        // One touch can generate both SDK events. Each physical tap may move the sheet just once.
-        let lastGesture=null;
-        host.addEventListener('pointerdown',()=>{lastGesture=null;},{capture:true,passive:true});
-        for(const type of ['tap','click'])n.Event.addListener(native,type,()=>{
-          const now=performance.now();
-          if(lastGesture&&type!==lastGesture.type&&now-lastGesture.time<500)return;
-          lastGesture={type,time:now};tapMap();
-        });
+        for(const type of ['tap','click'])n.Event.addListener(native,type,tapMap);
         reframe();drawSoon();
       }catch{fallback();}
     }
