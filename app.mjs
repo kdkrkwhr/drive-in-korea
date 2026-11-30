@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,escapeHtml as e} from './model.mjs?v=4a05e25935a3';
-import {facetCount} from './project-search.mjs?v=4a05e25935a3';
-import {details} from './detail-view.mjs?v=4a05e25935a3';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=4a05e25935a3';
-import {observeMinute} from './minute-clock.mjs?v=4a05e25935a3';
-import {setupMap} from './map-engine.mjs?v=4a05e25935a3';
-import {comparisonRows} from './table-view.mjs?v=4a05e25935a3';
+import {koreaDay,weekDays,matches,visitInfo,escapeHtml as e} from './model.mjs?v=a77c89574c2b';
+import {facetCount} from './project-search.mjs?v=a77c89574c2b';
+import {details} from './detail-view.mjs?v=a77c89574c2b';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=a77c89574c2b';
+import {observeMinute} from './minute-clock.mjs?v=a77c89574c2b';
+import {setupMap} from './map-engine.mjs?v=a77c89574c2b';
+import {comparisonRows} from './table-view.mjs?v=a77c89574c2b';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -24,7 +24,8 @@ const labels={unverified:'운영 상태',region:'세부 권역',suv:'SUV 입장'
 $('#filter-options').innerHTML=Object.entries(options).map(([key,items])=>'<fieldset><legend>'+labels[key]+'</legend>'+items.map(([value,label])=>'<button type="button" data-filter="'+key+'" data-value="'+value+'" aria-pressed="false">'+label+'</button>').join('')+'</fieldset>').join('');
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 let theaters=[],map,selected,saved,returnFocus,lastMinute,nearby=null,values={};
-const mobile=matchMedia('(max-width: 767px)');
+const mobile=matchMedia('(max-width: 767px), (max-width: 1000px) and (max-height: 500px)');
+function listScroller(){return getComputedStyle(list).overflowY==='visible'?$('#browse'):list;}
 function dockSwitch(){
   if(!comparison.open)(mobile.matches?$('#panel-mode-slot'):$('#map-mode-slot')).append(modeSwitch);
 }
@@ -43,9 +44,9 @@ function setSheet(mode) {
   panel.dataset.sheet=mode;
   const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
-  const label=mode==='compact'?'극장 목록':mode==='peek'?selected.name+' · 상세 다시 보기':open?'지도 넓게 보기':'상세 펼치기';
+  const label=mode==='compact'?'극장 목록':mode==='peek'?selected.name:open?'지도 넓게 보기':'상세 펼치기';
   $('#sheet-label').textContent=label;
-  $('#list-toggle').setAttribute('aria-label',mode==='compact'?'극장 목록 펼치기':label);
+  $('#list-toggle').setAttribute('aria-label',mode==='compact'?'극장 목록 펼치기':mode==='peek'?label+' 상세 다시 보기':label);
   document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
 }
 function more(open) {
@@ -87,7 +88,7 @@ function sheetGesture(expand) {
 function updateFilter(key,value) {
   if(value)values[key]=value;else delete values[key];
   if(key==='q')form.q.value=value||'';
-  list.scrollTop=0;results.scrollTop=0;writeURL();render();
+  listScroller().scrollTop=0;results.scrollTop=0;writeURL();render();
 }
 function paintDetails() {
   const box=$('#detail-content'),scroll=box.querySelector('.detail-scroll')?.scrollTop||0;
@@ -101,12 +102,14 @@ function paintDetails() {
   else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-share'))box.querySelector('[data-share]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
+  const info=visitInfo(selected,new Date(),values.date||koreaDay());
+  $('#dock-session').textContent=info.next?(info.future?'첫 회차 ':'다음 회차 ')+info.next.time+' '+info.next.title:info.summary;
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null) {
   if(comparison.open)setComparison(false);
   if(!dialog.open){
-    saved={camera:map.capture(),pinKey,scroll:list.scrollTop,sheet:panel.dataset.sheet,more:!$('#filter-options').hidden};
+    saved={camera:map.capture(),pinKey,scroll:listScroller().scrollTop,sheet:panel.dataset.sheet,more:!$('#filter-options').hidden};
     returnFocus=document.activeElement;
   }
   if(push){
@@ -116,13 +119,15 @@ function show(t,push=true,pinKey=null) {
   selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
-  setSheet('detail');map.focusVenue(t);$('.close').focus({preventScroll:true});
+  const shortMapTap=pinKey && mobile.matches && innerHeight<=500;
+  setSheet(shortMapTap?'peek':'detail');map.focusVenue(t);
+  $(shortMapTap?'#list-toggle':'.close').focus({preventScroll:true});
 }
 function leave() {
   if(!selected)return;
   selected=null;dialog.close();$('#browse').hidden=false;
   if(saved){
-    more(saved.more);setSheet(saved.sheet);map.restore(saved.camera,saved.pinKey);list.scrollTop=saved.scroll;
+    more(saved.more);setSheet(saved.sheet);map.restore(saved.camera,saved.pinKey);listScroller().scrollTop=saved.scroll;
   }
   if(!saved?.pinKey) {
     if(returnFocus?.isConnected&&returnFocus!==document.body)returnFocus.focus({preventScroll:true});
@@ -201,8 +206,8 @@ function render({clockOnly=false}={}){
   $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · '+when+' 상영 확인 '+confirmed+'곳';
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
-  const scroll=list.scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
-  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date?'?date='+day:'')).join('');list.scrollTop=scroll;
+  const scroll=listScroller().scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
+  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date?'?date='+day:'')).join('');listScroller().scrollTop=scroll;
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   $('#count').textContent=visible.length+'곳';$('#dock-count').textContent=visible.length+'곳';
   if(comparison.open){
@@ -249,7 +254,16 @@ function handleControls(event){
 panel.addEventListener('click',handleControls);
 comparison.addEventListener('click',handleControls);
 $('#view-table').onclick=$('#sheet-table').onclick=()=>switchView(true);
-$('#sheet-search').onclick=()=>{setSheet('expanded');form.q.focus({preventScroll:true});};
+function focusSearch(event){
+  event?.preventDefault();
+  if(selected){
+    const url=new URL(location.href);url.searchParams.delete('venue');
+    history.replaceState(null,'',url);leave();
+  }
+  if(mobile.matches&&!comparison.open)setSheet('expanded');
+  form.q.focus({preventScroll:true});
+}
+$('#sheet-search').onclick=$('.skip').onclick=focusSearch;
 $('#minimize-detail').onclick=()=>{setSheet('peek');map.focusVenue(selected);$('#list-toggle').focus({preventScroll:true});};
 $('#view-map').onclick=$('#close-table').onclick=()=>switchView(false);
 $('#compare-sort').onchange=()=>{results.scrollTop=0;render({clockOnly:true});};
@@ -283,8 +297,9 @@ handle.onclick=()=>{
 let swipe=null;
 panel.addEventListener('touchstart',event=>{
   if(!mobile.matches||event.target.closest('button,a,input')||event.touches.length!==1){swipe=null;return;}
-  const scroll=event.target.closest('.list,.detail-scroll,#filter-options');
-  if(scroll && scroll.scrollTop>0){swipe=null;return;}
+  const browseScroll=event.target.closest('#browse')?listScroller():null;
+  const scroll=event.target.closest('.detail-scroll,#filter-options')||browseScroll;
+  if(scroll?.scrollTop>0 || browseScroll?.scrollTop>0){swipe=null;return;}
   const p=event.touches[0];swipe={x:p.clientX,y:p.clientY,scroll};
 },{passive:true});
 panel.addEventListener('touchend',event=>{
@@ -303,7 +318,7 @@ document.addEventListener('keydown',event=>{
 new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px')).observe(panel);
 window.addEventListener('popstate',()=>{if(map&&theaters.length)readLocation();});
 async function start(){
-  map=await setupMap(show);
+  map=await setupMap(show,mobile);
   const response=await fetch('./theater-data/latest.json');if(!response.ok)throw Error(response.status);
   theaters=(await response.json()).theaters;$('#view-table').disabled=$('#sheet-table').disabled=false;setSheet('compact');readLocation();
 }
