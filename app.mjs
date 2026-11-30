@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=6e7ffd71cac6';
-import {facetCount} from './project-search.mjs?v=6e7ffd71cac6';
-import {details} from './detail-view.mjs?v=6e7ffd71cac6';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=6e7ffd71cac6';
-import {observeMinute} from './minute-clock.mjs?v=6e7ffd71cac6';
-import {setupMap} from './map-engine.mjs?v=6e7ffd71cac6';
-import {comparisonRows} from './table-view.mjs?v=6e7ffd71cac6';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=0c1b545657f8';
+import {facetCount} from './project-search.mjs?v=0c1b545657f8';
+import {details} from './detail-view.mjs?v=0c1b545657f8';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=0c1b545657f8';
+import {observeMinute} from './minute-clock.mjs?v=0c1b545657f8';
+import {setupMap} from './map-engine.mjs?v=0c1b545657f8';
+import {comparisonRows} from './table-view.mjs?v=0c1b545657f8';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -593,6 +593,7 @@ async function refreshCatalog(){
       if(!Array.isArray(data.theaters))throw Error('invalid catalog');
       const first=catalogBody===null;
       catalogBody=body;theaters=data.theaters;
+      setPublishedScreenings(data.sharePages);
       $('#view-table').disabled=$('#sheet-table').disabled=false;
       if(first)readLocation();
       else{
