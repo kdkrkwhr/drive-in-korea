@@ -1,8 +1,8 @@
-import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=2e40013a54b0';
-import {details} from './detail-view.mjs?v=2e40013a54b0';
-import {icon,card,dateLabel,copyAddress} from './detail-format.mjs?v=2e40013a54b0';
-import {observeMinute} from './minute-clock.mjs?v=2e40013a54b0';
-import {setupMap} from './map-engine.mjs?v=2e40013a54b0';
+import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=38a40448015d';
+import {details} from './detail-view.mjs?v=38a40448015d';
+import {icon,card,dateLabel,copyAddress} from './detail-format.mjs?v=38a40448015d';
+import {observeMinute} from './minute-clock.mjs?v=38a40448015d';
+import {setupMap} from './map-engine.mjs?v=38a40448015d';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');

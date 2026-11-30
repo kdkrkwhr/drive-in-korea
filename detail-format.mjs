@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels} from './model.mjs?v=2e40013a54b0';
+import {escapeHtml as e, labels} from './model.mjs?v=38a40448015d';
 
 const paths = {
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',

@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=2e40013a54b0';
-import {naverKey} from './runtime-config.mjs?v=2e40013a54b0';
+import {koreaDay, visitInfo} from './model.mjs?v=38a40448015d';
+import {naverKey} from './runtime-config.mjs?v=38a40448015d';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 export async function setupMap(select){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
@@ -73,7 +73,10 @@ export async function setupMap(select){
     for(const t of venues){
       const p=project(t);if(!p)continue;
       const [x,y]=p;if(x<-20||x>width+20||y<-20||y>height+40)continue;
-      const near=t.id===selectedId?null:groups.find(g=>!g.selected&&Math.abs(g.x-x)<(g.items.length>1?72:109) && Math.abs(g.y-y)<37);
+      // On a folded phone the edge labels extend inward and may wrap to two lines.
+      const narrow=width<310;
+      const near=t.id===selectedId?null:groups.find(g=>!g.selected &&
+        Math.abs(g.x-x)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.y-y)<(narrow?49:37));
       if(near)near.items.push(t);else groups.push({x,y,items:[t],selected:t.id===selectedId});
     }
     const active=pins.contains(document.activeElement)?document.activeElement.dataset.key:null;
