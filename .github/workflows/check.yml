@@ -39,6 +39,12 @@ jobs:
           trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
           for i in $(seq 1 20); do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           X100_PLAYWRIGHT_FROM="$RUNNER_TEMP/cinema-qa" node .local/verification-tool/bin/100x.mjs shots http://127.0.0.1:4173 --matrix all --label final
+      - name: Report layout findings and reject broken screens
+        run: |
+          cat .100x/shots/final/matrix.md >> "$GITHUB_STEP_SUMMARY"
+          sed -n '/^## Broken/,/^## Weak/p' .100x/shots/final/matrix.md
+          sed -n '/^## By check/,$p' .100x/shots/final/matrix.md
+          node -e "const r=require('./.100x/shots/final/matrix.json'); if (r.summary.totals.broken) process.exit(1)"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
