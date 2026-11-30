@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=5584633e42b3';
-import {naverKey} from './runtime-config.mjs?v=5584633e42b3';
+import {koreaDay, visitInfo} from './model.mjs?v=c3299fa78ccc';
+import {naverKey} from './runtime-config.mjs?v=c3299fa78ccc';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -11,7 +11,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
   let selectedVenue=null, frame=0, day=koreaDay();
-  let nativeWidth=0,nativeHeight=0;
+  let nativeWidth=0,nativeHeight=0,regionalMoved=false;
   let groupKey=null, focusKey=null;
   const closeGroup=(returnToPin=false)=>{
     popup.hidden=true;popup.replaceChildren();
@@ -247,7 +247,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     }
   }
   document.querySelector('#fit').onclick=()=>{closeGroup();useView(fit);};
-  function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
+  function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{regionalMoved=true;zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
   document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
   function tapMap(){
     closeGroup();
@@ -274,7 +274,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     contacts.set(event.pointerId,{x:event.clientX,y:event.clientY});
     const p=contactGeometry();
     if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<=8)return;
-    drag.moved=true;
+    drag.moved=true;regionalMoved=true;
     if(drag.span>0)zoom=Math.max(1,Math.min(512,drag.zoom*p.span/drag.span));
     const {scale,point}=geometry(),[cx,cy]=point(lon,lat);
     lon=Math.max(123,Math.min(133,drag.anchorLon-(p.x-cx)/(scale*.82)));
@@ -331,26 +331,70 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const host=document.querySelector('#navermap');
     const label=document.querySelector('#map-label');
     const credit=document.querySelector('#map-credit');
-    let denied=false;
+    const background=document.querySelector('#map-background');
+    let denied=false,provider=null,preferRegional=false,coverageTimer;
+    function visibleTiles(){
+      const viewport=host.getBoundingClientRect();
+      return [...host.querySelectorAll('img')].filter(image=>{
+        if(!image.complete||image.naturalWidth<128||image.naturalHeight<128)return false;
+        const tile=image.getBoundingClientRect();
+        return tile.right>viewport.left&&tile.left<viewport.right&&tile.bottom>viewport.top&&tile.top<viewport.bottom;
+      });
+    }
+    function showRegional(){
+      const center=native&&visibleNativeCenter();
+      const level=native?.getZoom();
+      native=null;nativeWidth=0;nativeHeight=0;el.hidden=false;host.inert=true;
+      label.textContent='전국 위치도';credit.hidden=false;layer.disabled=true;
+      layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';
+      background.textContent='네이버 지도 다시 연결';loadRegionalAtlas();
+      if(center){
+        const view=viewport(),scale=256*2**level/(360*Math.cos(center.lat()*Math.PI/180));
+        regionalMoved=true;centerOn(center.lng(),center.lat(),scale/Math.min(view.w/3.85,view.h/5.8));
+      }else drawSoon();
+    }
+    function showTiles(){
+      if(denied||preferRegional||native||!provider||!visibleTiles().length)return;
+      const scale=geometry().scale;
+      native=provider;host.inert=false;el.hidden=true;credit.hidden=true;label.textContent='네이버 지도';
+      background.textContent='기본 위치도 보기';layer.disabled=!native.setMapTypeId;
+      const hybrid=native.getMapTypeId?.()===window.naver.maps.MapTypeId.HYBRID;
+      layer.setAttribute('aria-pressed',String(hybrid));layer.setAttribute('aria-label',hybrid?'일반 지도로 전환':'위성 지도로 전환');
+      layer.querySelector('span').textContent=hybrid?'일반':'위성';
+      if(regionalMoved){
+        const level=Math.round(Math.log2(scale*360*Math.cos(lat*Math.PI/180)/256));
+        regionalMoved=false;centerOn(lon,lat,Math.max(native.getMinZoom?.()||5,Math.min(native.getMaxZoom?.()||20,level)),true);
+      }else reframe();
+      drawSoon();
+    }
+    function checkCoverage(){
+      clearTimeout(coverageTimer);
+      if(native)coverageTimer=setTimeout(()=>{if(native&&!visibleTiles().length)showRegional();},4000);
+    }
+    background.onclick=()=>{
+      if(native){preferRegional=true;showRegional();}
+      else{preferRegional=false;provider?.refresh?.(true);showTiles();}
+    };
     const fallback=()=>{
-      denied=true; native=null; el.hidden=false; host.hidden=true;
-      loadRegionalAtlas();
-      label.textContent='전국 위치도'; credit.hidden=false; layer.disabled=true;layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';reframe();drawSoon();
+      denied=true;showRegional();host.hidden=true;background.hidden=true;
     };
     window.navermap_authFailure=fallback;
     function mountNaverMap(){
-      if(denied || native || !window.naver?.maps?.Map) return;
+      if(denied||provider||!window.naver?.maps?.Map)return;
       try{
         const n=window.naver.maps;
-        host.hidden=false;
+        host.hidden=false;host.inert=true;
         const position=sheetLayout.matches?n.Position?.TOP_LEFT:n.Position?.TOP_CENTER;
         const controls=position!=null?{logoControlOptions:{position},mapDataControlOptions:{position},scaleControl:false}:{};
-        native=new n.Map(host,{center:new n.LatLng(seoul.lat,seoul.lon),zoom:homeLevel(),...controls});
-        layer.disabled=!native.setMapTypeId;
-        el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
-        for(const event of ['bounds_changed','idle','zoom_changed'])n.Event.addListener(native,event,drawSoon);
-        for(const type of ['tap','click'])n.Event.addListener(native,type,tapMap);
-        reframe();drawSoon();
+        provider=new n.Map(host,{center:new n.LatLng(seoul.lat,seoul.lon),zoom:homeLevel(),...controls});
+        if(denied)return;
+        background.hidden=false;background.textContent='네이버 지도 다시 연결';
+        host.addEventListener('load',showTiles,true);host.addEventListener('error',checkCoverage,true);
+        n.Event.addListener(provider,'tilesloaded',showTiles);
+        n.Event.addListener(provider,'idle',()=>{drawSoon();checkCoverage();});
+        for(const event of ['bounds_changed','zoom_changed'])n.Event.addListener(provider,event,drawSoon);
+        for(const type of ['tap','click'])n.Event.addListener(provider,type,()=>{if(native)tapMap();});
+        showTiles();
       }catch{fallback();}
     }
     // The SDK can call its callback before its script has published window.naver.
@@ -378,17 +422,20 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     else{lon=x;lat=y;zoom=scale;}
     drawSoon();
   }
+  function visibleNativeCenter(){
+    const projection=native.getProjection?.();
+    if(!projection?.fromOffsetToCoord)return null;
+    const center=projection.fromCoordToOffset(native.getCenter());
+    const [x,y]=focusPoint(viewport());
+    return projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-surface.clientWidth/2,center.y+y-surface.clientHeight/2));
+  }
   focusSeoul();
   return {
     closeGroup,
     captureVisibleView(){
       if(!native)return {pixelsPerDegree:geometry().scale};
-      const projection=native.getProjection?.();
-      if(!projection?.fromOffsetToCoord)return null;
-      const center=projection.fromCoordToOffset(native.getCenter());
-      const [x,y]=focusPoint(viewport());
-      const coord=projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-surface.clientWidth/2,center.y+y-surface.clientHeight/2));
-      return {coord,level:native.getZoom()};
+      const coord=visibleNativeCenter();
+      return coord?{coord,level:native.getZoom()}:null;
     },
     restoreVisibleView(view){
       if(view?.coord&&native)centerOn(view.coord.lng(),view.coord.lat(),view.level,true);
