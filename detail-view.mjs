@@ -5,10 +5,10 @@ export {dateLabel};
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
 const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noreferrer">${text}</a>`;
 const source = t => link(t.source,'정보 출처 ↗');
-function actionBar(t) {
+function actionBar(t,verifyStart=false) {
   const {map,url,label}=venueLinks(t);
   const fare=t.price?.match(/차량 1대\s+([\d,]+원(?:부터)?)/)?.[1];
-  const action=label+(fare?'<small class="cta-fare">1대 '+e(fare)+'</small>':'');
+  const action=(verifyStart&&label==='예매하기'?'회차 확인':label)+(fare?'<small class="cta-fare">1대 '+e(fare)+'</small>':'');
   const primary=t.phone&&url==='tel:'+t.phone?'<a class="primary" href="'+e(url)+'">'+action+'</a>':link(url,action,'primary');
   return '<div class="actions">'+link(map,icon('pin')+'네이버지도에서 보기','map-link')+primary+'</div>';
 }
@@ -117,5 +117,5 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${admission(t)}
     ${!isStopped(t)?visitorGuide(t):''}
     ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+'공식 주차장 · '+e(t.arrival.name)+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
-    <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),selection?.title,selection?.time,pinnedDay))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t)}`;
+    <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),selection?.title,selection?.time,pinnedDay))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t,selection?.shared&&screeningSource(s,matched)&&s.operator?.status==='confirmed')}`;
 }
