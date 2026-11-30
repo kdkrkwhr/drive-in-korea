@@ -1,5 +1,8 @@
 name: Refresh schedules and evening forecasts
 on:
+  push:
+    branches: [main]
+    paths: ['theater-data/catalog.json', 'scripts/weather.mjs', 'scripts/fetch-html-and-weather.mjs']
   schedule:
     - cron: '0 22 * * *'
   workflow_dispatch:
@@ -44,7 +47,7 @@ jobs:
   pages:
     needs: collect
     permissions:
-      contents: read
+      contents: write
       pages: write
       id-token: write
     uses: ./.github/workflows/pages.yml

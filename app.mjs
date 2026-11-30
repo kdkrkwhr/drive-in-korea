@@ -15,7 +15,7 @@ function render(){
     const info=first?first.time+' '+first.title:['paused','closed'].includes(t.operation)?labels.operation[t.operation]:labels.schedule[sch.status];
     return `<a class="card" href="./theaters/${e(t.id)}/" data-id="${e(t.id)}"><span class="card-place">${e(t.city)}</span><h3>${e(t.name)}</h3><span class="badge ${active?'on':''}">${active?'● ':''}${e(info)}</span><span class="arrow" aria-hidden="true">↗</span></a>`;
   }).join(''):'<div class="empty"><b>조건에 맞는 극장이 없습니다.</b><button type="button" id="clear">필터 초기화</button></div>';
-  map?.update(visible);if(selected)$('#detail-content').innerHTML=details(selected,day);
+  map?.update(visible,visible.length!==theaters.length);if(selected)$('#detail-content').innerHTML=details(selected,day);
 }
 function sync(){const u=new URL(location.href);for(const k of ['q','region','suv','booking','food','tonight']){const v=filters()[k];if(v)u.searchParams.set(k,v);else u.searchParams.delete(k);}history.replaceState(null,'',u);render();}
 function open(t){selected=t;$('#detail-content').innerHTML=details(t,day);dialog.setAttribute('aria-label',t.name);if(!dialog.open)dialog.showModal();dialog.scrollTop=0;}
@@ -28,6 +28,7 @@ async function start(){
   render();map=await setupMap(open);render();
 }
 form.addEventListener('input',sync);form.addEventListener('submit',ev=>ev.preventDefault());
+$('#tonight').addEventListener('input',sync);
 $('#list').addEventListener('click',ev=>{const a=ev.target.closest('[data-id]');if(a&&!ev.ctrlKey&&!ev.metaKey&&!ev.shiftKey){ev.preventDefault();open(theaters.find(t=>t.id===a.dataset.id));}
   if(ev.target.id==='clear'){form.reset();sync();form.q.focus();}});
 $('.close').onclick=()=>dialog.close();dialog.addEventListener('close',()=>{selected=null;});

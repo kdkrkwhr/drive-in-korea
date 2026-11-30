@@ -1,4 +1,4 @@
-import {readFile,writeFile,mkdir,rename,stat} from 'node:fs/promises';
+import {readFile,writeFile,mkdir,rename} from 'node:fs/promises';
 import {execFile} from 'node:child_process';
 import {fileURLToPath} from 'node:url';
 import path from 'node:path';
@@ -9,6 +9,7 @@ import {validate} from './validate.mjs';
 const now=new Date(),day=koreaDay(now),checkedAt=now.toISOString(),dir='work/'+day;
 const previous=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')));
 const catalog=JSON.parse(await readFile('theater-data/catalog.json','utf8'));
+const notices=JSON.parse(await readFile('theater-data/verified-notices.json','utf8'));
 await mkdir(dir,{recursive:true});
 const useCodex=process.env.USE_CODEX==='1';
 const schema=fileURLToPath(new URL('./codex-schema.json',import.meta.url));
@@ -35,7 +36,11 @@ async function collect(t){
   let weather=old?.weather?.date===day?old.weather:null;
   if(t.scheduleUrl&&!['paused','closed'].includes(t.operation)){
     try{const html=await fetchHtml(t.scheduleUrl);await writeFile(dir+'/'+t.id+'.html',html);const txt=plainText(html);
-      let rows=extractEvents(html,day);if(!rows.length&&t.id==='gwangju')rows=gwangjuShows(txt,day);
+      let rows=extractEvents(html,day);
+      if(!rows.length&&t.id==='gwangju'){
+        const note=notices.find(n=>n.id===t.id&&n.source===t.scheduleUrl&&day>=n.from&&day<=n.through&&txt.replace(/\s/g,'').includes(n.heading.replace(/\s/g,'')));
+        rows=gwangjuShows(txt,day,note?Number(note.from.slice(0,4)):undefined);
+      }
       if(!rows.length&&useCodex)rows=await normalize(txt,t.id);
       rows=uniqueRows(rows);let status=rows.length?'confirmed':'unavailable';
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 상영 없음'))status='none';

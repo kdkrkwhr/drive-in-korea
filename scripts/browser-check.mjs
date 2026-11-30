@@ -16,12 +16,14 @@ try {
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(addr);const first=page.locator('.card').first();await first.waitFor();await page.locator('.pin').first().waitFor();
     await page.screenshot({path:out+'/'+name+'.png',fullPage:true});
+    await page.locator('#tonight').check();assert(new URL(page.url()).searchParams.has('tonight'));await page.locator('#tonight').uncheck();
     await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();
     await page.locator('dialog[open] h2').waitFor();assert((await page.locator('dialog h2').innerText()).includes('광주'));await page.screenshot({path:out+'/'+name+'-detail.png'});
     await page.keyboard.press('Escape');await page.locator('[name=q]').fill('xxxx');await page.locator('#clear').click();assert(await page.locator('.card').count()>1);
     await page.locator('[name=region]').selectOption('제주');assert((await page.locator('.card').allInnerTexts()).every(v=>v.includes('제주')));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
-    await page.goto(addr+'/theaters/gwangju/');assert.equal(await page.locator('h1').count(),1);await page.close();console.log(name+' search, filters, dialog, static page and viewport passed');
+    await page.clock.install({time:new Date('2037-12-01T00:01:00+09:00')});await page.route('**/latest.json',route=>route.abort());
+    await page.goto(addr+'/theaters/gwangju/');assert.equal(await page.locator('h1').count(),1);assert.equal(await page.locator('.showtimes li').count(),0);await page.close();console.log(name+' search, filters, dialog, static page and viewport passed');
   }
 } finally {await browser?.close();server.kill();}
 

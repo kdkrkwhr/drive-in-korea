@@ -23,9 +23,9 @@ test('search and vehicle restrictions compose with booking and dated filter',()=
   assert(!matches(venue,{tonight:true},'2026-12-01'));assert(!matches(venue,{suv:'no'},day));
 });
 test('operator-specific date ranges and matching weekdays bind the correct notice and showtimes',()=>{
-  const sample="11월 30일~12월1일(월화) 시간표* 1회 '폭설'(미스터리)☞pm7:202회 '슬픈열대'(액션)☞pm8:003회 '폭설'(미스터리)☞pm9:00#오시는당일";
+  const sample="2026년 11월 30일~12월1일(월화) 시간표* 1회 '폭설'(미스터리)☞pm7:202회 '슬픈열대'(액션)☞pm8:003회 '폭설'(미스터리)☞pm9:00#오시는당일";
   assert.deepEqual(gwangjuShows(sample,day),[row,{title:'슬픈열대',time:'20:00'},{title:'폭설',time:'21:00'}]);
-  assert.equal(gwangjuShows(sample,'2026-12-02').length,0);assert.equal(gwangjuShows(sample,'2025-11-30').length,0);
+  assert.equal(gwangjuShows(sample.replace('2026년 ',''),day).length,0);assert.equal(gwangjuShows(sample,'2037-11-30').length,0);assert.equal(gwangjuShows(sample,'2026-12-02').length,0);assert.equal(gwangjuShows(sample,'2025-11-30').length,0);
   assert.equal(gwangjuShows(sample.replace('pm9:00','불명'),day).length,0);
 });
 test('generic extraction requires exact date title and time and ignores event cancellations',()=>{
@@ -33,7 +33,7 @@ test('generic extraction requires exact date title and time and ignores event ca
   for(const bad of ['2026.11.29 폭설 19:20','폭설 19:20','2026.11.30 폭설 19:20 22:00'])assert(!acceptsEvidence({...row,evidence:bad},day,bad));
   const event={'@type':'ScreeningEvent',workPresented:{name:'폭설'},startDate:'2026-11-30T10:20:00Z'};
   const html=x=>'<script type="application/ld+json">'+JSON.stringify(x)+'</script>';
-  assert.deepEqual(extractEvents(html(event),day),[row]);assert.deepEqual(extractEvents(html({...event,eventStatus:'https://schema.org/EventCancelled'}),day),[]);
+  assert.deepEqual(extractEvents(html(event),day),[row]);for(const status of ['EventCancelled','EventPostponed','EventRescheduled'])assert.deepEqual(extractEvents(html({...event,eventStatus:'https://schema.org/'+status}),day),[]);
 });
 test('forecast spans exactly six KST slots including next year midnight; no stale weather',()=>{
   assert.deepEqual(grid(37.5665,126.978),{nx:60,ny:127});
@@ -49,3 +49,4 @@ test('catalog and latest agree on every permanent record; stored input validates
   assert.deepEqual(data.theaters.map(({schedule,weather,...fixed})=>fixed),catalog);
   assert.throws(()=>validate({...data,theaters:[data.theaters[0],data.theaters[0]]}));
 });
+

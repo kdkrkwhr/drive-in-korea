@@ -12,12 +12,12 @@ Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 
 - 개장·휴업 상태는 운영사 공지로 별도 확인합니다. [광주자동차극장](https://gwangjudit.co.kr/movies), [자유로자동차극장](https://www.carmovie.co.kr/screening-information), [용봉산자동차극장](https://cinecar.com/info), [CGV 영도](https://cgv.co.kr/cnm/bzplcCgv/0367001), [함평군 엑스포공원](https://www.hampyeong.go.kr/expopark/)
 - `npm run refresh`는 등록한 상영 공지 URL을 읽고 원문을 로컬 `work/YYYY-MM-DD/`에 보관합니다. 날짜 범위와 요일이 맞는 광주 운영사 공지, 시간대가 포함된 구조화된 영화 상영 이벤트를 해석합니다. 자유 형식 공지는 로컬 Codex가 반환한 실제 날짜·영화명·시간 근거를 재검증합니다. 이미지 공지, 로그인형 예매창, 유효기간이 불분명한 요일표는 원문 링크를 제공합니다.
 - 표시 가능한 일일 상태는 상영 확인, 상영 없음, 미공지, 확인 필요입니다. KST 날짜가 달라지면 현재 목록에서 회차가 만료됩니다. 정적 HTML은 관람 날짜를 표기합니다. 같은 날 재수집 실패 시 기존 확인 시각과 재확인 실패를 표시합니다. 검증된 결과는 `latest.json`과 날짜별 `archive/`에 함께 커밋합니다.
-- 기상청 단기예보를 극장 격자에서 수집합니다. 발표 시각과 당일 19시부터 다음 날 0시까지의 기온·강수확률을 저장합니다. 키나 유효 예보가 없으면 날씨누리 링크를 제공합니다. [기상청 단기예보](https://www.data.go.kr/data/15084084/openapi.do)
+- 기상청 단기예보를 극장 격자에서 수집합니다. 발표 시각과 당일 19시부터 다음 날 0시까지의 기온·강수확률을 저장합니다. 기상청 키 또는 응답이 없으면 MET Norway의 공개 Locationforecast로 당일 기온과 향후 한 시간 강수량을 보완합니다. 각 자료에 제공기관과 발표 시각을 표시하며 두 공급원이 모두 실패하면 날씨누리 링크를 제공합니다. [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) [기상청 단기예보](https://www.data.go.kr/data/15084084/openapi.do)
 - 전국 위치도의 해안선은 Natural Earth 1:50m 공공 도메인 자료입니다. 첫 화면 이미지는 프로젝트를 위해 생성한 자동차극장 풍경입니다. [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)
 
 ## GitHub Pages 운영
 
-배포 대상은 `kdkrkwhr/drive-in-korea`입니다. GitHub Settings → Pages에서 GitHub Actions를 선택하면 `Publish cinema map`이 검증된 `dist/`를 배포합니다. 첫 배포용 정적 산출물은 `gh-pages` 브랜치에서도 제공할 수 있습니다. 일일 수집 작업은 UTC 22시(다음 날 한국시간 오전 7시)에 예약됩니다. GitHub 대기열 또는 러너 오프라인 시 실제 시작 시각은 늦어질 수 있습니다. 수동 재실행은 Actions → Refresh schedules and evening forecasts → Run workflow에서 할 수 있습니다.
+배포 대상은 `kdkrkwhr/drive-in-korea`입니다. GitHub Settings → Pages에서 `Deploy from a branch`, `gh-pages` 브랜치의 루트를 사용합니다. `Publish cinema map`이 검증한 `dist/`를 이 브랜치에 반영하고 Pages 빌드를 요청한 뒤 공개 결과를 대조합니다. 일일 수집 작업은 UTC 22시(다음 날 한국시간 오전 7시)에 예약됩니다. GitHub 대기열 또는 러너 오프라인 시 실제 시작 시각은 늦어질 수 있습니다. 수동 재실행은 Actions → Refresh schedules and evening forecasts → Run workflow에서 할 수 있습니다.
 
 | 저장소 설정 | 사용처 |
 | --- | --- |

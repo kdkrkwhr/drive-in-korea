@@ -12,12 +12,13 @@ export function acceptsEvidence(row,day,sourceText){
 }
 const weekdays='일월화수목금토';
 function announcedDay(year,month,date){const d=new Date(Date.UTC(year,month-1,date));return d.getUTCDate()===date&&d.getUTCMonth()===month-1?d:null;}
-export function gwangjuShows(text,day){
+export function gwangjuShows(text,day,noticeYear){
   // The operator dates each notice and prints the matching Korean weekdays.
   const headers=[...text.matchAll(/(\d{1,2})월\s*(\d{1,2})일\s*(?:[~～-]\s*(?:(\d{1,2})월\s*)?(\d{1,2})일)?\s*\(([일월화수목금토]+)\)\s*시간표/g)];
   for(let i=0;i<headers.length;i++){
-    const h=headers[i],year=Number(day.slice(0,4));
-    for(const y of [year-1,year]){
+    const h=headers[i];
+    const explicitYear=/(20\d{2})년\s*$/.exec(text.slice(Math.max(0,h.index-10),h.index));
+    for(const y of [explicitYear?Number(explicitYear[1]):noticeYear].filter(Number.isInteger)){
       const m1=+h[1],m2=+(h[3]||m1),a=announcedDay(y,m1,+h[2]),b=announcedDay(y+Number(m2<m1),m2,+(h[4]||h[2]));
       if(!a||!b)continue;const days=Math.round((b-a)/86400000)+1;if(days<1||days>7)continue;
       const dates=Array.from({length:days},(_,n)=>new Date(+a+n*86400000));
@@ -33,7 +34,8 @@ export function extractEvents(html,day){
   const rows=[];
   function visit(v){if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(visit);return;}
     if(v['@graph'])visit(v['@graph']);
-    if(v['@type']!=='ScreeningEvent'||!v.workPresented?.name||typeof v.startDate!=='string'||!/(?:Z|[+-]\d\d:\d\d)$/.test(v.startDate)||v.eventStatus?.includes('Cancelled'))return;
+    if(v['@type']!=='ScreeningEvent'||!v.workPresented?.name||typeof v.startDate!=='string'||!/(?:Z|[+-]\d\d:\d\d)$/.test(v.startDate))return;
+    if(v.eventStatus && !['https://schema.org/EventScheduled','http://schema.org/EventScheduled','EventScheduled'].includes(v.eventStatus))return;
     const ts=Date.parse(v.startDate);if(!Number.isFinite(ts))return;
     const kst=new Date(ts+9*3600000).toISOString();const row={title:v.workPresented.name,time:kst.slice(11,16)};if(kst.startsWith(day)&&validRow(row))rows.push(row);
   }

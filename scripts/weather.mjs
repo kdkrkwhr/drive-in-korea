@@ -18,7 +18,26 @@ export function weatherFrom(items,day,issuedAt){
   const hours=eveningSlots(day).map(at=>{const date=at.slice(0,10).replaceAll('-',''),time=at.slice(11).replace(':','');const pick=category=>{const row=items.find(v=>v.fcstDate===date&&v.fcstTime===time&&v.category===category);return row&&row.fcstValue!==''&&Number.isFinite(+row.fcstValue)?+row.fcstValue:null;};return {at,temp:pick('TMP'),pop:pick('POP')};}).filter(h=>h.temp!==null);return hours.length?{date:day,issuedAt,hours}:null;
 }
 export async function getWeather(t,now,key){
-  if(!key)return null;
+  if(key){
+    try {const forecast=await kmaForecast(t,now,key);if(forecast)return {...forecast,provider:'KMA'};}
+    catch {console.warn('KMA unavailable, using MET Norway:',t.id);}
+  }
+  const u=new URL('https://api.met.no/weatherapi/locationforecast/2.0/compact');
+  u.search=new URLSearchParams({lat:t.lat.toFixed(4),lon:t.lon.toFixed(4)});
+  const r=await fetch(u,{signal:AbortSignal.timeout(15000),headers:{'User-Agent':'DriveInKorea/1.0 https://github.com/kdkrkwhr/drive-in-korea'}});
+  if(!r.ok)throw Error('Secondary forecast unavailable');
+  return metForecast((await r.json()).properties,koreaDay(now));
+}
+export function metForecast(properties,day){
+  const slots=eveningSlots(day), hours=[];
+  for(const entry of properties.timeseries){
+    const at=new Date(Date.parse(entry.time)+9*3600000).toISOString().slice(0,16);
+    const temp=entry.data.instant.details.air_temperature;
+    if(slots.includes(at)&&Number.isFinite(temp))hours.push({at,temp,pop:null,precip:entry.data.next_1_hours?.details?.precipitation_amount??null});
+  }
+  return hours.length?{date:day,provider:'MET Norway',issuedAt:properties.meta.updated_at,hours}:null;
+}
+async function kmaForecast(t,now,key){
   const {issuedAt,...base}=cycle(now);
   const u=new URL('https://apis.data.go.kr/1360000/VilageFcstInfoService_2.0/getVilageFcst');
   u.search=new URLSearchParams({...base,...grid(t.lat,t.lon),serviceKey:key,numOfRows:'1000',pageNo:'1',dataType:'JSON'});

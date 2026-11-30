@@ -2,7 +2,7 @@ import {naverKey} from './runtime-config.mjs';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 export async function setupMap(select){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
-  let coast=[],venues=[],zoom=1,lon=127.6,lat=36.0,native=null,markers=[],drag=null;
+  let coast=[],venues=[],zoom=1,lon=127.6,lat=36.0,native=null,markers=[],drag=null,selectionKey=null,filtered=false;
   const ctx=canvas.getContext('2d');
   function geometry(){
     const w=el.clientWidth,h=el.clientHeight, scale=Math.min(w/5.8,h/5.85)*zoom;
@@ -36,6 +36,20 @@ export async function setupMap(select){
     venues.forEach(t=>{const marker=new n.Marker({map:native,title:t.name,position:new n.LatLng(t.lat,t.lon)});n.Event.addListener(marker,'click',()=>select(t));markers.push(marker);});
   }
   function fit(){lon=127.6;lat=36;zoom=1;if(native){native.setCenter(new window.naver.maps.LatLng(lat,lon));native.setZoom(6);}else paint();}
+  function focusResults(){
+    if(!filtered||!venues.length){fit();return;}
+    const xs=venues.map(t=>t.lon),ys=venues.map(t=>t.lat);
+    const west=Math.min(...xs),east=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys);
+    lon=(west+east)/2;lat=(south+north)/2;
+    if(native){
+      const n=window.naver.maps;
+      if(venues.length===1){native.setCenter(new n.LatLng(lat,lon));native.setZoom(12);}
+      else native.fitBounds(new n.LatLngBounds(new n.LatLng(south,west),new n.LatLng(north,east)),40);
+    }else{
+      const {w,h}=geometry(),base=Math.min(w/5.8,h/5.85);
+      zoom=Math.max(1,Math.min(16,(w-72)/(base*.82*Math.max(.001,east-west)),(h-72)/(base*Math.max(.001,north-south))));
+    }
+  }
   document.querySelector('#fit').onclick=fit;
   function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
   document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
@@ -47,6 +61,11 @@ export async function setupMap(select){
   if(naverKey){const script=document.createElement('script');script.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(naverKey);
     const fallback=()=>{native=null;el.hidden=false;document.querySelector('#navermap').hidden=true;document.querySelector('#map-label').textContent='전국 위치도';document.querySelector('#map-credit').hidden=false;paint();};
     let denied=false;window.navermap_authFailure=()=>{denied=true;fallback();};
-    script.onload=()=>{if(denied||!window.naver?.maps?.Map)return;try{const host=document.querySelector('#navermap');host.hidden=false;native=new window.naver.maps.Map(host,{center:new window.naver.maps.LatLng(36,127.6),zoom:6});el.hidden=true;document.querySelector('#map-label').textContent='네이버 지도';document.querySelector('#map-credit').hidden=true;renderNative();}catch{fallback();}};document.head.append(script);}
-  return {update(items){venues=items;if(native)renderNative();else paint();}};
+    script.onload=()=>{if(denied||!window.naver?.maps?.Map)return;try{const host=document.querySelector('#navermap');host.hidden=false;native=new window.naver.maps.Map(host,{center:new window.naver.maps.LatLng(36,127.6),zoom:6});el.hidden=true;document.querySelector('#map-label').textContent='네이버 지도';document.querySelector('#map-credit').hidden=true;focusResults();renderNative();}catch{fallback();}};document.head.append(script);}
+  return {update(items,isFiltered){venues=items;filtered=isFiltered;
+    const key=items.map(t=>t.id).join('|');
+    if(key!==selectionKey){selectionKey=key;focusResults();}
+    if(native)renderNative();else paint();
+  }};
 }
+

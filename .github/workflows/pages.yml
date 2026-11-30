@@ -4,13 +4,14 @@ on:
     branches: [main]
   workflow_dispatch:
   workflow_call:
-permissions:
-  contents: read
 concurrency:
   group: cinema-pages-production
   cancel-in-progress: false
+permissions:
+  contents: write
+  pages: write
 jobs:
-  build:
+  publish:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -21,24 +22,51 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - name: Build static HTML for the configured public URL
+      - name: Build for the current Pages address
         env:
-          SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io/{1}/', github.repository_owner, github.event.repository.name) }}
+          GH_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ vars.SITE_URL }}
           NAVER_MAPS_KEY: ${{ vars.NAVER_MAPS_KEY }}
-        run: npm run build
-      - uses: actions/upload-pages-artifact@v4
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            export SITE_URL="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)"
+          fi
+          npm run build
+      - uses: actions/checkout@v4
         with:
-          path: dist
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.release.outputs.page_url }}
-    steps:
-      - id: release
-        uses: actions/deploy-pages@v4
+          ref: gh-pages
+          path: release
+          persist-credentials: false
+      - name: Publish validated files to the Pages source
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          rsync -a --delete --exclude=.git --exclude=CNAME dist/ release/
+          cd release
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish cinema map from $(git -C .. rev-parse --short HEAD)"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:gh-pages
+          fi
+          gh api --method POST "repos/$GITHUB_REPOSITORY/pages/builds" --silent
+      - name: Verify public site matches this build
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          base="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)"
+          for attempt in $(seq 1 24); do
+            if curl -fsSL "${base%/}/theater-data/latest.json?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/public.json" &&
+               cmp -s dist/theater-data/latest.json "$RUNNER_TEMP/public.json" &&
+               curl -fsSL "${base%/}/app.mjs?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/public.mjs" &&
+               cmp -s dist/app.mjs "$RUNNER_TEMP/public.mjs" &&
+               curl -fsSL "${base%/}/theaters/gwangju/?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/detail.html" &&
+               cmp -s dist/theaters/gwangju/index.html "$RUNNER_TEMP/detail.html"; then
+              echo "Verified $base and the Gwangju venue page" >> "$GITHUB_STEP_SUMMARY"
+              exit 0
+            fi
+            sleep 10
+          done
+          exit 1
 
