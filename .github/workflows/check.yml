@@ -43,6 +43,7 @@ jobs:
         run: |
           cat .100x/shots/final/matrix.md >> "$GITHUB_STEP_SUMMARY"
           sed -n '/^## Broken/,/^## Weak/p' .100x/shots/final/matrix.md
+          node -e "const r=require('./.100x/shots/final/matrix.json'); const seen=new Set(); for(const v of r.viewports) for(const s of v.states) for(const f of s.findings) {const key=[f.check,f.sel,f.detail].join(' '); if(f.severity==='weak' && !seen.has(key) && seen.size<45) {seen.add(key); console.log(v.name,key)}}"
           sed -n '/^## By check/,$p' .100x/shots/final/matrix.md
           node -e "const r=require('./.100x/shots/final/matrix.json'); if (r.summary.totals.broken) process.exit(1)"
       - uses: actions/upload-artifact@v4

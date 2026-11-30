@@ -11,7 +11,10 @@ export async function setupMap(select){
   function paint(){
     if(native)return;
     const {w,h,point}=geometry();if(!w||!h)return;
-    const d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+    const density = window.devicePixelRatio || 1;
+    canvas.width = Math.round(w * density);
+    canvas.height = Math.round(h * density);
+    ctx.scale(canvas.width / w, canvas.height / h);
     ctx.fillStyle='#d8e6e7';ctx.fillRect(0,0,w,h);
     ctx.lineWidth=1;ctx.strokeStyle='#c6d9dc';
     for(let x=117;x<141;x++){let [px]=point(x,lat);ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h);ctx.stroke();}
