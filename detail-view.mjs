@@ -73,12 +73,15 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
   const scheduleLink=s.noticeUrl||s.source||t.scheduleUrl||t.kobisUrl;
   const radio=radioLabel(t);
-  const rows=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time))
-    .map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');
+  const ordered=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time));
+  const rows=ordered.map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');
+  const nextIndex=ordered.indexOf(info.next);
+  const following=nextIndex<0?[]:ordered.slice(nextIndex+1,nextIndex+3);
+  const teaser=following.length&&!staticPage?'<ul class="compact-program" aria-label="이후 상영 회차">'+following.map(row=>'<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>').join('')+'</ul>':'';
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
   return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span>${dated?'<time class="basis-date" datetime="'+e(day)+'">'+e(dateBasis(day))+'</time>':''}</p>
-    <h2>${e(t.name)}</h2><p class="address"><span class="street">${e(t.address)}</span></p>
+    <h2>${e(t.name)}</h2>${teaser}<p class="address"><span class="street">${e(t.address)}</span></p>
     <div class="hero-links">${t.phone?'<a class="hero-chip" href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}
       ${staticPage?'':`<button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
       <button class="hero-chip" type="button" data-share="${e(t.id)}">${icon('share')}공유하기</button>`}

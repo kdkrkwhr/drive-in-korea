@@ -186,6 +186,16 @@ try {
   assert.deepEqual(await journey.locator('.age').allTextContents(),['15','전체','12','청불']);
   assert.match(await journey.locator('.showtimes .upcoming').innerText(),/112분/);
   assert((await journey.locator('#panel').boundingBox()).height<844*.50);
+  await journey.setViewportSize({width:320,height:568});
+  assert.match(await journey.locator('.compact-program').innerText(),/20:00.*둘째 회차/s);
+  assert.equal(await journey.locator('#sheet-label').innerText(),'전체 4회 보기');
+  await journey.locator('#list-toggle').click();
+  const visibleStart=await journey.locator('.showtimes li').first().evaluate(el=>{
+    const row=el.getBoundingClientRect(),scroll=el.closest('.detail-scroll').getBoundingClientRect();
+    return row.top>=scroll.top&&row.top<scroll.bottom;
+  });
+  assert(visibleStart,'The compact showtime action scrolls directly to the full schedule');
+  await journey.setViewportSize({width:390,height:844});
   await journey.locator('#minimize-detail').click();assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'peek');
   assert((await journey.locator('#panel').boundingBox()).height<84);assert.equal(new URL(journey.url()).searchParams.get('venue'),'gwangju');
   await journey.locator('#list-toggle').click();await journey.locator('#detail[open]').waitFor();

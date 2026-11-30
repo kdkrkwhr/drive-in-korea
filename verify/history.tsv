@@ -373,3 +373,7 @@ ts	id	event	commit	hash	note	result
 2026-11-30T08:42:35Z	journey	sync	e4771d8	c42daaa71b67a5b6	Read compact detail markup, map edge placement, and Enter/ArrowDown result focus. The browser journey now opens a landscape search result with Enter and the other state checks still hold.	holds
 2026-11-30T08:46:42Z	journey	run	f2cf45c	7c31f0527ef2db97	exit 0, 25.4 s	holds
 2026-11-30T08:47:08Z	journey	sync	f2cf45c	7c31f0527ef2db97	Verified that a denied geolocation prompt leaves national map controls usable and offers keyboard return and region selection. Detail return labels reflect the actual route.	holds
+2026-11-30T08:52:22Z	journey	run	a52b48a	b8b61e32ab6e0cc8	exit 0, 49.7 s	holds
+2026-11-30T08:53:12Z	journey	sync	a52b48a	b8b61e32ab6e0cc8	Read short-screen schedule preview, direct expansion into the timetable, and collision grouping based on where labels face. The browser tests check that the later show is visible and full rows are reachable.	holds
+2026-11-30T08:53:33Z	visit	run	a52b48a	a2e1a862d7c57d8e	exit 0, 0.2 s	holds
+2026-11-30T08:53:34Z	visit	sync	a52b48a	a2e1a862d7c57d8e	Verified confirmed same-day rows remain required for both the compact time preview and the full timeline, including paused and unverified cinemas.	holds
