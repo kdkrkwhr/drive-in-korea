@@ -84,7 +84,8 @@ function movieFields(movie) {
   const duration=/^PT(?:(\d+)H)?(?:(\d+)M)?$/.exec(movie.duration);
   const minutes=duration ? Number(duration[1]||0)*60+Number(duration[2]||0) : 0;
   const picture=Array.isArray(movie.image)?movie.image[0]:movie.image;
-  return {rating:movieRating(movie.contentRating),runtime:minutes>0&&minutes<=1440?minutes:null,posterUrl:posterUrl(picture?.contentUrl||picture?.url||picture)};
+  return {rating:movieRating(movie.contentRating),runtime:minutes>0&&minutes<=1440?minutes:null,posterUrl:posterUrl(picture?.contentUrl||picture?.url||picture),
+    ...(/^\d{4}-\d{2}-\d{2}$/.test(movie.datePublished) ? {releaseDate:movie.datePublished} : {})};
 }
 function structuredItems(html) {
   const items=[];

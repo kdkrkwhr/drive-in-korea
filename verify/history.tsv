@@ -120,3 +120,22 @@ ts	id	event	commit	hash	note	result
 2026-11-30T05:12:58Z	visit	sync	6385f45	33a168c7dc174eb6	Checked practical venue details, the homepage action and the closed-venue notice.	holds
 2026-11-30T05:12:58Z	journey	sync	6385f45	d13ea798a620934b	Built the master dataset and checked mobile and desktop map, search and detail navigation.	holds
 2026-11-30T05:12:59Z	refresh	sync	6385f45	07319282b36597d8	Checked v1 reading, v2 movie fields, atomic snapshots and the offline refresh fixture.	holds
+2026-11-30T05:26:19Z	movie-metadata	add	0c40414	e05bca457443e044	KOBIS titles match across pages and same-title releases require corroboration; lookup failures preserve showtimes	unchecked
+2026-11-30T05:26:25Z	state	run	0c40414	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T05:26:25Z	transitions	run	0c40414	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T05:26:25Z	preconditions	run	0c40414	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T05:26:25Z	postconditions	run	0c40414	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T05:26:25Z	invariants	run	0c40414	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T05:26:25Z	liveness	run	0c40414	ee372ac8a890088f	exit 0, 0.1 s	holds
+2026-11-30T05:26:25Z	system	run	0c40414	104ed50fde012bec	exit 0, 0.1 s	holds
+2026-11-30T05:26:26Z	visit	run	0c40414	44ee2d615ab25dbc	exit 0, 0.1 s	holds
+2026-11-30T05:26:26Z	journey	run	0c40414	2bfb70d8367a9631	exit 0, 6.7 s	holds
+2026-11-30T05:26:32Z	refresh	run	0c40414	9facf44daf206e73	exit 0, 0.4 s	holds
+2026-11-30T05:26:33Z	forecast	run	0c40414	db8f3e542aff416c	exit 0, 0.4 s	holds
+2026-11-30T05:26:33Z	movie-metadata	run	0c40414	e05bca457443e044	exit 0, 0.3 s	holds
+2026-11-30T05:26:39Z	system	sync	0c40414	104ed50fde012bec	Reviewed the operator release-date hint, which is looked up only after showtimes have been confirmed.	holds
+2026-11-30T05:26:39Z	visit	sync	0c40414	44ee2d615ab25dbc	Read the shared renderer and tested a next showing at its exact start, past showings, closed venues and the operator CTA.	holds
+2026-11-30T05:26:39Z	journey	sync	0c40414	2bfb70d8367a9631	Reviewed desktop and mobile panel screenshots, clipboard fallback, the timeline at midnight, posterior image errors and bottom bar clearance.	holds
+2026-11-30T05:26:39Z	refresh	sync	0c40414	9facf44daf206e73	Reviewed optional KOBIS lookup before daily snapshot validation; offline collection still writes matching snapshots and reports confirmation loss.	holds
+2026-11-30T05:27:00Z	movie-metadata	run	0c40414	3908727c470d0d80	exit 0, 0.2 s	holds
+2026-11-30T05:27:00Z	movie-metadata	sync	0c40414	3908727c470d0d80	Verified the date-bounded KOBIS search, paginated exact title matching, rejection of ambiguous releases and preservation of operator evidence on failure.	holds

@@ -1,11 +1,12 @@
 import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs';
 import {details} from './detail-view.mjs';
-import {icon,card,dateLabel,copyAddress} from './detail-format.mjs';
+import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs';
 import {observeMinute} from './minute-clock.mjs';
 import {setupMap} from './map-engine.mjs';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
+dialog.addEventListener('error',handlePosterError,true);
 const keys=['q','region','suv','booking','food','tonight','stopped'];
 const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영',stopped:'휴업·폐업'};
 const options={

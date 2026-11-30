@@ -6,8 +6,37 @@ import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../sc
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
+import {kobisLookup} from '../scripts/kobis.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('KOBIS joins exact titles across result pages and resolves homonyms only by release date',async()=>{
+  const listing=(code,name,total)=>`<span class="total">총 <em class="fwb">${total}</em>건</span><table><caption>검색 결과</caption><tr><td><a onclick="mstView('movie','${code}');return false;">${name}</a></td></tr></table>`;
+  const detail=date=>`<div class="info_basic"><div class="thumb"><img src="/common/mast/movie/poster.jpg"></div><div class="desc">
+    <dt>개봉일자</dt><dd>${date}</dd><dt>관람등급</dt><dd>15세이상관람가</dd><dt>상영시간</dt><dd>88분 31초</dd></div></div>`;
+  const calls=[];
+  const lookup=kobisLookup(async href=>{
+    const params=new URL(href).searchParams;
+    calls.push(href);
+    if(params.has('movieCd'))return detail(params.get('movieCd')==='A1'?'2024-01-01':'2026-11-18');
+    return params.get('curPage')==='1'?listing('A1','폭설',2):listing('B2','폭설',2);
+  });
+  assert.deepEqual(await lookup(row),row);
+  const withDate={...row,releaseDate:'2026-11-18'};
+  const [first,repeat]=await Promise.all([lookup(withDate),lookup({...withDate,title:'폭 설'})]);
+  assert.equal(first.runtime,88);assert.equal(first.rating,'15세이상관람가');
+  assert.equal(first.posterUrl,'https://www.kobis.or.kr/common/mast/movie/poster.jpg');
+  assert.match(first.metadataSource,/movieCd=B2$/);assert.equal(repeat.metadataSource,first.metadataSource);
+  assert.equal(new Set(calls).size,calls.length);
+  const unmatched={...row,releaseDate:'2000-01-01'};
+  assert.deepEqual(await lookup(unmatched),unmatched);
+  const partial=kobisLookup(async()=>listing('X','폭설의 밤',1));
+  assert.deepEqual(await partial(row),row);
+  const offline=kobisLookup(async()=>{throw Error('offline');});
+  const operator={...row,rating:'전체관람가',runtime:90,posterUrl:'https://example.org/operator.jpg'};
+  assert.deepEqual(await offline(operator),operator);
+  const unknown=kobisLookup(async href=>href.includes('movieCd=')?'<p>정보 없음</p>':listing('C1','폭설',1));
+  assert.deepEqual(await unknown(operator),operator);
+});
 test('midnight KST expires confirmed rows, on the same open page and the static renderer',()=>{
   const before=koreaDay(new Date('2026-11-30T14:59:59Z')),after=koreaDay(new Date('2026-11-30T15:00:00Z'));
   assert.equal(before,day);assert.equal(after,'2026-12-01');assert.equal(currentSchedule(venue,before).shows.length,1);

@@ -1,0 +1,2 @@
+Seeded change: match a different release date for a same-title film.
+FAIL the KOBIS lookup returned movieCd=A1 for 2026-11-18. The matching release is movieCd=B2.

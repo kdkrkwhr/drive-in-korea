@@ -1,8 +1,9 @@
 import {observeMinute} from './minute-clock.mjs';
-import {copyAddress} from './detail-format.mjs';
+import {copyAddress,handlePosterError} from './detail-format.mjs';
 import {details} from './detail-view.mjs';
 import {koreaDay} from './model.mjs';
 const article=document.querySelector('article[data-id]');
+article.addEventListener('error',handlePosterError,true);
 let venue=JSON.parse(document.querySelector('#venue-data').textContent);
 let previous;
 article.addEventListener('click',event=>{const button=event.target.closest('[data-copy]');if(button)copyAddress(button);});

@@ -4,6 +4,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {koreaDay} from '../model.mjs';
 import {getWeather} from './weather.mjs';
+import {kobisLookup} from './kobis.mjs';
 import {plainText,extractEvents,gwangjuShows,yongbongsanShows,uniqueRows,acceptsEvidence,evidencedFields,jangheungShows,movieDetail,yongbongsanMetadata} from './schedules.mjs';
 import {validate} from './validate.mjs';
 const now=new Date(),day=koreaDay(now),checkedAt=now.toISOString(),dir='work/'+day;
@@ -31,6 +32,7 @@ async function fetchHtml(url){
   const korean=/euc-kr|ks_c_5601|cp949/i.test((response.headers.get('content-type')||'')+head);
   return {html:new TextDecoder(korean?'euc-kr':'utf-8').decode(bytes),receivedAt:response.headers.get('date')};
 }
+const enrichMovie=kobisLookup(async url=>(await fetchHtml(url)).html);
 const filmPages=new Map();
 function fetchFilm(url) {
   if(!/^https:\/\/cinecar\.com\/now-showing\/\d+$/.test(url))throw Error('Invalid film detail URL');
@@ -65,7 +67,7 @@ async function collect(t){
         } catch { /* Film lookup failures must preserve the verified showtime. */ }
       }
       const prior=old?.schedule?.date===day&&old.schedule.source===t.scheduleUrl?old.schedule.shows:[];
-      rows=uniqueRows(rows,prior);let status=rows.length?'confirmed':'unavailable';
+      rows=uniqueRows(await Promise.all(rows.map(enrichMovie)),prior);let status=rows.length?'confirmed':'unavailable';
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 상영 없음'))status='none';
       if(!rows.length&&txt.split('\n').some(line=>line.trim()===day+' 시간표 미공지'))status='unpublished';
       schedule={date:day,status,source:t.scheduleUrl,checkedAt,shows:rows};

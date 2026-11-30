@@ -11,8 +11,9 @@ function actionBar(t) {
   let primary;
   if(isStopped(t)) primary=link(t.scheduleUrl||t.source,'운영 공지 보기','primary');
   else if(t.bookingUrl) {
-    const bookable=['online','both'].includes(t.booking) && t.bookingUrl!==t.scheduleUrl && t.operation==='open';
-    primary=link(t.bookingUrl,bookable?'예매·상영 안내':'극장 홈페이지','primary');
+    const bookingHost=new URL(t.bookingUrl).hostname;
+    const bookable=['online','both'].includes(t.booking) && t.operation==='open' && ['booking.naver.com','cinema.bigbrothers.co.kr'].includes(bookingHost);
+    primary=link(t.bookingUrl,bookable?'예매하기':'극장 홈페이지','primary');
   }
   else if(t.scheduleUrl) primary=link(t.scheduleUrl,'극장 홈페이지','primary');
   else if(t.phone) primary='<a class="primary" href="tel:'+e(t.phone)+'">전화 문의</a>';
@@ -35,30 +36,59 @@ function weatherCard(t,day,dated) {
 }
 function visitorGuide(t) {
   const f=t.facilities||{};
-  const items=[['수용 규모',t.capacity?'약 '+t.capacity+'대':null],['입장·주차',t.seatTip],['매점',f.snacks],['배달 수령',f.delivery],['화장실',f.restrooms]];
+  const radioNote=t.radio?.replace(/\s/g,'')==='FM'+t.fmFrequency ? null : t.radio;
+  const items=[['수용 규모',t.capacity?'약 '+t.capacity+'대':null],['입장·주차',t.seatTip],['FM 청취',radioNote],['배달 수령',f.delivery],['화장실',f.restrooms]];
   const facts=items.filter(([,value])=>value).map(([label,value])=>'<div><dt>'+label+'</dt><dd>'+e(value)+'</dd></div>').join('');
   return facts?'<section class="info-box"><h3>현장 이용 안내</h3><dl class="venue-facts">'+facts+'</dl></section>':'';
 }
+const ageBadges = {
+  '전체관람가':['all','전체'], '12세이상관람가':['12','12'], '15세이상관람가':['15','15'], '청소년관람불가':['adult','청불']
+};
+function showtimeRow(row, index, day, next, now) {
+  const start=day+'T'+row.time+':00+09:00';
+  const past=Date.parse(start)<=now.getTime();
+  const badge=ageBadges[row.rating];
+  const poster=row.posterUrl?`<img class="film-art" src="${e(row.posterUrl)}" alt="" decoding="async" referrerpolicy="no-referrer" width="38" height="54">`:'';
+  return `<li class="${past?'past':row===next?'upcoming':''}">
+    <span class="film-entry"><span class="film-poster" aria-hidden="true">${icon('slate')}${poster}</span>
+      <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
+      <small>${index+1}회차${row.runtime?' · '+e(row.runtime)+'분':''}</small></span></span>
+    <span class="show-start"><time datetime="${start}">${e(row.time)}</time>${row===next?'<small>다음 회차</small>':past?'<small>시작됨</small>':''}</span></li>`;
+}
+function admission(t) {
+  const cell=(symbol,title,value,note)=>`<div><dt>${icon(symbol)}${title}</dt><dd>${e(value||'확인 필요')}${note?'<small>'+e(note)+'</small>':''}</dd></div>`;
+  const [price,...rest]=(t.price||'').split(/ · |\.\s+/);
+  return `<section class="policies"><h3>입장 조건</h3><dl>
+    ${cell('wallet','관람 요금',price,rest.join(' · '))}
+    ${cell('car','차량 (SUV·RV)',labels.suv[t.suv],t.suvNote)}
+    ${cell('ticket','발권 방식',labels.booking[t.booking])}
+    ${cell('cup','음식·매점',labels.food[t.food],t.facilities?.snacks)}</dl></section>`;
+}
+function radioLabel(t) {
+  if (t.fmFrequency) return 'FM <strong>'+e(t.fmFrequency)+'</strong>';
+  if (/입장권|당일 배정|현장(?:에서| 안내)|매표 시/.test(t.radio||'')) return 'FM 주파수 현장 안내';
+  return '';
+}
 export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Date()}={}) {
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
-  const radio=t.fmFrequency?'FM '+t.fmFrequency:t.radio;
-  const rows=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time)).map((row,i)=>
-    `<li class="${row===info.next?'upcoming':''}"><time>${e(row.time)}</time><span class="film-entry">${row.posterUrl?'<img src="'+e(row.posterUrl)+'" alt="" loading="lazy" referrerpolicy="no-referrer" width="28" height="40">':''}<span><strong>${e(row.title)}</strong>${row.rating||row.runtime?'<small>'+e([row.rating,row.runtime&&row.runtime+'분'].filter(Boolean).join(' · '))+'</small>':''}</span></span><small>${i+1}회차</small></li>`).join('');
-  const condition=(symbol,title,value)=>`<div><dt>${icon(symbol)}${title}</dt><dd>${e(value||'미확인')}</dd></div>`;
+  const radio=radioLabel(t);
+  const rows=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time))
+    .map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
   return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span></p>
-    <h2>${e(t.name)}</h2><div class="address"><span class="street">${e(t.address)}</span><button type="button" data-copy="${e(t.address)}" aria-label="주소 복사" title="주소 복사">${icon('copy')}</button><small role="status"></small></div>
-    <div class="hero-links">${t.phone?'<a href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}${radio?'<span class="fm">'+icon('radio')+e(radio)+'</span>':''}</div>
-    ${dated&&!isStopped(t)?'<p class="next">'+(info.next?'다음 회차 <b>'+e(info.next.time)+'</b> '+e(info.next.title):e(info.summary))+'</p>':''}
-    ${!isStopped(t)&&t.price?'<p class="visit-cost">'+e(t.price)+(t.suv==='conditional'?' · SUV 조건부 입장':'')+'</p>':''}
+    <h2>${e(t.name)}</h2><p class="address"><span class="street">${e(t.address)}</span></p>
+    <div class="hero-links">${t.phone?'<a class="hero-chip" href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}
+      <button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
+      ${radio?'<span class="fm">'+icon('radio')+radio+'</span>':''}</div><small class="copy-status" role="status"></small>
     ${info.kind==='unknown'||isStopped(t)?'<p class="meta">기본 정보 확인 '+e(t.checked)+' · '+source(t)+'</p>':''}</div>
     ${(isStopped(t)||t.operation==='unknown')&&t.statusNote?'<p class="venue-status-note">'+e(t.statusNote)+'</p>':''}
     <section class="info-box"><div class="section-title"><h3>오늘의 상영시간표</h3><span>${dated?e(dateLabel(day)):''}</span></div>
     ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:labels.schedule[s.status])+'</p>'}
+    ${dated&&rows&&!info.next?'<p class="meta">'+e(info.summary)+'</p>':''}
     <p class="meta">${s.checkedAt?(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt))+' · ':''}${t.scheduleUrl?link(t.scheduleUrl,'공식 상영 안내 ↗'):source(t)}</p></section>
     ${weatherCard(t,day,dated)}
-    <section class="policies"><h3>입장 조건</h3><dl>${condition('car','차량 (SUV)',t.suvNote||labels.suv[t.suv])}${condition('ticket','발권 방식',labels.booking[t.booking])}${condition('cup','음식 반입',labels.food[t.food])}${condition('wallet','관람 요금',t.price)}</dl></section>
+    ${admission(t)}
     ${!isStopped(t)?visitorGuide(t):''}
     ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+'공식 주차장 · '+e(t.arrival.name)+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
     <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="./theaters/'+e(t.id)+'/">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t)}`;

@@ -57,11 +57,29 @@ try {
   }
   const source=await (await journey.request.get(addr+'/theater-data/latest.json')).json();
   const gwangju=source.theaters.find(t=>t.id==='gwangju');
-  gwangju.schedule={date:'2026-11-30',status:'confirmed',source:'https://gwangjudit.co.kr/movies',checkedAt:'2026-11-30T07:00:00+09:00',shows:[{time:'19:20',title:'첫 회차'},{time:'20:00',title:'둘째 회차'}]};
+  gwangju.schedule={date:'2026-11-30',status:'confirmed',source:'https://gwangjudit.co.kr/movies',checkedAt:'2026-11-30T07:00:00+09:00',shows:[
+    {time:'19:20',title:'첫 회차',rating:'15세이상관람가',runtime:112,posterUrl:addr+'/broken-poster.jpg'},
+    {time:'20:00',title:'둘째 회차',rating:'전체관람가'},
+    {time:'21:00',title:'셋째 회차',rating:'12세이상관람가'},
+    {time:'22:00',title:'마지막 회차',rating:'청소년관람불가'}
+  ]};
   await journey.route('**/theater-data/latest.json',r=>r.fulfill({json:source}));
   await journey.clock.pauseAt(new Date('2026-11-30T19:19:59+09:00'));
-  await journey.goto(addr+'/theaters/gwangju/');await journey.waitForFunction(()=>document.querySelector('.next')?.textContent.includes('첫 회차'));
-  await journey.clock.runFor(1000);assert((await journey.locator('.next').textContent()).includes('둘째 회차'));
+  await journey.goto(addr+'/theaters/gwangju/');await journey.waitForFunction(()=>document.querySelector('.showtimes .upcoming')?.textContent.includes('첫 회차'));
+  await journey.waitForFunction(()=>document.querySelector('.film-art')?.hidden);
+  assert.equal(await journey.locator('.film-poster svg').count(),4);
+  assert.deepEqual(await journey.locator('.age').allTextContents(),['15','전체','12','청불']);
+  assert.match(await journey.locator('.showtimes .upcoming').innerText(),/112분/);
+  const poster=await journey.locator('.film-poster').first().boundingBox();assert.equal(poster.width,38);assert.equal(poster.height,54);
+  await journey.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copiedAddress=text}}));
+  await journey.getByRole('button',{name:'주소 복사'}).click();
+  assert.equal(await journey.evaluate(()=>window.copiedAddress),gwangju.address);
+  assert.equal(await journey.locator('.copy-status').innerText(),'주소를 복사했습니다.');
+  await journey.evaluate(()=>Object.defineProperty(navigator,'clipboard',{value:null}));
+  await journey.getByRole('button',{name:'주소 복사'}).click();assert.equal(await journey.evaluate(()=>getSelection().toString()),gwangju.address);
+  await journey.clock.runFor(1000);
+  assert.match(await journey.locator('.showtimes .upcoming').innerText(),/둘째 회차/);
+  assert.equal(await journey.locator('.showtimes .past').evaluate(el=>getComputedStyle(el).opacity),'0.5');
   await journey.clock.fastForward(5*60*60000);assert.equal(await journey.locator('.showtimes li').count(),0);
   await journey.close();console.log('PASS viewport return, keyboard focus, mobile recovery and shared page minute rollover');
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
@@ -99,8 +117,16 @@ try {
     await page.locator('#tonight').click();assert(new URL(page.url()).searchParams.has('tonight'));await page.locator('#tonight').click();
     await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();
     await page.locator('dialog[open] h2').waitFor();
+    assert.deepEqual(await page.locator('#detail .policies dt').allTextContents(),['관람 요금','차량 (SUV·RV)','발권 방식','음식·매점']);
+    assert.equal(await page.locator('#detail .fm').innerText(),'FM 주파수 현장 안내');
+    assert.equal(await page.locator('#detail .hero-links .hero-chip').count(),2);
     assert((await page.locator('#detail a.primary').getAttribute('href')).startsWith('https://'));assert((await page.getByRole('link',{name:'네이버지도에서 보기'}).getAttribute('href')).startsWith('https://map.naver.com/'));
     assert.equal(await page.locator('.map').isVisible(),true);assert((await page.locator('#detail h2').innerText()).includes('광주'));const action=await page.locator('#detail .actions').boundingBox();const sheet=await page.locator('#panel').boundingBox();assert(action.y+action.height<=sheet.y+sheet.height+1);assert.equal(await page.locator('#detail a[href^="nmap:"],#detail a[href^="tmap:"]').count(),0);await page.screenshot({path:out+'/'+name+'-detail.png'});
+    const lastCard=page.locator('#detail .policies dl>div').last();
+    await lastCard.evaluate(el=>el.scrollIntoView({block:'end'}));
+    const lastBox=await lastCard.boundingBox();assert(lastBox.y+lastBox.height<=action.y+1);
+    const pane=page.locator('#detail .detail-scroll');assert(await pane.evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=88));
+    assert(await page.locator('#detail .actions').evaluate(el=>getComputedStyle(el).boxShadow!=='none'));
     await page.keyboard.press('Escape');await page.locator('[name=q]').fill('xxxx');await page.locator('#clear').click();assert(await page.locator('.card').count()>1);
     await page.locator('#more').click();await page.locator('[data-value="제주"]').click();assert((await page.locator('.card').allInnerTexts()).every(v=>v.includes('제주')));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
