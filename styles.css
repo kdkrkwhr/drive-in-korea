@@ -20,6 +20,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 #location-note button { flex:none; min-height:44px; font-weight:700; }
 #choose-region { text-decoration:underline; }
 #close-location { width:44px; font-size:20px; }
+.query-session { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 8px; background:#edf7f2; color:var(--deep); border-radius:8px; font-size:13px; font-weight:700; }
+.query-session .ico { flex:none; width:14px; }
+.query-film { color:var(--green); white-space:nowrap; }
 .catalog-status { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 12px; padding:0 8px; border-radius:8px; background:#fff4df; color:#674820; font-size:13px; flex:none; }
 .catalog-status button { flex:none; min-height:44px; padding:0 6px; text-decoration:underline; font-weight:700; }
 #browse { display:flex; flex:1; min-height:0; flex-direction:column; overflow:hidden; }
@@ -172,6 +175,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   .panel[data-sheet=expanded] .handle .ico { transform:rotate(90deg); }
   body:has(.panel[data-sheet=expanded]) :is(.map-tools,.map-legend) { visibility:hidden; }
   #dock-count { display:none; }
+  .panel[data-sheet=detail] .query-session { display:none; }
   .panel[data-sheet=detail] .handle-copy { display:flex; align-items:baseline; flex:1; gap:8px; min-width:0; }
   .panel[data-sheet=detail] #dock-session { display:block; order:-1; flex:1; font-size:14px; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; text-align:left; }
   .panel[data-sheet=detail] #sheet-label { flex:none; font-size:12px; }

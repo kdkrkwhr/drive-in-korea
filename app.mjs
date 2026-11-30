@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=1f0a0427dd9c';
-import {facetCount} from './project-search.mjs?v=1f0a0427dd9c';
-import {details} from './detail-view.mjs?v=1f0a0427dd9c';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=1f0a0427dd9c';
-import {observeMinute} from './minute-clock.mjs?v=1f0a0427dd9c';
-import {setupMap} from './map-engine.mjs?v=1f0a0427dd9c';
-import {comparisonRows} from './table-view.mjs?v=1f0a0427dd9c';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=07cbe47b98a3';
+import {facetCount} from './project-search.mjs?v=07cbe47b98a3';
+import {details} from './detail-view.mjs?v=07cbe47b98a3';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=07cbe47b98a3';
+import {observeMinute} from './minute-clock.mjs?v=07cbe47b98a3';
+import {setupMap} from './map-engine.mjs?v=07cbe47b98a3';
+import {comparisonRows} from './table-view.mjs?v=07cbe47b98a3';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -97,6 +97,7 @@ function sheetGesture(expand) {
 function updateFilter(key,value) {
   if(value)values[key]=value;else delete values[key];
   if(key==='q')form.q.value=value||'';
+  if(key==='date'&&selected&&saved)saved.changedDay=true;
   listScroller().scrollTop=0;results.scrollTop=0;writeURL();render();
 }
 function paintDetails() {
@@ -104,15 +105,19 @@ function paintDetails() {
   const weekOpen=box.querySelector('.week-program')?.open;
   const active=box.contains(document.activeElement)?document.activeElement:null;
   const target=active?.getAttribute('href');
-  box.innerHTML=details(selected,values.date||koreaDay());
+  const now=new Date(),day=values.date||koreaDay(now);
+  const program=matchingProgram(selected,values.q,currentSchedule(selected,day),now,day);
+  box.innerHTML=details(selected,day,{now,program});
   if(weekOpen)box.querySelector('.week-program').open=true;
   box.querySelector('.detail-scroll').scrollTop=scroll;
   if(target)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target)?.focus({preventScroll:true});
   else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-share'))box.querySelector('[data-share]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
-  const info=visitInfo(selected,new Date(),values.date||koreaDay());
-  $('#dock-session').textContent=info.next?(info.future?'첫 회차 ':'다음 회차 ')+info.next.time+' '+info.next.title:info.summary;
+  else if(active?.hasAttribute('data-jump-show'))box.querySelector('[data-jump-show]')?.focus({preventScroll:true});
+  const info=visitInfo(selected,now,day),next=program?program.next:info.next;
+  const prefix=program?'검색한 영화 ':info.future?'첫 회차 ':'다음 회차 ';
+  $('#dock-session').textContent=next?prefix+next.time+' '+next.title:program?program.title+' · 남은 회차 없음':info.summary;
   if(panel.dataset.sheet==='detail')labelSheet('detail');
   dialog.setAttribute('aria-label',selected.name);
 }
@@ -130,6 +135,7 @@ function show(t,push=true,pinKey=null) {
     const url=new URL(location.href);url.searchParams.delete('view');url.searchParams.set('venue',t.id);
     if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
+  $('#location-note').hidden=true;
   selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
@@ -157,12 +163,14 @@ function closeDetail() {
 }
 function readLocation() {
   const params=new URL(location.href).searchParams;
-  const previousVenue=selected?.id;
+  const previousVenue=selected?.id,chosenDay=values.date;
+  const keepDay=previousVenue&&saved?.changedDay&&!params.has('venue');
   const returningToMap=comparison.open&&!params.has('venue')&&params.get('view')!=='table';
   if(selected) leave();
   const venue=theaters.find(t=>t.id===params.get('venue'));
   setComparison(!venue&&params.get('view')==='table');
   if(returningToMap)writeURL();else apply(Object.fromEntries(params));
+  if(keepDay){if(chosenDay)values.date=chosenDay;else delete values.date;writeURL();}
   render();
   if(dateRecovery.open)return;
   if(venue)show(venue,false);
@@ -295,7 +303,13 @@ form.q.addEventListener('keydown',event=>{
 });
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
 $('#more').onclick=()=>more($('#filter-options').hidden);
+function scrollToProgram(element){
+  if(!element)return;
+  const scroll=element.closest('.detail-scroll');
+  scroll.scrollTop+=element.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;
+}
 function handleControls(event){
+  if(event.target.closest('[data-jump-show]')){scrollToProgram(dialog.querySelector('[data-matched-show]'));return;}
   const button=event.target.closest('[data-filter]');
   if(button){const {filter,value}=button.dataset;updateFilter(filter,values[filter]===value?'':value);return;}
   const clear=event.target.closest('[data-remove]');
@@ -344,12 +358,9 @@ handle.onclick=()=>{
   if(!suppressClick){
     if(selected&&panel.dataset.sheet==='expanded'){setSheet('peek');map.focusVenue(selected);}
     else{
-      const program=selected&&panel.dataset.sheet==='detail'?dialog.querySelector('.showtimes')?.closest('section'):null;
+      const program=selected&&panel.dataset.sheet==='detail'?(dialog.querySelector('[data-matched-show]')||dialog.querySelector('.showtimes')?.closest('section')):null;
       sheetGesture(panel.dataset.sheet!=='expanded');
-      if(program){
-        const scroll=program.closest('.detail-scroll');
-        scroll.scrollTop+=program.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;
-      }
+      scrollToProgram(program);
     }
   }
   suppressClick=false;

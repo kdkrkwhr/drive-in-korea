@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs?v=1f0a0427dd9c';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks} from './detail-format.mjs?v=1f0a0427dd9c';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs?v=07cbe47b98a3';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks} from './detail-format.mjs?v=07cbe47b98a3';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -34,15 +34,15 @@ function visitorGuide(t) {
 const ageBadges = {
   '전체관람가':['all','전체'], '12세이상관람가':['12','12'], '15세이상관람가':['15','15'], '청소년관람불가':['adult','청불']
 };
-function showtimeRow(row, index, day, next, now) {
+function showtimeRow(row, index, day, next, now, match) {
   const start=day+'T'+row.time+':00+09:00';
   const elapsed=now.getTime()-Date.parse(start),past=elapsed>=0;
   const pastLabel=!row.runtime?'시작됨':elapsed<row.runtime*60000?'상영 중':'상영 종료';
   const badge=ageBadges[row.rating];
   const poster=row.posterUrl?`<img class="film-art" src="${e(row.posterUrl)}" alt="" decoding="async" referrerpolicy="no-referrer" width="38" height="54">`:'';
-  return `<li class="${past?'past':row===next?'upcoming':''}">
+  return `<li ${row===match?'data-matched-show ':''}class="${past?'past':row===next?'upcoming':''}">
     <span class="film-entry"><span class="film-poster" aria-hidden="true">${icon('slate')}${poster}</span>
-      <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
+      <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${row===match?'<small class="query-film">검색한 영화</small>':''}${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
       <small>${index+1}회차${row.runtime?' · '+e(row.runtime)+'분':''}</small></span></span>
     <span class="show-start"><time datetime="${start}">${e(row.time)}</time>${row===next?'<small>'+(day>koreaDay(now)?'첫 회차':'다음 회차')+'</small>':past?'<small class="session-state">'+pastLabel+'</small>':''}</span></li>`;
 }
@@ -69,19 +69,21 @@ function radioLabel(t) {
   if (/입장권|당일 배정|현장(?:에서| 안내)|매표 시/.test(t.radio||'')) return 'FM 주파수 현장 안내';
   return '';
 }
-export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Date()}={}) {
+export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Date(),program=null}={}) {
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
   const scheduleLink=s.noticeUrl||s.source||t.scheduleUrl||t.kobisUrl;
   const radio=radioLabel(t);
   const ordered=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time));
-  const rows=ordered.map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');
-  const nextIndex=ordered.indexOf(info.next);
-  const following=nextIndex<0?[]:ordered.slice(nextIndex+1,nextIndex+3);
+  const matched=program?.next||program?.shows.at(-1);
+  const rows=ordered.map((row,index)=>showtimeRow(row,index,day,info.next,now,matched)).join('');
+  const preview=program?.shows||ordered;
+  const nextIndex=preview.indexOf(program?program.next:info.next);
+  const following=nextIndex<0?[]:preview.slice(nextIndex+1,nextIndex+3);
   const teaser=following.length&&!staticPage?'<ul class="compact-program" aria-label="이후 상영 회차">'+following.map(row=>'<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>').join('')+'</ul>':'';
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
   return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span>${dated?'<time class="basis-date" datetime="'+e(day)+'">'+e(dateBasis(day))+'</time>':''}</p>
-    <h2>${e(t.name)}</h2>${teaser}<p class="address"><span class="street">${e(t.address)}</span></p>
+    <h2>${e(t.name)}</h2>${teaser}${matched?'<button class="query-session" type="button" data-jump-show>검색한 영화 · '+e(matched.time)+' '+e(matched.title)+' '+icon('next')+'</button>':''}<p class="address"><span class="street">${e(t.address)}</span></p>
     <div class="hero-links">${t.phone?'<a class="hero-chip" href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}
       ${staticPage?'':`<button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
       <button class="hero-chip" type="button" data-share="${e(t.id)}">${icon('share')}공유하기</button>`}
