@@ -262,7 +262,18 @@ $('#fit').addEventListener('click',()=>{
 },{capture:true});
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
 for(const select of [$('#browse-day'),$('#detail-day')])select.onchange=()=>updateFilter('date',select.value===koreaDay()?'':select.value);
-form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){if(!comparison.open)setSheet('expanded');form.q.blur();}});
+function focusResult(){
+  if(mobile.matches&&!comparison.open)setSheet('expanded');
+  const first=comparison.open?tableRows.querySelector('[data-open-venue]'):list.querySelector('.card');
+  const target=first||(!catalogStatus.hidden?$('#retry-catalog'):recoveryBox.querySelector('button'));
+  if(target)target.focus();
+}
+form.addEventListener('submit',event=>{event.preventDefault();focusResult();});
+form.q.addEventListener('keydown',event=>{
+  if(event.key==='ArrowDown'&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
+    event.preventDefault();focusResult();
+  }
+});
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
 $('#more').onclick=()=>more($('#filter-options').hidden);
 function handleControls(event){

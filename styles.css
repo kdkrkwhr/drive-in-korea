@@ -201,6 +201,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   .map-pop { left:50%;top:calc((100% - var(--sheet-size)) / 2); max-height:calc(100% - var(--sheet-size) - 12px); }.map-tools:has(+ .map-pop:not([hidden])) { opacity:.35; }
   #location-note { top:10px; right:62px; }
 }
+@media (max-width:767px) and (max-height:600px), (max-width:1000px) and (max-height:500px) {
+  .panel[data-sheet=detail] .detail-scroll { padding:6px 14px; }
+  .panel[data-sheet=detail] .detail-scroll > :not(.venue-hero),
+  .panel[data-sheet=detail] .venue-hero > :not(h2,.venue-meta) { display:none; }
+  .panel[data-sheet=detail] .venue-hero { margin:0; gap:4px; }
+  .panel[data-sheet=detail] .venue-hero h2 { font-size:19px; line-height:1.23; margin:0; }
+}
 @media (max-width:1000px) and (max-height:500px) {
   #browse { display:block; overflow-y:auto; overscroll-behavior:contain; }
   #browse .list { overflow:visible; }

@@ -95,7 +95,9 @@ try {
   assert((await landscape.locator('#panel').boundingBox()).height<80);
   await landscape.keyboard.press('Tab');assert(await landscape.locator('.skip').evaluate(el=>el===document.activeElement));
   await landscape.keyboard.press('Enter');assert(await landscape.locator('#query').evaluate(el=>el===document.activeElement));
-  await landscape.locator('#query').fill('광주');await landscape.locator('.card[data-id="gwangju"]').click();
+  await landscape.locator('#query').fill('광주');await landscape.locator('#query').press('Enter');
+  assert(await landscape.locator('.card[data-id="gwangju"]').evaluate(el=>el===document.activeElement));
+  await landscape.keyboard.press('Enter');
   assert.equal(new URL(landscape.url()).searchParams.get('venue'),'gwangju');
   await landscape.locator('#minimize-detail').click();assert((await landscape.locator('#panel').boundingBox()).height<80);
   assert(await landscape.locator('#dock-session').isVisible());await landscape.close();

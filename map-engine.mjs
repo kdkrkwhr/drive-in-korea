@@ -81,7 +81,8 @@ export async function setupMap(select,sheetLayout){
   }
   function drawPins(){
     const groups=[], width=pins.clientWidth,height=pins.clientHeight;
-    const covered=[sheet,...document.querySelectorAll('.map-tools,.map-legend')].map(el=>el.getBoundingClientRect());
+    const covered=[sheet,...document.querySelectorAll('.map-tools,.map-legend')]
+      .filter(el=>getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect());
     const items=selectedVenue && !venues.some(t=>t.id===selectedVenue.id)?[...venues,selectedVenue]:venues;
     for(const t of items){
       const p=project(t);if(!p)continue;
@@ -89,7 +90,7 @@ export async function setupMap(select,sheetLayout){
       if(x<0||x>width||y<0||y>height)continue;
       if(covered.some(box=>x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom))continue;
       // On a folded phone the edge labels extend inward and may wrap to two lines.
-      const narrow=width<310;
+      const narrow=width<=360;
       const near=t.id===selectedVenue?.id?null:groups.find(g=>!g.selected &&
         Math.abs(g.x-x)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.y-y)<(narrow?49:37));
       if(near)near.items.push(t);else groups.push({x,y,items:[t],selected:t.id===selectedVenue?.id});
@@ -105,7 +106,8 @@ export async function setupMap(select,sheetLayout){
       const near=covered.filter(box=>y>=box.top && y-40<=box.bottom);
       if(x>width-halfWidth || near.some(box=>x<=box.left && x+halfWidth>box.left))btn.classList.add('edge-right');
       else if(x<halfWidth || near.some(box=>x>=box.right && x-halfWidth<box.right))btn.classList.add('edge-left');
-      if(y<44)btn.classList.add('edge-top');
+      const touchesBottomEdge=near.some(box=>y>=box.bottom && x+halfWidth>box.left && x-halfWidth<box.right);
+      if(y<44 || touchesBottomEdge)btn.classList.add('edge-top');
       btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
       btn.setAttribute('aria-label',btn.title);
