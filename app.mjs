@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=48d3b063820c';
-import {facetCount} from './project-search.mjs?v=48d3b063820c';
-import {details} from './detail-view.mjs?v=48d3b063820c';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=48d3b063820c';
-import {observeMinute} from './minute-clock.mjs?v=48d3b063820c';
-import {setupMap} from './map-engine.mjs?v=48d3b063820c';
-import {comparisonRows} from './table-view.mjs?v=48d3b063820c';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=fde3ff7986f9';
+import {facetCount} from './project-search.mjs?v=fde3ff7986f9';
+import {details} from './detail-view.mjs?v=fde3ff7986f9';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=fde3ff7986f9';
+import {observeMinute} from './minute-clock.mjs?v=fde3ff7986f9';
+import {setupMap} from './map-engine.mjs?v=fde3ff7986f9';
+import {comparisonRows} from './table-view.mjs?v=fde3ff7986f9';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -262,7 +262,18 @@ $('#fit').addEventListener('click',()=>{
 },{capture:true});
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
 for(const select of [$('#browse-day'),$('#detail-day')])select.onchange=()=>updateFilter('date',select.value===koreaDay()?'':select.value);
-form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){if(!comparison.open)setSheet('expanded');form.q.blur();}});
+function focusResult(){
+  if(mobile.matches&&!comparison.open)setSheet('expanded');
+  const first=comparison.open?tableRows.querySelector('[data-open-venue]'):list.querySelector('.card');
+  const target=first||(!catalogStatus.hidden?$('#retry-catalog'):recoveryBox.querySelector('button'));
+  if(target)target.focus();
+}
+form.addEventListener('submit',event=>{event.preventDefault();focusResult();});
+form.q.addEventListener('keydown',event=>{
+  if(event.key==='ArrowDown'&&!event.isComposing&&!event.altKey&&!event.ctrlKey&&!event.metaKey){
+    event.preventDefault();focusResult();
+  }
+});
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
 $('#more').onclick=()=>more($('#filter-options').hidden);
 function handleControls(event){

@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage} from './model.mjs?v=48d3b063820c';
-import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=48d3b063820c';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage} from './model.mjs?v=fde3ff7986f9';
+import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=fde3ff7986f9';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
