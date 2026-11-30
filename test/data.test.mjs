@@ -7,10 +7,30 @@ import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../sc
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
-import {kobisLookup} from '../scripts/kobis.mjs';
+import {kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('KOBIS drive-in schedule binds the selected venue and business day, and uses the listed film code',async()=>{
+  const url=kobisSchedulePage+'?theaCd=002294';
+  const form={html:'var theaCd = "002294"; $.post("/kobis/business/mast/thea/findSchedule.do?CSRFToken=sample",',
+    headers:new Headers({'set-cookie':'JSESSIONID=sample; Path=/; HttpOnly'})};
+  const load=async (href,request)=>{
+    if(!request){assert.equal(href,url);return form;}
+    assert.equal(href,'https://www.kobis.or.kr/kobis/business/mast/thea/findSchedule.do?CSRFToken=sample');
+    assert.equal(request.method,'POST');assert.equal(request.headers.Cookie,'JSESSIONID=sample');
+    assert.deepEqual(Object.fromEntries(request.body),{theaCd:'002294',showDt:'20261130'});
+    return {html:JSON.stringify({theater:[{}],schedule:[{movieNm:'폭설(디지털)',movieCd:'20247221',showTm:'1930,2130'}]})};
+  };
+  const result=await kobisSchedule(url,day,load);
+  assert.deepEqual(result.program.shows.map(s=>[s.title,s.time,s.kobisMovieCode]),[['폭설','19:30','20247221'],['폭설','21:30','20247221']]);
+  assert(!result.html.includes('sample'));
+  const lookup=kobisLookup(async href=>{assert.match(href,/movieCd=20247221$/);return '<dt>상영시간</dt><dd>88분</dd>';});
+  assert.equal((await lookup(result.program.shows[0])).runtime,88);
+  await assert.rejects(kobisSchedule(url,day,async()=>({...form,html:form.html.replace('002294','000001')})),/Missing KOBIS theater/);
+  const empty=await kobisSchedule(url,day,async(href,request)=>request?{html:'{"theater":[{}],"schedule":[]}'}:form);
+  assert.deepEqual(empty.program.shows,[]);
+});
 test('comparison prioritizes verified shows, expires at midnight and preserves venue links and filter conditions',()=>{
   const posted={...venue,id:'backup',name:'가극장',schedule:{date:day,status:'unavailable',shows:[],listedShows:[{title:'날짜 없는 영화',time:'22:22'}]}};
   const active={...venue,bookingUrl:'https://booking.naver.com/booking/12/bizes/123',weather:{date:day,hours:[{at:day+'T19:00',temp:0,pop:0,precip:null}]}};

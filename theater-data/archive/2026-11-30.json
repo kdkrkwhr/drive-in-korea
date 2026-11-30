@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-30T06:17:46.899Z",
+  "updatedAt": "2026-11-30T06:29:28.377Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -53,7 +53,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://gwangjudit.co.kr/movies",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -84,7 +84,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -185,7 +185,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://carmovie.co.kr/screening-information",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -208,7 +208,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -299,7 +299,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://cinecar.com/now-showing",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "슬픈 열대",
@@ -322,7 +322,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -379,12 +379,12 @@
       "lon": 127.192746,
       "source": "https://cgv.co.kr/cnm/bzplcCgv/0365001",
       "checked": "2026-11-30",
-      "operation": "unknown",
+      "operation": "open",
       "suv": "conditional",
       "booking": "online",
       "food": "unknown",
       "suvNote": "승용차 및 RV 차량만 입장할 수 있습니다.",
-      "scheduleUrl": "https://cgv.co.kr/cnm/bzplcCgv/0365001",
+      "scheduleUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600218&theaCd=002294",
       "bookingUrl": "https://cgv.co.kr/cnm/bzplcCgv/0365001",
       "licenseRecords": [
         {
@@ -404,20 +404,29 @@
         "delivery": null,
         "restrooms": null
       },
-      "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+      "statusNote": "영화진흥위원회 상영스케줄에서 2026년 11월 30일 이 지점의 상영 회차를 확인했습니다.",
       "price": null,
-      "operationStatus": "unknown",
+      "operationStatus": "open",
       "schedule": {
         "date": "2026-11-30",
-        "status": "unavailable",
-        "shows": [],
-        "checkedAt": null,
-        "reason": "sourceError"
+        "status": "confirmed",
+        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600218&theaCd=002294",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
+        "shows": [
+          {
+            "title": "폭설",
+            "time": "19:30",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          }
+        ]
       },
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -516,7 +525,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -618,7 +627,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "슬픈열대",
@@ -771,7 +780,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -867,7 +876,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://expocinema.co.kr/",
-        "checkedAt": "2026-11-30T06:14:40.281Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [],
         "listedShows": [
           {
@@ -899,8 +908,7 @@
             "posterUrl": null
           }
         ],
-        "reason": "undatedProgram",
-        "lastAttemptFailedAt": "2026-11-30T06:17:46.899Z"
+        "reason": "undatedProgram"
       },
       "weather": {
         "date": "2026-11-30",
@@ -1000,7 +1008,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://blumacine.com/now_movie",
-        "checkedAt": "2026-11-30T06:14:40.281Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -1017,13 +1025,12 @@
             "posterUrl": "https://images.bigbrothers.co.kr/dev/movie/poster/x000661_12_p1.jpg"
           }
         ],
-        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130",
-        "lastAttemptFailedAt": "2026-11-30T06:17:46.899Z"
+        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130"
       },
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:19:22Z",
+        "issuedAt": "2026-11-30T05:18:49Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -1113,7 +1120,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-        "checkedAt": "2026-11-30T06:14:40.281Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -1140,8 +1147,7 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
           }
         ],
-        "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083",
-        "lastAttemptFailedAt": "2026-11-30T06:17:46.899Z"
+        "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083"
       },
       "weather": {
         "date": "2026-11-30",
@@ -1239,7 +1245,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -1391,7 +1397,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -1577,7 +1583,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:19:22Z",
+        "issuedAt": "2026-11-30T05:18:49Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -1670,7 +1676,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:49Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -1764,7 +1770,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://choicinema.kr/",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [],
         "reason": "noDatedProgram"
       },
@@ -1864,7 +1870,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://www.pyeongtaekdrivein.com/now-showing.html",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -1888,7 +1894,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:49Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -1981,7 +1987,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:49Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2167,7 +2173,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "http://www.pocheoncarmovie.co.kr/",
-        "checkedAt": "2026-11-30T06:14:40.281Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [],
         "listedShows": [
           {
@@ -2185,8 +2191,7 @@
             "posterUrl": null
           }
         ],
-        "reason": "undatedProgram",
-        "lastAttemptFailedAt": "2026-11-30T06:17:46.899Z"
+        "reason": "undatedProgram"
       },
       "weather": {
         "date": "2026-11-30",
@@ -2379,7 +2384,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://cinema.bigbrothers.co.kr/mo/schedule?cinema=00033",
-        "checkedAt": "2026-11-30T06:14:40.281Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [
           {
             "title": "폭설",
@@ -2396,13 +2401,12 @@
             "posterUrl": "https://images.bigbrothers.co.kr/dev/movie/poster/x000662_14_p1.jpg"
           }
         ],
-        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130",
-        "lastAttemptFailedAt": "2026-11-30T06:17:46.899Z"
+        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130"
       },
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:19:22Z",
+        "issuedAt": "2026-11-30T05:18:58Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2495,7 +2499,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2588,7 +2592,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:49Z",
+        "issuedAt": "2026-11-30T05:18:58Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2681,7 +2685,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:19:22Z",
+        "issuedAt": "2026-11-30T05:18:49Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2774,7 +2778,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:19:22Z",
+        "issuedAt": "2026-11-30T05:18:49Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2867,14 +2871,14 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://jucc.moonhwain.net/reservation/01.html",
-        "checkedAt": "2026-11-30T06:17:46.899Z",
+        "checkedAt": "2026-11-30T06:29:28.377Z",
         "shows": [],
         "reason": "noDatedProgram"
       },
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:18:58Z",
+        "issuedAt": "2026-11-30T05:19:22Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",
@@ -2973,7 +2977,7 @@
       "weather": {
         "date": "2026-11-30",
         "provider": "MET Norway",
-        "issuedAt": "2026-11-30T05:19:22Z",
+        "issuedAt": "2026-11-30T05:18:49Z",
         "hours": [
           {
             "at": "2026-11-30T19:00",

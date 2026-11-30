@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {koreaDay} from '../model.mjs';
 import {getWeather} from './weather.mjs';
-import {kobisLookup} from './kobis.mjs';
+import {kobisLookup,kobisSchedule,kobisSchedulePage} from './kobis.mjs';
 import {feedUrl,operatorProgram} from './operator-schedules.mjs';
 import {plainText,extractEvents,gwangjuShows,yongbongsanShows,uniqueRows,acceptsEvidence,evidencedFields,jangheungShows,movieDetail,yongbongsanMetadata} from './schedules.mjs';
 import {validate} from './validate.mjs';
@@ -25,13 +25,13 @@ async function normalize(text,id){
   await new Promise((resolve,reject)=>{const child=execFile(binary,args,{env,timeout:100000,windowsHide:true,maxBuffer:2e6},err=>err?reject(Error('Codex extraction failed')):resolve());child.stdin.on('error',()=>{});child.stdin.end(prompt);});
   return JSON.parse(await readFile(dest,'utf8')).shows.filter(row=>acceptsEvidence(row,day,text)).map(evidencedFields);
 }
-async function fetchHtml(url){
-  const response=await fetch(url,{signal:AbortSignal.timeout(15000),headers:{'User-Agent':'DriveInKorea/1.0 (public cinema schedule reader)','Accept':'*/*'}});
+async function fetchHtml(url,request={}){
+  const response=await fetch(url,{...request,signal:AbortSignal.timeout(15000),headers:{'User-Agent':'DriveInKorea/1.0 (public cinema schedule reader)','Accept':'*/*',...request.headers}});
   if(!response.ok||!response.body)throw Error('HTTP '+response.status);
   const chunks=[];let size=0;for await(const bytes of response.body){size+=bytes.length;if(size>8e6)throw Error('HTML too large');chunks.push(bytes);}
   const bytes=Buffer.concat(chunks),head=bytes.subarray(0,4096).toString('latin1');
   const korean=/euc-kr|ks_c_5601|cp949/i.test((response.headers.get('content-type')||'')+head);
-  return {html:new TextDecoder(korean?'euc-kr':'utf-8').decode(bytes),receivedAt:response.headers.get('date'),bytes};
+  return {html:new TextDecoder(korean?'euc-kr':'utf-8').decode(bytes),receivedAt:response.headers.get('date'),headers:response.headers,bytes};
 }
 const enrichMovie=kobisLookup(async url=>(await fetchHtml(url)).html);
 const filmPages=new Map();
@@ -52,9 +52,11 @@ async function collect(t){
   let schedule={date:day,status:'unavailable',shows:[],checkedAt:null};
   let weather=old?.weather?.date===day?old.weather:null;
   if(t.scheduleUrl&&!['paused','closed'].includes(t.operation)){
-    try{const feed=feedUrl(t,day),{html,receivedAt}=await fetchHtml(feed);
-      await writeFile(dir+'/'+t.id+(feed===t.scheduleUrl?'.html':'.json'),html);const txt=plainText(html);
-      let rows=extractEvents(html,day);
+    try{const feed=feedUrl(t,day);
+      const {html,receivedAt,program:publicProgram}=feed.startsWith(kobisSchedulePage+'?')
+        ?await kobisSchedule(feed,day,fetchHtml):await fetchHtml(feed);
+      await writeFile(dir+'/'+t.id+(publicProgram||feed!==t.scheduleUrl?'.json':'.html'),html);const txt=plainText(html);
+      let rows=publicProgram?.shows??extractEvents(html,day);
       const compact=txt.replace(/\s/g,'');
       const note=notices.find(n=>n.id===t.id&&n.source===t.scheduleUrl&&day>=n.from&&day<=n.through&&compact.includes(n.heading.replace(/\s/g,'')));
       if(!rows.length&&t.id==='gwangju'){
@@ -62,7 +64,7 @@ async function collect(t){
       }
       if(!rows.length&&t.id==='yongbongsan')rows=yongbongsanShows(txt,day,receivedAt);
       if(!rows.length&&t.id==='jangheung')rows=jangheungShows(html,day,note);
-      const program=rows.length?{}:await operatorProgram(t,html,day,note,fetchHtml);
+      const program=publicProgram??(rows.length?{}:await operatorProgram(t,html,day,note,fetchHtml));
       if(program.shows)rows=program.shows;
       if(!rows.length&&useCodex&&!Object.keys(program).length)rows=await normalize(txt,t.id);
       if(rows.length&&t.id==='yongbongsan')rows=await yongbongsanMetadata(rows,html,fetchFilm);
@@ -85,7 +87,8 @@ async function collect(t){
         schedule.reason=program.reason||(schedule.listedShows?'undatedProgram':'noDatedProgram');
         if(program.missingNotice&&lastKnown)schedule=lastKnown;
       }
-    }catch{console.warn('Schedule fetch/normalization failed:',t.id);
+    }catch(error){const http=/^HTTP \d{3}$/.test(error.message)?' ('+error.message+')':'';
+      console.warn('Schedule fetch/normalization failed:',t.id+http);
       schedule.reason='sourceError';
       if(lastKnown)schedule=lastKnown;}
   }else if(!t.scheduleUrl)schedule.reason='noSource';

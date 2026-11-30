@@ -1,7 +1,40 @@
 import {movieRating, plainText} from './schedules.mjs';
+import {validRow} from '../model.mjs';
 
 const origin = 'https://www.kobis.or.kr';
+export const kobisSchedulePage = origin+'/kobis/business/mast/thea/findTheaterSchedule.do';
 const titleKey = title => title.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
+
+// The public form selects the venue on GET, then requests its schedule for one KST business date.
+export async function kobisSchedule(url, day, load) {
+  const theaterCode=new URL(url).searchParams.get('theaCd');
+  if(!url.startsWith(kobisSchedulePage+'?')||!/^\d{6}$/.test(theaterCode)||!/^\d{4}-\d{2}-\d{2}$/.test(day))throw Error('Invalid KOBIS schedule selection');
+  const page=await load(url);
+  const selection=page.html.match(/\bvar\s+theaCd\s*=\s*"(\d{6})"/)?.[1];
+  const action=page.html.match(/\$\.post\("(\/kobis\/business\/mast\/thea\/findSchedule\.do\?CSRFToken=[^"\s]+)"/)?.[1];
+  if(selection!==theaterCode||!action)throw Error('Missing KOBIS theater form');
+  const cookie=page.headers.getSetCookie().map(line=>line.split(';')[0]).filter(pair=>pair.startsWith('JSESSIONID=')).join('; ');
+  const showDt=day.replaceAll('-','');
+  const response=await load(origin+action,{method:'POST',redirect:'error',
+    headers:cookie?{Cookie:cookie}:{},body:new URLSearchParams({theaCd:theaterCode,showDt})});
+  const data=JSON.parse(response.html);
+  if(!Array.isArray(data.schedule)||!data.theater?.length)throw Error('Missing KOBIS schedule response');
+  const shows=[];
+  for(const film of data.schedule){
+    const title=film.movieNm?.replace(/\s*\((?:디지털|디지털자막|디지털더빙)\)\s*$/,'').trim();
+    if(!title||typeof film.showTm!=='string')throw Error('Invalid KOBIS film');
+    for(const start of film.showTm.split(',')){
+      const digits=start.trim();
+      if(!/^\d{4}$/.test(digits))throw Error('Invalid KOBIS showtime');
+      const row={title,time:digits.slice(0,2)+':'+digits.slice(2)};
+      if(validRow(row)){
+        if(/^\d{8}$/.test(film.movieCd))row.kobisMovieCode=film.movieCd;
+        shows.push(row);
+      }
+    }
+  }
+  return {html:JSON.stringify({theaCd:theaterCode,showDt,schedule:data.schedule}),program:{shows},receivedAt:response.receivedAt};
+}
 
 // The result count includes partial matches. Inspect every result before treating a title as unique.
 async function findCodes(title, releaseDate, load) {
@@ -58,8 +91,9 @@ export function kobisLookup(fetchHtml) {
   return async function enrich(row) {
     try {
       const key = titleKey(row.title) + '|' + (row.releaseDate || '');
-      if (!titles.has(key)) titles.set(key, findCodes(row.title, row.releaseDate, load));
-      const codes = await titles.get(key);
+      const exactCode=/^\d{8}$/.test(row.kobisMovieCode)?row.kobisMovieCode:null;
+      if (!exactCode&&!titles.has(key)) titles.set(key, findCodes(row.title, row.releaseDate, load));
+      const codes = exactCode?[exactCode]:await titles.get(key);
       if (!codes.length || (codes.length > 1 && !row.releaseDate) || codes.length > 8) return row;
       const films = await Promise.all(codes.map(async code => {
         const url = origin + '/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=' + code;

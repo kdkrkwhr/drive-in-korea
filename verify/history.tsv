@@ -197,3 +197,7 @@ ts	id	event	commit	hash	note	result
 2026-11-30T06:17:19Z	journey	sync	d06d527	721dcce5791662fd	Tested the national fit at the real NAVER minimum zoom on a short phone and verified browser history	holds
 2026-11-30T06:17:20Z	refresh	sync	d06d527	9e818d99e41aafb0	Offline and unreadable feeds retain only same-day source-matched confirmed or undated evidence with its original check time	holds
 2026-11-30T06:17:20Z	published-program	sync	d06d527	58c25ee8b6b1c4b6	Missing boards are distinct from new dated notices and official cancellation text	holds
+2026-11-30T06:30:27Z	movie-metadata	run	473932c	fbc8ebbc924550d3	exit 0, 0.7 s	holds
+2026-11-30T06:30:29Z	refresh	run	473932c	f3edd64d6cd8e86c	exit 0, 0.5 s	holds
+2026-11-30T06:30:32Z	movie-metadata	sync	473932c	fbc8ebbc924550d3	Verified that the selected KOBIS theater and KST day produce exact movie codes, preserving the existing title search fallback	holds
+2026-11-30T06:30:35Z	refresh	sync	473932c	f3edd64d6cd8e86c	Reviewed the theater-selected schedule form, token-free raw snapshot and same-day source failure handling	holds
