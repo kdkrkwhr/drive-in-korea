@@ -65,6 +65,9 @@ test('the source distinction follows the individual start and accepts spacing in
   const schedule={...venue.schedule,operator,kobis:{status:'listed',shows:[{time:'20:00',title:'슬픈 열대'},added]},shows:[...operator.shows,added]};
   assert.equal(screeningSource(schedule,operator.shows[0]),'');
   assert.equal(screeningSource(schedule,added),'영진위 편성 · 극장 공지 미기재');
+  const legacy={source:'https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?theaCd=002294',shows:[added]};
+  assert.equal(screeningSource(legacy,added),'영진위 편성');
+  assert.equal(screeningSource({...legacy,source:'https://www.kobis.or.kr/film-details'},added),'');
   const theater={...venue,schedule},info=visitInfo(theater,now,day);
   assert.match(card(theater,info,day),/영진위 편성 · 극장 공지 미기재/);
   const panel=details(theater,day,{now});

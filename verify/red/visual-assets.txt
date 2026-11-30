@@ -1,0 +1,4 @@
+FAIL visual-assets: map road classes and Korean glyph widths.
+Seeded only in a disposable copy: changed the major road rank threshold from 6 to 2 and removed every non-ASCII character from the font subset input.
+python verify/visual-assets.py exited 1. The regional-map test found both lines in the ordinary roads array. Each font weight failed to find U+C9C0 (지) in the generated character map.
+Observed unittest summary: FAILED (failures=1, errors=3).

@@ -6,6 +6,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
   const surface=document.querySelector('#map-frame')||el.parentElement;
   let coast=[],atlas=null,atlasRequested=false,venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
+  let coastPending=false, preparingTiles=false, recoverSdk=()=>{}, syncProvider=()=>{};
   let reframe=focusResults;
   function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
   const ctx=canvas.getContext('2d');
@@ -18,7 +19,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     if(returnToPin && groupKey){focusKey=groupKey;drawSoon();}
     groupKey=null;
   };
-  function drawSoon(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();});}
+  function drawSoon(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();if(!native)syncProvider();});}
   const sheet=document.querySelector('#panel');
   const layer=document.querySelector('#layer');
   function viewport(){
@@ -318,21 +319,28 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     layer.querySelector('span').textContent=satellite?'일반':'위성';
   };
   function loadRegionalAtlas(){
-    if(native||atlasRequested)return;
+    if(native||atlas||atlasRequested)return;
     atlasRequested=true;
-    fetch('./assets/korea-atlas.json').then(r=>r.json()).then(data=>{
-      if(['boundaries','roads','majorRoads','rivers','places'].every(key=>Array.isArray(data[key]))){atlas=data;drawSoon();}
-    }).catch(()=>{});
+    fetch('./assets/korea-atlas.json').then(r=>r.ok?r.json():null).then(data=>{
+      if(data&&['boundaries','roads','majorRoads','rivers','places'].every(key=>Array.isArray(data[key]))){atlas=data;drawSoon();}
+    }).catch(()=>{}).finally(()=>{atlasRequested=false;});
   }
-  fetch('./assets/coast.json').then(r=>r.json()).then(data=>{coast=data;paint();}).catch(()=>{if(!native)document.querySelector('#map-label').textContent='극장 위치 · 해안선 로드 실패';});
+  function loadCoast(){
+    if(coast.length||coastPending)return;
+    coastPending=true;
+    fetch('./assets/coast.json').then(r=>r.ok?r.json():null).then(data=>{
+      if(Array.isArray(data)&&data.length){coast=data;drawSoon();}
+    }).catch(()=>{}).finally(()=>{coastPending=false;});
+  }
+  loadCoast();
   if(!naverKey)loadRegionalAtlas();else setTimeout(loadRegionalAtlas,2500);
   if(naverKey){
-    const script=document.createElement('script');
     const host=document.querySelector('#navermap');
     const label=document.querySelector('#map-label');
     const credit=document.querySelector('#map-credit');
     const background=document.querySelector('#map-background');
-    let denied=false,provider=null,preferRegional=false,coverageTimer;
+    let denied=false,provider=null,preferRegional=false,coverageTimer,requestScript=null,sdkFailed=false;
+    let preparedView='',preparedFrame=null;
     function tilesCoverMap(){
       const hostBox=host.getBoundingClientRect(),area=viewport();
       const left=hostBox.left+area.left,top=hostBox.top+area.top;
@@ -352,7 +360,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     function showRegional(){
       const center=native&&visibleNativeCenter();
       const level=native?.getZoom();
-      native=null;nativeWidth=0;nativeHeight=0;el.hidden=false;host.inert=true;
+      preparedView='';native=null;nativeWidth=0;nativeHeight=0;el.hidden=false;host.inert=true;
       label.textContent='전국 위치도';credit.hidden=false;layer.disabled=true;
       layer.setAttribute('aria-pressed','false');layer.querySelector('span').textContent='위성';
       background.textContent='네이버 지도 다시 연결';loadRegionalAtlas();
@@ -362,31 +370,46 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }else drawSoon();
     }
     function showTiles(){
-      if(denied||preferRegional||native||!provider||!tilesCoverMap())return;
-      const scale=geometry().scale;
+      if(denied||preferRegional||native||!provider||preparingTiles)return;
+      const view=viewport();
+      const signature=[lon,lat,zoom,regionalMoved,selectedVenue?.id,selectionKey,reframe===fit,view.left,view.top,view.w,view.h].join('|');
+      if(signature!==preparedView){
+        preparedView=signature;preparingTiles=true;native=provider;
+        try{
+          if(regionalMoved){
+            const level=Math.round(Math.log2(geometry().scale*360*Math.cos(lat*Math.PI/180)/256));
+            centerOn(lon,lat,Math.max(native.getMinZoom?.()||5,Math.min(native.getMaxZoom?.()||20,level)),true);
+          }else reframe();
+        }finally{native=null;preparingTiles=false;}
+        cancelAnimationFrame(preparedFrame);
+        preparedFrame=requestAnimationFrame(()=>{preparedFrame=null;showTiles();});
+        return;
+      }
+      if(preparedFrame!==null||!tilesCoverMap())return;
+      regionalMoved=false;
       native=provider;host.inert=false;el.hidden=true;credit.hidden=true;label.textContent='네이버 지도';
       background.textContent='기본 위치도 보기';layer.disabled=!native.setMapTypeId;
       const hybrid=native.getMapTypeId?.()===window.naver.maps.MapTypeId.HYBRID;
       layer.setAttribute('aria-pressed',String(hybrid));layer.setAttribute('aria-label',hybrid?'일반 지도로 전환':'위성 지도로 전환');
       layer.querySelector('span').textContent=hybrid?'일반':'위성';
-      if(regionalMoved){
-        const level=Math.round(Math.log2(scale*360*Math.cos(lat*Math.PI/180)/256));
-        regionalMoved=false;centerOn(lon,lat,Math.max(native.getMinZoom?.()||5,Math.min(native.getMaxZoom?.()||20,level)),true);
-      }else reframe();
       drawSoon();
     }
+    syncProvider=showTiles;
     function checkCoverage(){
       clearTimeout(coverageTimer);
       if(native)coverageTimer=setTimeout(()=>{if(native&&!tilesCoverMap())showRegional();},4000);
     }
     background.onclick=()=>{
       if(native){preferRegional=true;showRegional();}
-      else{preferRegional=false;provider?.refresh?.(true);showTiles();}
+      else{preferRegional=false;recoverSdk();}
     };
-    const fallback=()=>{
+    window.navermap_authFailure=()=>{
       denied=true;showRegional();host.hidden=true;background.hidden=true;
     };
-    window.navermap_authFailure=fallback;
+    function failedRequest(){
+      if(denied)return;
+      sdkFailed=true;provider=null;showRegional();host.hidden=true;background.hidden=false;
+    }
     function mountNaverMap(){
       if(denied||provider||!window.naver?.maps?.Map)return;
       try{
@@ -403,27 +426,38 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
         for(const event of ['bounds_changed','zoom_changed'])n.Event.addListener(provider,event,drawSoon);
         for(const type of ['tap','click'])n.Event.addListener(provider,type,()=>{if(native)tapMap();});
         showTiles();
-      }catch{fallback();}
+      }catch{failedRequest();}
     }
     // The SDK can call its callback before its script has published window.naver.
     window.initCinemaNaverMap=()=>queueMicrotask(mountNaverMap);
     const url=new URL('https://oapi.map.naver.com/openapi/v3/maps.js');
     url.search=new URLSearchParams({ncpKeyId:naverKey,callback:'initCinemaNaverMap'});
-    script.src=url.href;script.onload=mountNaverMap;script.onerror=fallback;
-    document.head.append(script);
+    function requestSdk(){
+      if(denied||provider||(requestScript&&!sdkFailed))return;
+      requestScript?.remove();sdkFailed=false;
+      const script=document.createElement('script');requestScript=script;
+      script.src=url.href;script.onload=()=>{mountNaverMap();if(!provider&&!denied)failedRequest();};
+      script.onerror=()=>{if(requestScript===script)failedRequest();};
+      document.head.append(script);
+    }
+    recoverSdk=()=>{
+      if(denied||preferRegional||native)return;
+      if(sdkFailed)requestSdk();else if(provider){provider.refresh?.(true);showTiles();}
+    };
+    requestSdk();
   }
   function centerOn(x,y,scale,visibleCenter=false,pan=false){
     if(native){
       const area=surface;
       sizeNativeMap();
       const n=window.naver.maps,coord=new n.LatLng(y,x);
-      if(!pan)native.updateBy(coord,scale);
+      if(!pan||preparingTiles)native.updateBy(coord,scale);
       else if(scale!==native.getZoom())native.updateBy(native.getCenter(),scale);
       if(visibleCenter){
         const projection=native.getProjection(),point=projection.fromCoordToOffset(coord),view=viewport();
         const [cx,cy]=focusPoint(view);
         const center=projection.fromOffsetToCoord(new n.Point(point.x+area.clientWidth/2-cx,point.y+area.clientHeight/2-cy));
-        if(pan && !matchMedia('(prefers-reduced-motion: reduce)').matches)native.panTo(center,{duration:220});
+        if(pan && !preparingTiles && !matchMedia('(prefers-reduced-motion: reduce)').matches)native.panTo(center,{duration:220});
         else native.setCenter(center);
       }
     }
@@ -440,6 +474,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   focusSeoul();
   return {
     closeGroup,
+    recoverResources(){loadCoast();if(!native)loadRegionalAtlas();recoverSdk();},
     captureVisibleView(){
       if(!native)return {pixelsPerDegree:geometry().scale};
       const coord=visibleNativeCenter();
@@ -497,8 +532,9 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       venues=items;filtered=isFiltered;day=newDay;
       const key=items.map(t=>t.id).join('|');
       if(key!==selectionKey){
+        const preserveCamera=selectionKey===null&&!isFiltered&&(regionalMoved||reframe===fit);
         selectionKey=key;
-        if(!clockOnly){closeGroup();if(!selectedVenue)useView(focusResults);}
+        if(!clockOnly){closeGroup();if(!selectedVenue&&!preserveCamera)useView(focusResults);}
       }
       drawSoon();
     }

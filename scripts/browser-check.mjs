@@ -61,7 +61,14 @@ try {
   await sdkPage.route('**/runtime-config.mjs*', route => route.fulfill({
     contentType: 'text/javascript', body: 'export const naverKey="test-client";'
   }));
-  await sdkPage.route('https://oapi.map.naver.com/**', route => route.fulfill({
+  let online=false;
+  const attempts=new Map();
+  await sdkPage.route(/\/(?:coast\.json|korea-atlas\.json|latest\.json)(?:\?|$)/,route=>{
+    const name=new URL(route.request().url()).pathname.split('/').pop();
+    attempts.set(name,(attempts.get(name)||0)+1);
+    return online?route.continue():route.abort();
+  });
+  await sdkPage.route('https://oapi.map.naver.com/**', route => !online?route.abort():route.fulfill({
     contentType: 'text/javascript',
     body: `window.initCinemaNaverMap();
       class LatLng {constructor(y,x){this.y=y;this.x=x;} lat(){return this.y;} lng(){return this.x;}}
@@ -84,6 +91,21 @@ try {
       window.naver={maps:{Map:TestMap,LatLng,Point,Size:class {},LatLngBounds:class {},MapTypeId:{HYBRID:'hybrid',NORMAL:'normal'},
         Marker:class {setMap() {}},Event:{addListener(target,type,listener){(window.mapEvents??={})[type]=listener;}}}};`
   }));
+  await sdkPage.goto(addr+'/?venue=gwangju');
+  const retry=sdkPage.locator('#retry-catalog');
+  await retry.waitFor();
+  await sdkPage.waitForFunction(()=>document.querySelector('#map-background').hidden===false);
+  assert(['coast.json','korea-atlas.json','latest.json'].every(name=>attempts.has(name)));
+  online=true;await retry.click();
+  await sdkPage.waitForFunction(()=>document.querySelector('#detail[open]')&&window.cameraTarget?.[0]<36);
+  assert(await sdkPage.locator('#atlasmap').isVisible());
+  assert(['coast.json','korea-atlas.json','latest.json'].every(name=>attempts.get(name)>=2));
+  await sdkPage.evaluate(()=>window.releaseTile(true));
+  await sdkPage.waitForFunction(()=>document.querySelector('[data-tile=edge]')?.naturalWidth===256);
+  assert(await sdkPage.locator('#atlasmap').isVisible());
+  await sdkPage.evaluate(()=>window.releaseTile());
+  await sdkPage.waitForFunction(()=>document.querySelector('#map-label').textContent==='네이버 지도');
+  assert.equal(new URL(sdkPage.url()).searchParams.get('venue'),'gwangju');
   await sdkPage.goto(addr);
   await sdkPage.waitForFunction(()=>typeof window.releaseTile==='function');
   assert(await sdkPage.locator('#atlasmap').isVisible());
@@ -97,7 +119,8 @@ try {
   await sdkPage.locator('.map-legend summary').click();
   await sdkPage.locator('#map-background').click();assert(await sdkPage.locator('#atlasmap').isVisible());
   assert.equal(await sdkPage.locator('#navermap').evaluate(el=>getComputedStyle(el).opacity),'0');
-  await sdkPage.locator('#map-background').click();assert.equal(await sdkPage.locator('#map-label').textContent(),'네이버 지도');
+  await sdkPage.locator('#map-background').click();
+  await sdkPage.waitForFunction(()=>document.querySelector('#map-label').textContent==='네이버 지도');
   await sdkPage.locator('.map-legend summary').click();
   assert(await sdkPage.locator('#navermap').isVisible());
   await sdkPage.locator('.card').first().waitFor();
@@ -368,6 +391,12 @@ try {
   await receiver.clock.fastForward(4*3600000-6*60000+5000);
   assert.match(await receiver.locator('#dock-session').innerText(),/공유한 회차 22:00 마지막 회차.*시작됨/);
   assert.match(await receiver.locator('.showtimes .upcoming').innerText(),/23:10/);
+  assert.equal(await receiver.locator('.actions .primary').textContent(),'다른 회차 보기');
+  const updated=revised.theaters.find(t=>t.id==='gwangju').schedule;
+  updated.shows=updated.shows.filter(row=>row.time!=='22:00');
+  await receiver.clock.fastForward(6*60000);
+  await receiver.waitForFunction(()=>document.querySelector('.actions .primary').textContent==='회차 확인');
+  assert.match(await receiver.locator('#dock-session').textContent(),/22:00.*확인된 회차 없음/);
   await receiver.clock.fastForward(2*3600000);
   await receiver.locator('#date-recovery[open]').waitFor();
   assert.equal(new URL(receiver.url()).searchParams.get('date'),'2026-11-30');

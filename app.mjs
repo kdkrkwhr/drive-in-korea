@@ -593,6 +593,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet-size'
 window.addEventListener('popstate',()=>{if(map&&catalogBody!==null)readLocation();});
 async function refreshCatalog(){
   if(!map||catalogBusy)return;
+  if(lastCheck)map.recoverResources();
   catalogBusy=true;lastCheck=Date.now();
   const retry=$('#retry-catalog'),wasRetry=document.activeElement===retry;
   retry.disabled=true;
@@ -654,4 +655,5 @@ observeMinute(()=>{
   if(!document.hidden && map && Date.now()-lastCheck>=5*60000)refreshCatalog();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && Date.now()-lastCheck>=30000)refreshCatalog();});
+window.addEventListener('online',refreshCatalog);
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshCatalog();});

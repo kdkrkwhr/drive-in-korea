@@ -38,6 +38,8 @@ Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 
 - 기상청 단기예보를 극장 격자에서 수집합니다. 발표 시각과 당일 19시부터 다음 날 0시까지의 기온·강수확률을 저장합니다. 기상청 키 또는 응답이 없으면 MET Norway의 공개 Locationforecast로 당일 기온과 향후 한 시간 강수량을 보완합니다. 각 자료에 제공기관과 발표 시각을 표시하며 두 공급원이 모두 실패하면 날씨누리 링크를 제공합니다. [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) [기상청 단기예보](https://www.data.go.kr/data/15084084/openapi.do)
 - 네이버 지도 타일이 도착할 때까지 전국 위치도에 주요 도로, 하천, 시도 경계, 도시 이름을 표시합니다. 핀 범례에서 두 지도 배경을 전환하거나 네이버 지도에 다시 연결할 수 있습니다. 해안선은 Natural Earth 1:50m, 나머지 지형지물은 1:10m 자료입니다. 원본 ZIP을 준비한 후 `python scripts/build-regional-atlas.py <자료 디렉터리>`로 배포용 지형지물을 갱신할 수 있습니다. [도로](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/) · [하천](https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-rivers-lake-centerlines/) · [행정 경계](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-admin-1-states-provinces/) · [도시](https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/) · [이용 조건](https://www.naturalearthdata.com/about/terms-of-use/)
 
+지도 지형지물과 한글 글꼴의 생성 결과는 CI에서 `python verify/visual-assets.py`로 검사합니다. 이 검사의 Python 패키지 버전은 `.github/workflows/check.yml`에 기록합니다.
+
 ## GitHub Pages 운영
 
 배포 대상은 `kdkrkwhr/drive-in-korea`입니다. GitHub Settings → Pages에서 `Deploy from a branch`, `gh-pages` 브랜치의 루트를 사용합니다. `Publish cinema map`이 검증한 `dist/`를 이 브랜치에 반영하고 Pages 빌드를 요청한 뒤 공개 결과를 대조합니다. 일일 수집 작업은 UTC 22시(다음 날 한국시간 오전 7시)에 예약됩니다. GitHub 대기열 또는 러너 오프라인 시 실제 시작 시각은 늦어질 수 있습니다. 수동 재실행은 Actions → Refresh schedules and evening forecasts → Run workflow에서 할 수 있습니다.
