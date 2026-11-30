@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=c7a50490945e';
-import {naverKey} from './runtime-config.mjs?v=c7a50490945e';
+import {koreaDay, visitInfo} from './model.mjs?v=1f0a0427dd9c';
+import {naverKey} from './runtime-config.mjs?v=1f0a0427dd9c';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout){
@@ -83,6 +83,8 @@ export async function setupMap(select,sheetLayout){
     const groups=[], width=pins.clientWidth,height=pins.clientHeight;
     const covered=[sheet,...document.querySelectorAll('.map-tools,.map-legend')]
       .filter(el=>getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect());
+    const labelBelow=(x,y,halfWidth)=>y<44||covered.some(box=>
+      y>=box.bottom && y-44<box.bottom && x+halfWidth>box.left && x-halfWidth<box.right);
     const items=selectedVenue && !venues.some(t=>t.id===selectedVenue.id)?[...venues,selectedVenue]:venues;
     for(const t of items){
       const p=project(t);if(!p)continue;
@@ -91,9 +93,10 @@ export async function setupMap(select,sheetLayout){
       if(covered.some(box=>x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom))continue;
       // On a folded phone the edge labels extend inward and may wrap to two lines.
       const narrow=width<=360;
+      const labelY=y+(labelBelow(x,y,68)?22:-22);
       const near=t.id===selectedVenue?.id?null:groups.find(g=>!g.selected &&
-        Math.abs(g.x-x)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.y-y)<(narrow?49:37));
-      if(near)near.items.push(t);else groups.push({x,y,items:[t],selected:t.id===selectedVenue?.id});
+        Math.abs(g.x-x)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.labelY-labelY)<(narrow?49:37));
+      if(near)near.items.push(t);else groups.push({x,y,labelY,items:[t],selected:t.id===selectedVenue?.id});
     }
     const active=pins.contains(document.activeElement)?document.activeElement.dataset.key:null;
     const fragment=document.createDocumentFragment();
@@ -106,8 +109,7 @@ export async function setupMap(select,sheetLayout){
       const near=covered.filter(box=>y>=box.top && y-40<=box.bottom);
       if(x>width-halfWidth || near.some(box=>x<=box.left && x+halfWidth>box.left))btn.classList.add('edge-right');
       else if(x<halfWidth || near.some(box=>x>=box.right && x-halfWidth<box.right))btn.classList.add('edge-left');
-      const touchesBottomEdge=near.some(box=>y>=box.bottom && x+halfWidth>box.left && x-halfWidth<box.right);
-      if(y<44 || touchesBottomEdge)btn.classList.add('edge-top');
+      if(labelBelow(x,y,halfWidth))btn.classList.add('edge-top');
       btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
       btn.setAttribute('aria-label',btn.title);

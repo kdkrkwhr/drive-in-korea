@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=c7a50490945e';
-import {facetCount} from './project-search.mjs?v=c7a50490945e';
-import {details} from './detail-view.mjs?v=c7a50490945e';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=c7a50490945e';
-import {observeMinute} from './minute-clock.mjs?v=c7a50490945e';
-import {setupMap} from './map-engine.mjs?v=c7a50490945e';
-import {comparisonRows} from './table-view.mjs?v=c7a50490945e';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=1f0a0427dd9c';
+import {facetCount} from './project-search.mjs?v=1f0a0427dd9c';
+import {details} from './detail-view.mjs?v=1f0a0427dd9c';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=1f0a0427dd9c';
+import {observeMinute} from './minute-clock.mjs?v=1f0a0427dd9c';
+import {setupMap} from './map-engine.mjs?v=1f0a0427dd9c';
+import {comparisonRows} from './table-view.mjs?v=1f0a0427dd9c';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -47,10 +47,16 @@ function setSheet(mode) {
   panel.dataset.sheet=mode;
   const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
-  const label=mode==='compact'?'극장 목록':mode==='peek'?selected.name:open?'지도 넓게 보기':'상세 펼치기';
+  labelSheet(mode);
+  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
+}
+function labelSheet(mode){
+  const sessions=mode==='detail'?dialog.querySelectorAll('.showtimes li').length:0;
+  const label={compact:'극장 목록',peek:selected?.name,expanded:'지도 넓게 보기',detail:sessions?'전체 '+sessions+'회 보기':'상세 펼치기'}[mode];
   $('#sheet-label').textContent=label;
   $('#list-toggle').setAttribute('aria-label',mode==='compact'?'극장 목록 펼치기':mode==='peek'?label+' 상세 다시 보기':label);
-  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
+  if(mode==='peek'||mode==='detail')$('#list-toggle').setAttribute('aria-describedby','dock-session');
+  else $('#list-toggle').removeAttribute('aria-describedby');
 }
 function more(open) {
   $('#more').setAttribute('aria-expanded',String(open));$('#filter-options').hidden=!open;
@@ -107,6 +113,7 @@ function paintDetails() {
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
   const info=visitInfo(selected,new Date(),values.date||koreaDay());
   $('#dock-session').textContent=info.next?(info.future?'첫 회차 ':'다음 회차 ')+info.next.time+' '+info.next.title:info.summary;
+  if(panel.dataset.sheet==='detail')labelSheet('detail');
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null) {
@@ -336,7 +343,14 @@ handle.addEventListener('pointercancel',()=>{dragStart=null;});
 handle.onclick=()=>{
   if(!suppressClick){
     if(selected&&panel.dataset.sheet==='expanded'){setSheet('peek');map.focusVenue(selected);}
-    else sheetGesture(panel.dataset.sheet!=='expanded');
+    else{
+      const program=selected&&panel.dataset.sheet==='detail'?dialog.querySelector('.showtimes')?.closest('section'):null;
+      sheetGesture(panel.dataset.sheet!=='expanded');
+      if(program){
+        const scroll=program.closest('.detail-scroll');
+        scroll.scrollTop+=program.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;
+      }
+    }
   }
   suppressClick=false;
 };
