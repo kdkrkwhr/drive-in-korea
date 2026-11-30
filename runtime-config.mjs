@@ -1,1 +1,1 @@
-export const naverKey = "";
+export const naverKey = "3nsyxmfunc";

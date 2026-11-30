@@ -38,7 +38,14 @@ export async function setupMap(select){
     const n=window.naver.maps;markers.forEach(m=>m.setMap(null));markers=[];
     venues.forEach(t=>{const marker=new n.Marker({map:native,title:t.name,position:new n.LatLng(t.lat,t.lon)});n.Event.addListener(marker,'click',()=>select(t));markers.push(marker);});
   }
-  function fit(){lon=127.6;lat=36;zoom=1;if(native){native.setCenter(new window.naver.maps.LatLng(lat,lon));native.setZoom(6);}else paint();}
+  function fit(){
+    lon=127.6;lat=36;zoom=1;
+    if(native){
+      const n=window.naver.maps;
+      const bounds=new n.LatLngBounds(new n.LatLng(33.18,125.6),new n.LatLng(38.45,129.8));
+      native.fitBounds(bounds,24);
+    }else paint();
+  }
   function focusResults(){
     if(!filtered||!venues.length){fit();return;}
     const xs=venues.map(t=>t.lon),ys=venues.map(t=>t.lat);
@@ -59,13 +66,48 @@ export async function setupMap(select){
   el.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY,lon,lat];el.setPointerCapture(e.pointerId);};
   el.onpointermove=e=>{if(!drag)return;const {scale}=geometry();lon=Math.max(123,Math.min(133,drag[2]-(e.clientX-drag[0])/(scale*.82)));lat=Math.max(32,Math.min(40,drag[3]+(e.clientY-drag[1])/scale));paint();};
   el.onpointerup=el.onpointercancel=()=>{drag=null;};
-  new ResizeObserver(paint).observe(el);
+  new ResizeObserver(()=>{
+    if(native){
+      const host=document.querySelector('#navermap');
+      const center=native.getCenter();
+      native.setSize(new window.naver.maps.Size(host.clientWidth,host.clientHeight));
+      native.setCenter(center);
+    }else paint();
+  }).observe(el.parentElement);
   fetch('./assets/coast.json').then(r=>r.json()).then(data=>{coast=data;paint();}).catch(()=>{document.querySelector('#map-label').textContent='극장 위치 · 해안선 로드 실패';});
-  if(naverKey){const script=document.createElement('script');script.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(naverKey);
-    const fallback=()=>{native=null;el.hidden=false;document.querySelector('#navermap').hidden=true;document.querySelector('#map-label').textContent='전국 위치도';document.querySelector('#map-credit').hidden=false;paint();};
-    let denied=false;window.navermap_authFailure=()=>{denied=true;fallback();};
-    script.onload=()=>{if(denied||!window.naver?.maps?.Map)return;try{const host=document.querySelector('#navermap');host.hidden=false;native=new window.naver.maps.Map(host,{center:new window.naver.maps.LatLng(36,127.6),zoom:6});el.hidden=true;document.querySelector('#map-label').textContent='네이버 지도';document.querySelector('#map-credit').hidden=true;focusResults();renderNative();}catch{fallback();}};document.head.append(script);}
-  return {update(items,isFiltered){venues=items;filtered=isFiltered;
+  if(naverKey){
+    const script=document.createElement('script');
+    const host=document.querySelector('#navermap');
+    const label=document.querySelector('#map-label');
+    const credit=document.querySelector('#map-credit');
+    let denied=false;
+    const fallback=()=>{
+      denied=true; native=null; el.hidden=false; host.hidden=true;
+      label.textContent='전국 위치도'; credit.hidden=false; paint();
+    };
+    window.navermap_authFailure=fallback;
+    window.initCinemaNaverMap=()=>{
+      if(denied || native) return;
+      try{
+        const n=window.naver.maps;
+        host.hidden=false;
+        native=new n.Map(host,{center:new n.LatLng(36,127.6),zoom:6});
+        el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
+        focusResults();renderNative();
+      }catch{fallback();}
+    };
+    const url=new URL('https://oapi.map.naver.com/openapi/v3/maps.js');
+    url.search=new URLSearchParams({ncpKeyId:naverKey,callback:'initCinemaNaverMap'});
+    script.src=url.href;script.onerror=fallback;
+    document.head.append(script);
+  }
+  return {focusVenue(t){
+    if(native){
+      const pos=new window.naver.maps.LatLng(t.lat,t.lon);
+      if(native.getZoom()<11) native.setZoom(11);
+      native.setCenter(pos);
+    }else{lon=t.lon;lat=t.lat;zoom=Math.max(zoom,6);paint();}
+  },update(items,isFiltered){venues=items;filtered=isFiltered;
     const key=items.map(t=>t.id).join('|');
     if(key!==selectionKey){selectionKey=key;focusResults();}
     if(native)renderNative();else paint();
