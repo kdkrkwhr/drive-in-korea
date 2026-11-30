@@ -151,3 +151,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   .pin.chosen { max-width:57vw; }
 }
 @media(prefers-reduced-motion:reduce) { *,*::before,*::after { animation:none!important;transition:none!important; } }
+
+.film-entry { display:flex; align-items:center; gap:8px; min-width:0; overflow-wrap:anywhere; }
+.film-entry img { flex:none; object-fit:cover; border-radius:3px; }
+.film-entry small { display:block; font-size:11px; }
+.venue-facts { display:grid; gap:7px; margin:9px 0 0; }
+.venue-facts div { display:grid; grid-template-columns:64px 1fr; gap:8px; align-items:baseline; }
+.venue-facts dt { color:var(--muted); font-size:12px; }
+.venue-facts dd,.venue-status-note { font-size:13px; line-height:1.55; }
+.venue-status-note { margin:0 0 12px; color:var(--muted); }

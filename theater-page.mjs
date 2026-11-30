@@ -1,7 +1,7 @@
-import {observeMinute} from './minute-clock.mjs?v=38a40448015d';
-import {copyAddress} from './detail-format.mjs?v=38a40448015d';
-import {details} from './detail-view.mjs?v=38a40448015d';
-import {koreaDay} from './model.mjs?v=38a40448015d';
+import {observeMinute} from './minute-clock.mjs?v=fdda9d4d40ee';
+import {copyAddress} from './detail-format.mjs?v=fdda9d4d40ee';
+import {details} from './detail-view.mjs?v=fdda9d4d40ee';
+import {koreaDay} from './model.mjs?v=fdda9d4d40ee';
 const article=document.querySelector('article[data-id]');
 let venue=JSON.parse(document.querySelector('#venue-data').textContent);
 let previous;
