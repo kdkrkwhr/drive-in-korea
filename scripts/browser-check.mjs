@@ -22,15 +22,25 @@ try {
   await sdkPage.route('https://oapi.map.naver.com/**', route => route.fulfill({
     contentType: 'text/javascript',
     body: `window.initCinemaNaverMap();
+      class LatLng {constructor(y,x){this.y=y;this.x=x;} lat(){return this.y;} lng(){return this.x;}}
+      class Point {constructor(x,y){this.x=x;this.y=y;}}
       class TestMap {
-        fitBounds() {} getCenter() {return null;} setCenter() {} setSize() {} setMapTypeId(type){window.lastMapType=type;}
+        constructor(host,options){this.updateBy(options.center,options.zoom);}
+        updateBy(center,zoom){this.center=center;this.zoom=zoom;window.cameraTarget=[center.lat(),center.lng(),zoom];}
+        getCenter(){return this.center;} getZoom(){return this.zoom;} getMinZoom(){return 5;}
+        setCenter(center){this.center=center;} setSize() {} setMapTypeId(type){window.lastMapType=type;}
+        getProjection(){const s=2**this.zoom;return {fromCoordToOffset:c=>new Point(c.lng()*s,-c.lat()*s),fromOffsetToCoord:p=>new LatLng(-p.y/s,p.x/s)};}
       }
-      window.naver={maps:{Map:TestMap,LatLng:class {},Size:class {},LatLngBounds:class {},MapTypeId:{HYBRID:'hybrid',NORMAL:'normal'},
+      window.naver={maps:{Map:TestMap,LatLng,Point,Size:class {},LatLngBounds:class {},MapTypeId:{HYBRID:'hybrid',NORMAL:'normal'},
         Marker:class {setMap() {}},Event:{addListener(){}}}};`
   }));
   await sdkPage.goto(addr);
   await sdkPage.waitForFunction(() => document.querySelector('#map-label').textContent === '네이버 지도');
   assert(await sdkPage.locator('#navermap').isVisible());
+  await sdkPage.locator('.card').first().waitFor();
+  assert.deepEqual(await sdkPage.evaluate(()=>window.cameraTarget),[37.5665,126.978,10]);
+  await sdkPage.locator('#fit').click();
+  assert(await sdkPage.evaluate(()=>window.cameraTarget[0]<37 && window.cameraTarget[2]<10));
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'hybrid');
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'normal');
   await sdkPage.evaluate(() => window.navermap_authFailure());
@@ -39,7 +49,9 @@ try {
   await sdkPage.close();
   const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await journey.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
-  await journey.goto(addr);await journey.locator('.pin.group').first().waitFor();
+  await journey.goto(addr);await journey.locator('.card').first().waitFor();
+  assert.equal(await journey.locator('#pins [data-key*=jeju]').count(),0);
+  await journey.locator('#fit').click();await journey.locator('.pin.group').first().waitFor();
   assert.equal(await journey.locator('.chip-row [aria-pressed=true]').count(),0);
   const group=journey.locator('.pin.group').first();
   const key=await group.getAttribute('data-key');
@@ -88,7 +100,8 @@ try {
     const mapBox = await page.locator('.map').boundingBox();
     assert.equal(mapBox.x,0);assert.equal(mapBox.y,0);assert.equal(mapBox.width,width);assert.equal(mapBox.height,height);
     const panelBox=await page.locator('#panel').boundingBox();
-    if(name==='desktop'){assert.equal(panelBox.x,16);assert.equal(panelBox.width,380);}
+    assert(await page.locator('#catalog-summary').innerText().then(text=>/^등록 \d+곳 · 오늘 상영 확인 \d+곳$/.test(text)));
+    if(name==='desktop'){assert.equal(panelBox.x,16);assert.equal(panelBox.width,420);}
     else {assert.equal(panelBox.x,0);assert.equal(panelBox.y+panelBox.height,height);}
     assert(mapBox.y + mapBox.height <= height + 1, 'Map fits in the viewport');
     if (name === 'mobile') {

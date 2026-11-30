@@ -122,7 +122,9 @@ function distance(t){
 function render({clockOnly=false}={}){
   const now=new Date(),day=koreaDay(now);lastMinute=Math.floor(now.getTime()/60000);
   const visible=theaters.filter(t=>matches(t,values,day));
-  const info=new Map(visible.map(t=>[t.id,visitInfo(t,now,day)]));
+  const info=new Map(theaters.map(t=>[t.id,visitInfo(t,now,day)]));
+  const confirmed=[...info.values()].filter(v=>v.kind==='confirmed').length;
+  $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · 오늘 상영 확인 '+confirmed+'곳';
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
   const scroll=list.scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;

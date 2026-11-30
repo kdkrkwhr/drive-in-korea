@@ -26,9 +26,15 @@
   <section class="panel" id="panel" aria-label="극장 탐색" data-sheet="compact">
     <button class="handle" id="list-toggle" aria-label="패널 펼치기" aria-expanded="false" aria-controls="browse detail"><span></span></button>
     <div id="browse">
-      <header class="mast"><a class="identity" href="./"><img src="./assets/cinema-icon.png" alt="" width="40" height="40"><h1>드라이브인 코리아</h1></a><button type="button" id="guide-open" aria-label="이용 안내" title="이용 안내"><i data-icon="info"></i></button></header>
+      <header class="browse-header">
+        <div class="mast"><a class="identity" href="./"><img src="./assets/cinema-icon.png" alt="" width="32" height="32">드라이브인 코리아</a><button type="button" id="guide-open" aria-label="이용 안내" title="이용 안내"><i data-icon="info"></i><span>이용 안내</span></button></div>
+        <div class="browse-hero"><h1>전국 자동차극장 지도</h1><p id="catalog-summary"></p></div>
+      </header>
       <form id="filters" role="search">
-        <div class="search"><i data-icon="search"></i><input type="search" id="query" name="q" aria-label="극장명·지역·영화 제목 검색" placeholder="극장명, 지역, 영화 제목 검색" autocomplete="off"><button type="button" id="query-clear" aria-label="검색어 지우기" hidden>×</button></div>
+        <div class="search-tools">
+          <div class="search"><i data-icon="search"></i><input type="search" id="query" name="q" aria-label="극장명·지역·영화 제목 검색" placeholder="극장명, 지역, 영화 제목" autocomplete="off"><button type="button" id="query-clear" aria-label="검색어 지우기" hidden>×</button></div>
+          <button type="button" id="more" aria-label="필터 더보기" aria-controls="filter-options" aria-expanded="false"><i data-icon="sliders"></i>필터<span id="filter-count"></span></button>
+        </div>
         <div class="chip-row" aria-label="주요 필터">
           <button type="button" data-filter="tonight" data-value="on" id="tonight" aria-pressed="false" title="오늘 회차가 확인된 극장"><i data-icon="film"></i>오늘 상영중</button>
           <button type="button" data-filter="suv" data-value="admit" aria-pressed="false" title="조건부 입장 포함" aria-label="SUV 가능, 조건부 입장 포함">SUV 가능</button>
@@ -37,8 +43,8 @@
         </div>
         <div class="region-row" aria-label="권역 선택"><button type="button" data-filter="region" data-value="" aria-pressed="true">전체</button><button type="button" data-filter="region" data-value="수도권">수도권</button><button type="button" data-filter="region" data-value="충청">충청</button><button type="button" data-filter="region" data-value="강원">강원</button><button type="button" data-filter="region" data-value="영남">영남</button><button type="button" data-filter="region" data-value="호남·제주">호남·제주</button></div>
       </form>
-      <div class="result-head"><h2>극장 목록 <span id="count" aria-live="polite"></span></h2><button type="button" id="more" aria-controls="filter-options" aria-expanded="false"><i data-icon="sliders"></i>필터 더보기<span id="filter-count"></span></button></div>
       <div id="filter-options" hidden></div>
+      <div class="result-head"><h2>검색 결과</h2><span id="count" aria-live="polite"></span></div>
       <div id="recovery" class="recovery" hidden><p role="status"></p><div></div></div>
       <div id="list" class="list" aria-label="극장 목록"><p>극장 목록을 불러오는 중입니다.</p></div>
     </div>
