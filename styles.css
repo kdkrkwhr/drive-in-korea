@@ -253,6 +253,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   #browse .browse-hero h1 { font-size:18px; }
   .panel[data-sheet=expanded] { height:88dvh; }
 }
+@media (min-width:480px) and (max-width:1000px) and (max-height:400px) {
+  .panel[data-sheet=detail] { height:168px; }
+  .panel[data-sheet=detail]:has(#catalog-status:not([hidden])) { height:208px; }
+  .panel[data-sheet=detail] #detail-content { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); }
+  .panel[data-sheet=detail] #detail .actions { position:static; align-content:center; padding:4px max(10px,env(safe-area-inset-right)) calc(4px + env(safe-area-inset-bottom)) 8px; border:0; border-left:1px solid var(--line); box-shadow:none; }
+}
 @media (min-width:540px) and (max-width:1000px) and (max-height:500px) {
   #browse #filters { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,.9fr); gap:0 12px; }
   #browse .search-tools { grid-column:1 / -1; }

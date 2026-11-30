@@ -518,3 +518,32 @@ ts	id	event	commit	hash	note	result
 2026-11-30T09:31:48Z	comparison	run	c9f8f9b	c1a9046a1c7a1880	exit 0, 0.7 s	holds
 2026-11-30T09:31:50Z	visit	sync	c9f8f9b	bec481ce48e95aa1	Korean missing-venue recovery, search filter access and published short vehicle fare verified in the existing browser journeys; full admissions remain in the detail grid.	holds
 2026-11-30T09:31:51Z	journey	sync	c9f8f9b	31a11a082270d099	Korean missing-venue recovery, search filter access and published short vehicle fare verified in the existing browser journeys; full admissions remain in the detail grid.	holds
+2026-11-30T09:38:11Z	state	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:38:11Z	transitions	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:38:12Z	preconditions	run	2a1bf8f	436955afc93e3778	exit 0, 0.6 s	holds
+2026-11-30T09:38:13Z	postconditions	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:38:13Z	invariants	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:38:14Z	liveness	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:38:14Z	system	run	2a1bf8f	1ae529d6a1be52c8	exit 0, 0.6 s	holds
+2026-11-30T09:38:15Z	visit	run	2a1bf8f	bec481ce48e95aa1	exit 0, 0.7 s	holds
+2026-11-30T09:38:15Z	journey	run	2a1bf8f	a33be8e484238711	exit 1, 32.8 s	broken
+2026-11-30T09:38:48Z	refresh	run	2a1bf8f	c62589a69718182a	exit 0, 1.5 s	holds
+2026-11-30T09:38:50Z	forecast	run	2a1bf8f	0c56d13bc0dcb027	exit 0, 0.8 s	holds
+2026-11-30T09:38:50Z	movie-metadata	run	2a1bf8f	7f4ef09ff9fdb2e0	exit 0, 0.8 s	holds
+2026-11-30T09:38:51Z	published-program	run	2a1bf8f	b28d54d83b8fb39f	exit 0, 1.1 s	holds
+2026-11-30T09:38:52Z	comparison	run	2a1bf8f	c1a9046a1c7a1880	exit 0, 1 s	holds
+2026-11-30T09:40:03Z	state	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:40:04Z	transitions	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:40:04Z	preconditions	run	2a1bf8f	436955afc93e3778	exit 0, 0.7 s	holds
+2026-11-30T09:40:05Z	postconditions	run	2a1bf8f	436955afc93e3778	exit 0, 0.6 s	holds
+2026-11-30T09:40:06Z	invariants	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:40:06Z	liveness	run	2a1bf8f	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:40:07Z	system	run	2a1bf8f	1ae529d6a1be52c8	exit 0, 0.5 s	holds
+2026-11-30T09:40:07Z	visit	run	2a1bf8f	bec481ce48e95aa1	exit 0, 0.8 s	holds
+2026-11-30T09:40:08Z	journey	run	2a1bf8f	46c5be2c94e2c612	exit 0, 53.6 s	holds
+2026-11-30T09:41:02Z	refresh	run	2a1bf8f	c62589a69718182a	exit 0, 1.4 s	holds
+2026-11-30T09:41:03Z	forecast	run	2a1bf8f	0c56d13bc0dcb027	exit 0, 0.9 s	holds
+2026-11-30T09:41:04Z	movie-metadata	run	2a1bf8f	7f4ef09ff9fdb2e0	exit 0, 1.2 s	holds
+2026-11-30T09:41:05Z	published-program	run	2a1bf8f	b28d54d83b8fb39f	exit 0, 1 s	holds
+2026-11-30T09:41:06Z	comparison	run	2a1bf8f	c1a9046a1c7a1880	exit 0, 1.2 s	holds
+2026-11-30T09:41:10Z	journey	sync	2a1bf8f	46c5be2c94e2c612	Measured marker collision and filtered map camera across responsive states, time-aware reading position restoration, and an offline 568px landscape layout.	holds

@@ -26,7 +26,7 @@ $('#filter-options').innerHTML=Object.entries(options).map(([key,items])=>'<fiel
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const catalogStatus=$('#catalog-status'),dateRecovery=$('#date-recovery');
 let catalogBody=null,catalogBusy=false,lastCheck=0;
-let theaters=[],map,selected,saved,returnFocus,lastMinute,nearby=null,values={};
+let theaters=[],map,selected,saved,resumeDetail,returnFocus,lastMinute,nearby=null,values={};
 const mobile=matchMedia('(max-width: 767px), (max-width: 1000px) and (max-height: 500px)');
 function listScroller(){return getComputedStyle(list).overflowY==='visible'?$('#browse'):list;}
 function dockSwitch(){
@@ -44,10 +44,26 @@ function writeURL() {
   history.replaceState(history.state,'',url);
 }
 function setSheet(mode) {
+  const previous=panel.dataset.sheet;
+  const camera=mobile.matches&&previous!==mode?map?.captureVisibleView():null;
+  if(mode==='peek'&&selected&&['expanded','detail'].includes(previous)){
+    const scroll=dialog.querySelector('.detail-scroll'),match=scroll?.querySelector('[data-matched-show]');
+    const bounds=scroll?.getBoundingClientRect(),row=match?.getBoundingClientRect();
+    resumeDetail={mode:previous,scroll:scroll?.scrollTop||0,matched:row&&row.top<bounds.bottom&&row.bottom>bounds.top};
+  }
   panel.dataset.sheet=mode;
   const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
   labelSheet(mode);
+  if(camera)map.restoreVisibleView(camera);
+  if(previous==='peek'&&mode===resumeDetail?.mode){
+    const scroll=dialog.querySelector('.detail-scroll');
+    if(scroll){
+      scroll.scrollTop=resumeDetail.scroll;
+      if(resumeDetail.matched)scrollToProgram(scroll.querySelector('[data-matched-show]'));
+    }
+    resumeDetail=null;
+  }
   document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
 }
 function labelSheet(mode){
@@ -90,7 +106,7 @@ function switchView(open) {
 function sheetGesture(expand) {
   const mode=panel.dataset.sheet;
   if(!selected)setSheet(expand?'expanded':'compact');
-  else if(expand)setSheet(mode==='peek'?'detail':'expanded');
+  else if(expand)setSheet(mode==='peek'?resumeDetail?.mode||'detail':'expanded');
   else setSheet(mode==='expanded'?'detail':'peek');
   if(selected)map.focusVenue(selected);
 }
@@ -153,16 +169,18 @@ function show(t,push=true,pinKey=null) {
     if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
   $('#location-note').hidden=true;$('#missing-venue').hidden=true;
-  selected=t;$('#browse').hidden=true;paintDetails();
+  resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
   const shortMapTap=pinKey && mobile.matches && innerHeight<=500;
-  setSheet(shortMapTap?'peek':'detail');map.focusVenue(t);
+  setSheet(shortMapTap?'peek':'detail');
+  if(shortMapTap)resumeDetail=null;
+  map.focusVenue(t);
   $(shortMapTap?'#list-toggle':'.close').focus({preventScroll:true});
 }
 function leave() {
   if(!selected)return;
-  selected=null;dialog.close();$('#browse').hidden=false;
+  resumeDetail=null;selected=null;dialog.close();$('#browse').hidden=false;
   if(saved){
     more(saved.more);setSheet(saved.sheet);map.restore(saved.camera,saved.pinKey);listScroller().scrollTop=saved.scroll;
   }

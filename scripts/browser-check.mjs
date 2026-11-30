@@ -273,14 +273,16 @@ try {
   await journey.locator('#minimize-detail').click();assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'peek');
   assert((await journey.locator('#panel').boundingBox()).height<84);assert.equal(new URL(journey.url()).searchParams.get('venue'),'gwangju');
   await journey.locator('#list-toggle').click();await journey.locator('#detail[open]').waitFor();
-  const simulateSwipe=top=>journey.locator('#detail .detail-scroll').evaluate((scroll,top)=>{
+  assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'expanded');
+  const simulateSwipe=(top,delta=-100)=>journey.locator('#detail .detail-scroll').evaluate((scroll,{top,delta})=>{
     scroll.scrollTop=top;
-    for(const [type,y] of [['touchstart',180],['touchend',80]]){
+    for(const [type,y] of [['touchstart',180],['touchend',180+delta]]){
       const event=new Event(type,{bubbles:true});
       Object.assign(event,{touches:[{clientX:80,clientY:y}],changedTouches:[{clientX:80,clientY:y}]});
       scroll.dispatchEvent(event);
     }
-  },top);
+  },{top,delta});
+  await simulateSwipe(0,100);assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'detail');
   await simulateSwipe(100);assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'detail');
   await simulateSwipe(0);assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'expanded');
   const poster=await journey.locator('.film-poster').first().boundingBox();assert(Math.abs(poster.width-38)<0.01);assert(Math.abs(poster.height-54)<0.01);
@@ -334,7 +336,16 @@ try {
   await journey.locator('#detail[open]').waitFor();
   assert.equal(await journey.locator('#detail-day').inputValue(),'2026-12-02');
   assert.equal(await journey.locator('.showtimes li').count(),0);
+  if(await journey.locator('#panel').getAttribute('data-sheet')!=='expanded')await journey.locator('#list-toggle').click();
   await journey.locator('.week-program summary').click();
+  const weekRow=journey.locator('.week-program dl>div').nth(1);
+  await weekRow.scrollIntoViewIfNeeded();
+  const readingPosition=await journey.locator('.detail-scroll').evaluate(el=>el.scrollTop);
+  await journey.locator('#minimize-detail').tap();await journey.clock.fastForward(61000);
+  await journey.locator('#list-toggle').tap();
+  assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'expanded');
+  assert(await journey.locator('.week-program').evaluate(el=>el.open));
+  assert(Math.abs(await journey.locator('.detail-scroll').evaluate(el=>el.scrollTop)-readingPosition)<3);
   assert.equal(await journey.locator('.week-program dt').count(),7);
   assert.match(await journey.locator('.week-program dl').innerText(),/화요일 검증 영화/);
   await journey.reload();await journey.locator('#detail[open]').waitFor();
