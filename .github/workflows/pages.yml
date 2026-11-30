@@ -41,7 +41,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          rsync -a --delete --exclude=.git --exclude=CNAME dist/ release/
+          rsync -ac --delete --exclude=.git --exclude=CNAME dist/ release/
           cd release
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
@@ -57,7 +57,11 @@ jobs:
         run: |
           base="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)"
           for attempt in $(seq 1 24); do
-            if curl -fsSL "${base%/}/theater-data/latest.json?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/public.json" &&
+            if curl -fsSL "${base%/}/?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/home.html" &&
+               cmp -s dist/index.html "$RUNNER_TEMP/home.html" &&
+               curl -fsSL "${base%/}/map-engine.mjs?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/map.mjs" &&
+               cmp -s dist/map-engine.mjs "$RUNNER_TEMP/map.mjs" &&
+               curl -fsSL "${base%/}/theater-data/latest.json?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/public.json" &&
                cmp -s dist/theater-data/latest.json "$RUNNER_TEMP/public.json" &&
                curl -fsSL "${base%/}/app.mjs?v=$GITHUB_RUN_ID-$attempt" -o "$RUNNER_TEMP/public.mjs" &&
                cmp -s dist/app.mjs "$RUNNER_TEMP/public.mjs" &&
@@ -69,4 +73,3 @@ jobs:
             sleep 10
           done
           exit 1
-
