@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=34f485b0763c';
-import {facetCount} from './project-search.mjs?v=34f485b0763c';
-import {details} from './detail-view.mjs?v=34f485b0763c';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=34f485b0763c';
-import {observeMinute} from './minute-clock.mjs?v=34f485b0763c';
-import {setupMap} from './map-engine.mjs?v=34f485b0763c';
-import {comparisonRows} from './table-view.mjs?v=34f485b0763c';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=eca130da88f0';
+import {facetCount} from './project-search.mjs?v=eca130da88f0';
+import {details} from './detail-view.mjs?v=eca130da88f0';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=eca130da88f0';
+import {observeMinute} from './minute-clock.mjs?v=eca130da88f0';
+import {setupMap} from './map-engine.mjs?v=eca130da88f0';
+import {comparisonRows} from './table-view.mjs?v=eca130da88f0';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -77,7 +77,7 @@ function labelSheet(mode){
   $('#sheet-label').textContent=label;
   $('#list-toggle').setAttribute('aria-label',mode==='compact'?'극장 목록 펼치기':mode==='peek'?label+' 상세 보기':label);
   if(mode==='compact')$('#list-toggle').setAttribute('aria-describedby','dock-remaining');
-  else if(mode==='peek'||mode==='detail')$('#list-toggle').setAttribute('aria-describedby','dock-session');
+  else if(mode==='peek'||mode==='detail')$('#list-toggle').setAttribute('aria-describedby',$('#dock-source').hidden?'dock-session':'dock-session dock-source');
   else $('#list-toggle').removeAttribute('aria-describedby');
 }
 function more(open) {
@@ -177,10 +177,12 @@ function paintDetails() {
     next?prefix+next.time+' '+(simultaneous>1?simultaneous+'편 동시 상영':next.title):program?program.title+(program.missing?' · 확인된 회차 없음':' · 남은 회차 없음'):info.summary;
   const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
   const origin=screeningSource(currentSchedule(selected,day),shared?shared.row:next);
-  const attributed=origin&&!shared&&next?summary.replace(prefix,'영진위 편성 '):summary+(origin?' · 영진위 편성':'');
+  panel.toggleAttribute('data-invitation',Boolean(shared));
+  const source=$('#dock-source');source.textContent=shared?origin:'';source.hidden=!source.textContent;
+  const attributed=origin&&!shared&&next?summary.replace(prefix,'영진위 편성 '):summary;
   $('#dock-session').textContent=dayPrefix+attributed;
   $('#dock-session').title=[dayPrefix+summary,origin].filter(Boolean).join(' · ');
-  if(panel.dataset.sheet==='detail')labelSheet('detail');
+  if(['detail','peek'].includes(panel.dataset.sheet))labelSheet(panel.dataset.sheet);
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null,visit=null) {
@@ -558,7 +560,7 @@ handle.onclick=()=>{
   if(!suppressClick){
     if(selected&&panel.dataset.sheet==='expanded'){setSheet('peek');map.focusVenue(selected);}
     else{
-      const program=selected&&panel.dataset.sheet==='detail'?(dialog.querySelector('[data-matched-show]')||dialog.querySelector('.showtimes')?.closest('section')):null;
+      const program=selected&&panel.dataset.sheet==='detail'?(dialog.querySelector('[data-matched-show]')||dialog.querySelector('.showtimes .upcoming')||dialog.querySelector('.showtimes')?.closest('section')):null;
       sheetGesture(panel.dataset.sheet!=='expanded');
       scrollToProgram(program);
     }
