@@ -1,0 +1,2 @@
+Seeded change: drop the final KST hour of the evening forecast.
+FAIL 5 !== 6

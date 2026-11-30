@@ -54,3 +54,16 @@ ts	id	event	commit	hash	note	result
 2026-11-30T04:13:54Z	visit	run	bb86520	8106455906940da0	exit 0, 0.1 s	holds
 2026-11-30T04:13:54Z	journey	run	bb86520	da68fbead09e339e	exit 0, 4.1 s	holds
 2026-11-30T04:13:58Z	refresh	run	bb86520	365478d0486b7a1c	exit 0, 0.2 s	holds
+2026-11-30T04:16:39Z	forecast	add	ad8166f	104d7c6336bfa7b2	KMA evening hours include the following KST midnight and expire when the date changes	unchecked
+2026-11-30T04:16:40Z	waived-runtime-config-mjs	waive	ad8166f		This tracked local preview module exports one empty public key constant. The build writes the deployment-specific key and the browser journey covers both SDK authorization outcomes.	waived
+2026-11-30T04:16:42Z	state	run	ad8166f	2bbc2db6d3e2c15f	exit 0, 0.5 s	holds
+2026-11-30T04:16:42Z	transitions	run	ad8166f	2bbc2db6d3e2c15f	exit 0, 0.6 s	holds
+2026-11-30T04:16:43Z	preconditions	run	ad8166f	2bbc2db6d3e2c15f	exit 0, 0.6 s	holds
+2026-11-30T04:16:43Z	postconditions	run	ad8166f	2bbc2db6d3e2c15f	exit 0, 0.6 s	holds
+2026-11-30T04:16:44Z	invariants	run	ad8166f	2bbc2db6d3e2c15f	exit 0, 0.6 s	holds
+2026-11-30T04:16:45Z	liveness	run	ad8166f	2bbc2db6d3e2c15f	exit 0, 0.4 s	holds
+2026-11-30T04:16:45Z	system	run	ad8166f	9f852ceb64a6a8f3	exit 0, 0.6 s	holds
+2026-11-30T04:16:46Z	visit	run	ad8166f	8106455906940da0	exit 0, 0.7 s	holds
+2026-11-30T04:16:46Z	journey	run	ad8166f	da68fbead09e339e	exit 0, 15.6 s	holds
+2026-11-30T04:17:02Z	refresh	run	ad8166f	365478d0486b7a1c	exit 0, 1.2 s	holds
+2026-11-30T04:17:03Z	forecast	run	ad8166f	104d7c6336bfa7b2	exit 0, 0.8 s	holds
