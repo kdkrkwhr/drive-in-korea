@@ -37,7 +37,7 @@ for (const [file, body] of assets) {
   await writeFile('dist/'+file,built);
 }
 let index=await readFile('index.html','utf8');
-const list=data.theaters.map(t=>`<li><a href="./theaters/${t.id}/">${e(t.name)}</a></li>`).join('');
+const list=data.theaters.map(t=>`<li><a href="./theaters/${t.id}/">${e(t.name)}</a>${t.programMode==='event'?' · 행사 연계 상영':t.operation==='unknown'?' · 영업 미확인':''}</li>`).join('');
 index=index.replace('<!-- canonical -->',`<link rel="canonical" href="${e(base.href)}">`).replace('<!-- directory -->',`<details class="static-index"><summary>전체 극장 페이지 · ${data.theaters.length}곳</summary><ul>${list}</ul></details>`);
 index = index.replace('<!-- nojs-directory -->', '<ul>'+list+'</ul>');
 index = index.replace('href="./styles.css"','href="./styles.css?v='+revision+'"')

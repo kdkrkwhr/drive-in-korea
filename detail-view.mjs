@@ -1,4 +1,4 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays} from './model.mjs';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs';
 import {icon,dateLabel,statusBadge,venueLinks} from './detail-format.mjs';
 export {dateLabel};
 
@@ -49,13 +49,13 @@ function weekProgram(t,today,day) {
   const rows=weekDays(today).map(date=>{
     const s=currentSchedule(t,date);
     const summary=s.shows.length?s.shows.map(row=>'<span><time>'+e(row.time)+'</time> '+e(row.title)+'</span>').join(''):
-      '<small>'+e(s.status==='none'?'상영 없음':s.status==='unpublished'?'시간표 미공지':'편성 미확인')+'</small>';
+      '<small>'+e(scheduleMessage(s))+'</small>';
     return '<div'+(date===day?' class="chosen"':'')+'><dt>'+e(dateLabel(date))+'</dt><dd>'+summary+'</dd></div>';
   });
   return '<details class="week-program"><summary>일주일 시간표</summary><dl>'+rows.join('')+'</dl></details>';
 }
 function admission(t) {
-  const cell=(symbol,title,value,note)=>`<div><dt>${icon(symbol)}${title}</dt><dd>${e(value||'확인 필요')}${note?'<small>'+e(note)+'</small>':''}</dd></div>`;
+  const cell=(symbol,title,value,note)=>`<div><dt>${icon(symbol)}${title}</dt><dd>${e(value||'공개 정보 없음')}${note?'<small>'+e(note)+'</small>':''}</dd></div>`;
   const [price,...rest]=(t.price||'').split(/ · |\.\s+/);
   return `<section class="policies"><h3>입장 조건</h3><dl>
     ${cell('wallet','관람 요금',price,rest.join(' · '))}
@@ -70,9 +70,6 @@ function radioLabel(t) {
 }
 export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Date()}={}) {
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
-  const unavailable={noSource:'공개 시간표 주소를 확인하지 못했습니다.',sourceError:'극장 시간표에 연결하지 못했습니다.',
-    noDatedProgram:'공식 안내에서 이 날짜의 회차를 확인하지 못했습니다.',imageNotice:'극장이 이미지로 게시한 시간표입니다.',
-    undatedProgram:'극장 게시 시간표 · 적용 날짜 미표기',noDirectoryMatch:'영화진흥위원회의 해당 지역 목록에서 이 극장의 편성을 찾지 못했습니다.'};
   const scheduleLink=s.noticeUrl||s.source||t.scheduleUrl||t.kobisUrl;
   const radio=radioLabel(t);
   const rows=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time))
@@ -87,7 +84,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${info.kind==='unknown'||isStopped(t)?'<p class="meta">기본 정보 확인 '+e(t.checked)+' · '+source(t)+'</p>':''}</div>
     ${(isStopped(t)||t.operation==='unknown')&&t.statusNote?'<p class="venue-status-note">'+e(t.statusNote)+'</p>':''}
     <section class="info-box"><div class="section-title"><h3>${dated&&day===koreaDay(now)?'오늘의 상영시간표':'상영시간표'}</h3><span>${dated?e(dateLabel(day)):''}</span></div>
-    ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:unavailable[s.reason]||labels.schedule[s.status])+'</p>'}
+    ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:scheduleMessage(s))+'</p>'}
     ${s.listedShows?.length?'<ul class="posted-program">'+s.listedShows.map(r=>'<li><time>'+e(r.time)+'</time> '+e(r.title)+'</li>').join('')+'</ul>':''}
     ${dated&&rows&&!info.next?'<p class="meta">'+e(info.summary)+'</p>':''}
     <p class="meta">${s.checkedAt?(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt))+' · ':''}${scheduleLink?link(scheduleLink,s.noticeUrl?'날짜별 공지 보기 ↗':'공식 상영 안내 ↗'):source(t)}${s.evidenceUrl?' · '+link(s.evidenceUrl,'편성 원자료 ↗'):''}</p></section>

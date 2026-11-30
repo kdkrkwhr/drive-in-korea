@@ -74,6 +74,32 @@ test('comparison prioritizes verified shows, expires at midnight and preserves v
   assert.match(today,/region=[^"]+&amp;venue=one/);assert.doesNotMatch(today,/22:22|view=table/);
   const expired=make('2026-12-01','status');assert.doesNotMatch(expired,/19:20|강수확률 최대/);assert.match(expired,/극장 문의/);
 });
+test('unverified listings are opt-in, date-specific shows and event venues are discoverable',()=>{
+  const unknown={...venue,operation:'unknown',schedule:{date:day,status:'unavailable',shows:[],reason:'noDirectoryMatch'}};
+  assert(!matches(unknown,{},day));
+  assert(matches(unknown,{unverified:'on'},day));
+  assert(!matches(unknown,{unverified:'on',tonight:true},day));
+  assert(matches({...unknown,schedule:venue.schedule},{},day));
+  assert(matches({...unknown,programMode:'event'},{},day));
+  assert.equal(visitInfo(unknown,new Date(day+'T12:00:00+09:00')).status,'영업 미확인');
+  const posted={...venue,schedule:{date:day,status:'unavailable',checkedAt:day+'T07:00:00+09:00',source:'https://example.org',reason:'undatedProgram',shows:[],listedShows:[row]}};
+  const make=date=>comparisonRows([posted],new Map([[posted.id,visitInfo(posted,new Date(day+'T12:00:00+09:00'),date)]]),date,'status');
+  assert.match(make(day),/적용 날짜 미표기[\s\S]*19:20/);
+  assert.doesNotMatch(make('2026-12-01'),/19:20/);
+  assert(!matches(posted,{tonight:true},day));
+});
+test('Choi checks screening dates inside the linked ticket product and rejects expired options',async()=>{
+  const home='<a href="/product/film/403/category/1/display/2/?icid=main">1회차 20:10 눈동자</a>';
+  const product={ '@type':'ProductGroup',name:'1회차  20:10 눈동자',hasVariant:[{additionalProperty:[
+    {name:'상영일자선택',value:'6월26일'},{name:'상영시간',value:'20시 10분'}]}]};
+  const load=async url=>{assert.equal(url,'https://choicinema.kr/product/film/403/category/1/display/2/');
+    return {html:'<p>개봉 : 2026.06.24.</p><script type="application/ld+json">'+JSON.stringify(product)+'</script>'};};
+  const run=date=>operatorProgram({id:'choi'},home,date,null,load);
+  assert.deepEqual((await run('2026-06-26')).shows,[{title:'눈동자',time:'20:10'}]);
+  assert.equal((await run(day)).reason,'noBookingDate');
+  assert.equal((await run('2027-06-26')).reason,'noDatedProgram');
+  await assert.rejects(operatorProgram({id:'choi'},home,day,null,async()=>{throw Error();}));
+});
 test('operator feeds isolate venue, weekday and date; undated hours stay outside today’s screenings',async()=>{
   const film={movieCode:'1',bizCode:'00033',movieName:'영화',playDate:'20261130',scheduleList:[{viewTypeList:[
     {movieCode:'1',bizCode:'00033',playDate:'20261130',startTime:'1930'},

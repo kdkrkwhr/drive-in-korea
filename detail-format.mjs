@@ -57,7 +57,7 @@ export function venueLinks(t) {
   return {map,url:t.source,label:'등록 정보 보기'};
 }
 export function statusBadge(t,info) {
-  const title={confirmed:info.future?'상영 예정':'오늘 상영',open:'운영 확인',unknown:'확인 필요',stopped:labels.operation[t.operation]}[info.kind];
+  const title={confirmed:info.future?'상영 예정':'오늘 상영',open:'운영 확인',unknown:info.status,stopped:labels.operation[t.operation]}[info.kind];
   return '<span class="state '+info.kind+'">'+e(title)+'</span>';
 }
 export function miniTags(t) {
@@ -73,7 +73,7 @@ export function card(t,info,dateQuery='') {
   const tags=miniTags(t);
   const next=info.next;
   const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
-  const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'';
+  const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'<p class="card-meta">'+e(info.summary)+'</p>';
   return `<a class="card" href="./theaters/${e(t.id)}/${e(dateQuery)}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
     ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;

@@ -11,14 +11,15 @@ const comparison=$('#table-view'), tableRows=$('#compare-rows'), results=$('#com
 const modeSwitch=$('.view-switch'), extraOptions=$('#filter-options'), recoveryBox=$('#recovery');
 dialog.addEventListener('error',handlePosterError,true);
 list.addEventListener('error',handlePosterError,true);
-const keys=['q','region','suv','booking','food','tonight','date'];
+const keys=['q','region','suv','booking','food','tonight','date','unverified'];
 const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영'};
 const options={
+  unverified:[['on','영업 미확인 극장 포함']],
   region:[['호남','호남만'],['제주','제주만']],
   suv:[['yes','제한 없음'],['conditional','조건부 가능'],['no','입장 불가'],['unknown','미확인']],
   booking:[['onsite','현장 발권']],food:[['conditional','조건부 반입'],['no','반입 불가']]
 };
-const labels={region:'세부 권역',suv:'SUV 입장',booking:'발권',food:'외부 음식'};
+const labels={unverified:'운영 상태',region:'세부 권역',suv:'SUV 입장',booking:'발권',food:'외부 음식'};
 $('#filter-options').innerHTML=Object.entries(options).map(([key,items])=>'<fieldset><legend>'+labels[key]+'</legend>'+items.map(([value,label])=>'<button type="button" data-filter="'+key+'" data-value="'+value+'" aria-pressed="false">'+label+'</button>').join('')+'</fieldset>').join('');
 document.querySelectorAll('[data-icon]').forEach(el=>el.outerHTML=icon(el.dataset.icon));
 let theaters=[],map,selected,saved,returnFocus,lastMinute,nearby=null,values={};
@@ -151,6 +152,10 @@ function controls(){
 }
 function recovery(visible,day){
   const box=$('#recovery');box.hidden=visible.length>0;if(box.hidden)return;
+  if(values.unverified!=='on' && theaters.some(t=>matches(t,{...values,unverified:'on'},day))){
+    box.innerHTML='<p role="status">현재 조건에 맞는 영업 미확인 기록이 있습니다.</p><div><button data-filter="unverified" data-value="on">영업 미확인 극장 포함</button></div>';
+    return;
+  }
   const priority=['q','tonight','suv','booking','food','region'].filter(k=>values[k]);
   const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''},day)))||priority[0];
   const region=values.region||'전국';

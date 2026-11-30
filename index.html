@@ -21,7 +21,7 @@
     </div>
     <div id="cluster-panel" class="map-pop" aria-label="겹친 극장 목록" hidden></div>
     <p id="location-note" role="status" hidden></p>
-    <details class="map-legend"><summary><i data-icon="layers"></i>핀 범례</summary><ul><li class="confirmed">오늘 상영</li><li class="open">운영 확인</li><li class="unknown">확인 필요</li><li>숫자 · 인접 극장 수</li></ul></details>
+    <details class="map-legend"><summary><i data-icon="layers"></i>핀 범례</summary><ul><li class="confirmed">오늘 상영</li><li class="open">운영 확인</li><li class="unknown">비상설·영업 미확인</li><li>숫자 · 인접 극장 수</li></ul></details>
     <small class="credit"><span id="map-label">전국 위치도</span><span id="map-credit"> · Natural Earth</span></small>
   </section>
   <section class="panel" id="panel" aria-label="극장 탐색" data-sheet="compact">
@@ -80,7 +80,7 @@
   </div>
 </dialog>
 <dialog id="guide" aria-labelledby="guide-title"><header><h2 id="guide-title">이용 안내</h2><button type="button" aria-label="이용 안내 닫기" id="guide-close">×</button></header>
-  <section id="sources"><p>지도에서 극장을 선택하면 오늘의 상영표와 차량 입장 조건을 볼 수 있습니다. 운영 정보가 미확인인 곳은 방문 전에 극장에 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section><!-- directory -->
+  <section id="sources"><p>지도에서 극장을 선택하면 오늘의 상영표와 차량 입장 조건을 볼 수 있습니다. 최근 영업을 확인할 수 없는 극장은 필터에서 ‘영업 미확인 극장 포함’을 켜면 볼 수 있습니다. 시간표에 날짜가 없는 경우 게시된 회차를 별도로 표시합니다.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section><!-- directory -->
 </dialog>
 <noscript><div class="no-js">극장별 주소와 입장 조건을 확인하세요.<!-- nojs-directory --></div></noscript>
 <script type="module" src="./app.mjs"></script>

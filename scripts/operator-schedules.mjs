@@ -174,6 +174,48 @@ async function jejuProgram(html,day,note,load){
     return shows.length?{noticeUrl,shows}:source;
   }catch{return source;}
 }
+async function choiProgram(html,day,load) {
+  const links=new Map();
+  for(const match of clean(html).matchAll(/<a\b[^>]*\shref="(\/product\/[^"#?]+)(?:\?[^"#]*)?"[^>]*>([\s\S]*?)<\/a>/gi)) {
+    const name=plainText(match[2]).replace(/\s+/g,' ').trim();
+    if(/^\d+회차\s+\d{1,2}:\d{2}\s+\S/.test(name))links.set(new URL(match[1],'https://choicinema.kr').href,name);
+  }
+  if(!links.size)return {reason:'noDatedProgram'};
+  const shows=[];
+  let parsedAll=true,failed=false;
+  for(const [url,name] of links) {
+    let page;
+    try{page=(await load(url)).html;}catch{failed=true;continue;}
+    const [,time,title]=/^\d+회차\s+(\d{1,2}:\d{2})\s+(.+)$/.exec(name);
+    const release=plainText(page).match(/개봉\s*[:：]\s*(\d{4})\.(\d{2})\.(\d{2})/);
+    const age=release?(Date.parse(day)-Date.parse(release.slice(1).join('-')))/86400000:NaN;
+    let parsed=false;
+    for(const tag of page.matchAll(/<script\b[^>]*\btype=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+      let product;
+      try{product=JSON.parse(tag[1]);}catch{continue;}
+      if(product?.['@type']!=='ProductGroup'||product.name?.replace(/\s+/g,' ').trim()!==name)continue;
+      for(const variant of product.hasVariant||[]) {
+        const props=variant.additionalProperty||[];
+        const date=props.find(p=>p.name?.startsWith('상영일자선택'))?.value?.match(/^(?:(\d{4})년\s*)?(\d{1,2})월\s*(\d{1,2})일$/);
+        const start=props.find(p=>p.name==='상영시간')?.value?.match(/^(\d{1,2})시\s*(\d{1,2})분/);
+        if(!date||!start)continue;
+        parsed=true;
+        if(Number(day.slice(5,7))!==+date[2]||Number(day.slice(8))!==+date[3])continue;
+        // Month/day options omit the year. Only bind them during the film's release window.
+        if(date[1] && date[1]!==day.slice(0,4))continue;
+        if(!date[1] && !(age>=0&&age<=31)){parsedAll=false;continue;}
+        const row={time:time.padStart(5,'0'),title};
+        if(row.time===start[1].padStart(2,'0')+':'+start[2].padStart(2,'0')&&validRow(row))shows.push(row);
+        else parsedAll=false;
+      }
+    }
+    parsedAll&&=parsed;
+  }
+  if(failed&&!shows.length)throw Error('Booking page unavailable');
+  const noticeUrl=links.size===1?links.keys().next().value:undefined;
+  return shows.length?{shows,noticeUrl}:{reason:parsedAll?'noBookingDate':'noDatedProgram',noticeUrl};
+}
+
 export async function operatorProgram(t,html,day,note,load,{future=false}={}){
   // Current listings and recurring weekdays have no published end date.
   if(future&&['pyeongtaek','jayuro','pocheon','starlight'].includes(t.id))return {reason:'noDatedProgram'};
@@ -181,6 +223,7 @@ export async function operatorProgram(t,html,day,note,load,{future=false}={}){
   if(t.id==='pyeongtaek')return {shows:pyeongtaekShows(JSON.parse(html),day)};
   if(t.id==='jayuro')return {shows:jayuroShows(html,day)};
   if(t.id==='gangneung')return {shows:await gangneungShows(t,html,day,note,load)};
+  if(t.id==='choi')return choiProgram(html,day,load);
   if(t.id==='jeju')return jejuProgram(html,day,note,load);
   if(t.id==='pocheon'||t.id==='starlight'){
     const listedShows=undatedShows(t.id,html);

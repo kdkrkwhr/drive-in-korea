@@ -1,17 +1,17 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay} from './model.mjs';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage} from './model.mjs';
 import {icon,statusBadge,venueLinks} from './detail-format.mjs';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
 
 function program(t,info,day) {
-  const {shows,status,reason}=currentSchedule(t,day);
-  if(!shows.length) {
-    const reasons={undatedProgram:'게시 시간표 · 날짜 미표기',noDirectoryMatch:'통합전산망 지점 미확인',noDatedProgram:'회차 미확인',sourceError:'시간표 연결 실패'};
-    const text=info.kind==='stopped'?info.status:status==='none'?'상영 없음':reasons[reason]||'극장 문의';
-    return '<span class="compare-muted">'+e(text)+'</span>';
-  }
-  return '<ol class="compare-program">'+[...shows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
+  const schedule=currentSchedule(t,day);
+  const dated=schedule.shows.length>0;
+  const posted=schedule.reason==='undatedProgram'?schedule.listedShows:[];
+  const rows=dated?schedule.shows:posted;
+  const note=dated?'':'<span class="compare-muted">'+e(info.kind==='stopped'?info.status:scheduleMessage(schedule))+'</span>';
+  if(!rows?.length)return note;
+  return note+'<ol class="compare-program">'+[...rows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
     '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>'
   ).join('')+'</ol>';
 }

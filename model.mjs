@@ -1,5 +1,5 @@
 export const labels = {
-  operation: { open: '운영 확인', paused: '휴업', closed: '폐업', unknown: '운영 확인 필요' },
+  operation: { open: '운영 확인', paused: '휴업', closed: '폐업', unknown: '영업 미확인' },
   schedule: { confirmed: '상영 확인', none: '상영 없음', unpublished: '시간표 미공지', unavailable: '시간표 확인 필요' },
   suv: { yes: 'SUV 가능', conditional: 'SUV 조건부', no: 'SUV 불가', unknown: 'SUV 미확인' },
   booking: { online: '온라인 예매', both: '예매·현장 발권', onsite: '현장 발권', unknown: '예매 방식 미확인' },
@@ -38,6 +38,18 @@ export function isStopped(theater) {
   return ['paused', 'closed'].includes(theater.operation);
 }
 
+export function scheduleMessage(schedule) {
+  if (schedule.status === 'none' || schedule.status === 'unpublished') return labels.schedule[schedule.status];
+  if (schedule.reason === 'undatedProgram') return '게시 시간표 · 적용 날짜 미표기';
+  if (schedule.reason === 'imageNotice') return '이미지 시간표 · 원문에서 확인';
+  if (schedule.operator?.reason === 'sourceError' || schedule.reason === 'sourceError') return '시간표 출처 연결 실패';
+  if (schedule.reason === 'noDirectoryMatch') return '영진위 지역 목록에서 지점 미확인';
+  if (schedule.reason === 'noBookingDate') return '공식 예매처에 선택일 회차 미게시';
+  if (schedule.reason === 'noDatedProgram') return schedule.kobis?.status === 'empty'
+    ? '영진위에 선택일 회차 미등록' : '공식 안내에서 선택일 회차 미확인';
+  return schedule.reason === 'noSource' ? '공개 시간표 출처 미확인' : '극장 문의';
+}
+
 export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   const schedule = currentSchedule(theater, day);
   const minute = new Date(now.getTime() + 9 * 3600000).toISOString().slice(11, 16);
@@ -47,15 +59,20 @@ export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   if (schedule.status === 'confirmed') {
     return {kind:'confirmed',status:future?'상영 예정':'오늘 상영 확인',future,next,summary:next ? next.time + ' ' + next.title : '오늘 남은 회차 없음'};
   }
-  return {kind:theater.operation === 'open' ? 'open' : 'unknown', status:labels.operation[theater.operation], summary:labels.schedule[schedule.status]};
+  let summary=scheduleMessage(schedule);
+  if(schedule.reason==='undatedProgram' && schedule.listedShows?.length) {
+    summary+=' · '+schedule.listedShows.map(row=>row.time+' '+row.title).join(' / ');
+  }
+  return {kind:theater.operation === 'open' ? 'open' : 'unknown', status:theater.programMode === 'event' ? '행사 연계 상영' : labels.operation[theater.operation], summary};
 }
 
-export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, stopped=false}, day = koreaDay()) {
+export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, stopped=false, unverified=''}, day = koreaDay()) {
   const compact = s => s.toLowerCase().replace(/\s/g,'');
   const schedule = currentSchedule(t, day);
   const haystack = [t.name, t.city, t.region, t.address, ...schedule.shows.map(row => row.title)];
   const inRegion = !region || t.region === region || (region === '호남·제주' && ['호남','제주'].includes(t.region));
-  return (stopped || !isStopped(t)) && (!q || compact(haystack.join(' ')).includes(compact(q))) &&
+  const verified = t.operation !== 'unknown' || t.programMode === 'event' || schedule.status === 'confirmed';
+  return (verified || unverified === 'on') && (stopped || !isStopped(t)) && (!q || compact(haystack.join(' ')).includes(compact(q))) &&
     inRegion && (!suv || (suv === 'admit' ? ['yes','conditional'].includes(t.suv) : t.suv === suv)) &&
     (!booking || t.booking === booking || (t.booking === 'both' && ['online','onsite'].includes(booking))) &&
     (!food || t.food === food) && (!tonight || schedule.status === 'confirmed');

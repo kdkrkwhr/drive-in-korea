@@ -25,7 +25,7 @@ function validateMovie(row) {
 }
 function validateSchedule(s,t,version){
   assert(date(s.date)&&Object.hasOwn(labels.schedule,s.status));assert(Array.isArray(s.shows));
-  if(s.reason)assert(['noSource','sourceError','imageNotice','undatedProgram','noDatedProgram','noDirectoryMatch'].includes(s.reason));
+  if(s.reason)assert(['noSource','sourceError','imageNotice','undatedProgram','noDatedProgram','noDirectoryMatch','noBookingDate'].includes(s.reason));
   if(s.kobis){
     const k=s.kobis;
     assert(k.directory===t.kobisUrl&&url(k.url)&&['listed','empty','unlisted','error'].includes(k.status));

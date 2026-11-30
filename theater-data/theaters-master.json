@@ -488,7 +488,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2003-12-13입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -526,7 +526,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2023-09-19입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -568,7 +568,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2009-06-22입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -584,7 +584,7 @@
     "lon": 127.212248,
     "source": "https://choicinema.kr/shopinfo/guide.html",
     "checked": "2026-11-30",
-    "operation": "open",
+    "operation": "unknown",
     "suv": "unknown",
     "booking": "both",
     "food": "unknown",
@@ -606,7 +606,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "극장 공식 홈페이지에 편성과 회차 예매 안내가 있습니다.",
+    "statusNote": "11월 30일 확인 당시 공식 예매처에 남아 있던 눈동자 회차는 6월 26~28일용입니다. 이후 정규 영업은 확인되지 않았습니다.",
     "price": "차량 1대 25,000원부터 · 입장권 5매로 평일 1회 무료 · 당근 단골 인증 시 기본가 10% 할인 (업체 게시 조건)",
     "bookingUrl": "https://choicinema.kr/",
     "radio": "입장권에 FM 채널 표시",
@@ -614,9 +614,10 @@
     "scheduleUrl": "https://choicinema.kr/",
     "references": [
       "https://choicinema.kr/shopinfo/faq.html",
-      "https://www.daangn.com/kr/local-profile/초이자동차극장-rd2hqpky49co/"
+      "https://www.daangn.com/kr/local-profile/초이자동차극장-rd2hqpky49co/",
+      "https://choicinema.kr/product/1회차-2010-눈동자/403/category/1/display/2/"
     ],
-    "operationStatus": "open",
+    "operationStatus": "unknown",
     "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105017&basareaCd=010600511&theaCd=017042"
   },
   {
@@ -695,7 +696,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2003-01-16입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -777,7 +778,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2006-06-19입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -861,7 +862,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2022-05-25입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -899,7 +900,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "인허가상 영업/정상. 최근 정규 상영이나 예매 공지를 확인할 수 없습니다.",
+    "statusNote": "인허가 기록의 마지막 변경일은 2014-03-17입니다. 최근 영업 공지나 날짜가 표시된 상영표는 확인되지 않았습니다.",
     "price": null,
     "bookingUrl": null,
     "operationStatus": "unknown",
@@ -947,6 +948,7 @@
       "https://clik.nanet.go.kr/minutes/viewer.do?DOCID=CLIKC1194579361218173&collection=minutes"
     ],
     "operationStatus": "unknown",
-    "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600401&theaCd=004052"
+    "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600401&theaCd=004052",
+    "programMode": "event"
   }
 ]
