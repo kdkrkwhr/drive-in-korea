@@ -88,11 +88,21 @@ export function screeningSource(schedule,row){
   if(!schedule.kobis.shows?.some(same)||schedule.operator?.shows?.some(same))return '';
   return schedule.operator?.status==='confirmed'?'영진위 편성 · 극장 공지 미기재':'영진위 편성';
 }
+function matchingFilmRows(theater,query,schedule,exactFilm=false) {
+  const needle=compact(query||'');
+  if(!needle)return null;
+  if(exactFilm)return schedule.shows.filter(row=>compact(row.title)===needle);
+  const places=[theater.name,theater.city,theater.region,theater.address].filter(Boolean).map(compact);
+  const terms=query.trim().split(/\s+/).map(compact);
+  const filmTerms=terms.filter(term=>!places.some(place=>place.includes(term))).join('');
+  // A pure place search includes every start. A mixed search must match one actual film title.
+  if(!filmTerms)return null;
+  return schedule.shows.filter(row=>compact(row.title).includes(filmTerms));
+}
 export function matchingProgram(theater,query,schedule,now,day,exactFilm=false) {
-  if(!query)return null;
-  const needle=compact(query);
-  if(!needle||(!exactFilm&&compact([theater.name,theater.city,theater.region,theater.address].join(' ')).includes(needle)))return null;
-  const films=schedule.shows.filter(row=>exactFilm?compact(row.title)===needle:compact(row.title).includes(needle)).sort((a,b)=>a.time.localeCompare(b.time));
+  const rows=matchingFilmRows(theater,query,schedule,exactFilm);
+  if(!rows)return null;
+  const films=rows.sort((a,b)=>a.time.localeCompare(b.time));
   return films.length?{shows:films,next:nextShow(films,now,day),title:films[0].title}:null;
 }
 export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
@@ -112,13 +122,13 @@ export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
 
 export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, remaining=false, stopped=false, unverified=''}, day = koreaDay(), now = new Date()) {
   const schedule = currentSchedule(t, day);
-  const haystack = [t.name, t.city, t.region, t.address, ...schedule.shows.map(row => row.title)];
+  const films=matchingFilmRows(t,q,schedule);
   const inRegion = !region || t.region === region || (region === '호남·제주' && ['호남','제주'].includes(t.region));
   const verified = t.operation !== 'unknown' || t.programMode === 'event' || schedule.status === 'confirmed';
-  return (verified || unverified === 'on') && (stopped || !isStopped(t)) && (!q || compact(haystack.join(' ')).includes(compact(q))) &&
+  return (verified || unverified === 'on') && (stopped || !isStopped(t)) && (!films || films.length>0) &&
     inRegion && (!suv || (suv === 'admit' ? ['yes','conditional'].includes(t.suv) : t.suv === suv)) &&
     (!booking || t.booking === booking || (t.booking === 'both' && ['online','onsite'].includes(booking))) &&
-    (!food || t.food === food) && (!tonight || schedule.status === 'confirmed') && (!remaining || Boolean((matchingProgram(t,q,schedule,now,day)||{next:nextShow(schedule.shows,now,day)}).next));
+    (!food || t.food === food) && (!tonight || schedule.status === 'confirmed') && (!remaining || Boolean(nextShow(films||schedule.shows,now,day)));
 }
 
 export function activeWeather(t, day = koreaDay()) {

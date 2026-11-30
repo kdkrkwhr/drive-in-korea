@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs?v=a6cdac4d21d2';
-import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=a6cdac4d21d2';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs?v=383948ed6aa8';
+import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=383948ed6aa8';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
@@ -59,6 +59,10 @@ export function comparisonRows(visible,info,day,sort,search='',now=new Date()) {
     const state=info.get(t.id),{map,url,label}=venueLinks(t);
     const location=t.city.startsWith(t.region+' ')?t.city:t.region+' · '+t.city;
     const schedule=currentSchedule(t,day),film=matchingProgram(t,params.get('q'),schedule,now,day);
+    const starts=film?film.shows:schedule.shows;
+    const shown=params.get('remaining')==='on'?remainingShows(starts,now,day):starts;
+    const verify=label==='예매하기'&&schedule.operator?.status==='confirmed'&&shown.length>0&&shown.every(row=>screeningSource(schedule,row));
+    const action=verify?'회차 확인':label;
     const destination=new URLSearchParams(params);
     destination.set('venue',t.id);
     if(film)destination.set('film',filmSelection(film,day,now).title);
@@ -70,6 +74,6 @@ export function comparisonRows(visible,info,day,sort,search='',now=new Date()) {
       '<td role="cell" class="compare-entry"><span class="mobile-label">입장 조건</span><div>'+entryValues(t)+'</div></td>'+
       '<td role="cell" class="compare-weather"><span class="mobile-label">저녁 날씨 <span class="compare-period">19–24시</span></span>'+forecast(t,day)+'</td>'+
       '<td role="cell" class="compare-actions"><a href="'+e(map)+'" target="_blank" rel="noreferrer">네이버지도'+icon('external')+'</a>'+
-      (url?'<a class="'+(label==='예매하기'?'book':'')+'" href="'+e(url)+'"'+(url.startsWith('tel:')?'':' target="_blank" rel="noreferrer"')+'>'+e(label)+'</a>':'')+'</td></tr>';
+      (url?'<a class="'+(label==='예매하기'?'book':'')+'" href="'+e(url)+'"'+(url.startsWith('tel:')?'':' target="_blank" rel="noreferrer"')+'>'+e(action)+'</a>':'')+'</td></tr>';
   }).join('');
 }
