@@ -16,6 +16,18 @@ try {
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(addr);const first=page.locator('.card').first();await first.waitFor();await page.locator('.pin').first().waitFor();
     await page.screenshot({path:out+'/'+name+'.png',fullPage:true});
+    const summary = page.locator('.static-index summary');
+    await summary.click();
+    assert(await page.locator('.static-index').evaluate(el => el.open));
+    await summary.click();
+    for (const source of await page.locator('#sources a').all()) {
+      await source.scrollIntoViewIfNeeded();
+      assert(await source.evaluate(link => {
+        const box = link.getClientRects()[0];
+        const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
+        return link.contains(hit);
+      }), 'Cinema list must not cover source links');
+    }
     await page.locator('#tonight').check();assert(new URL(page.url()).searchParams.has('tonight'));await page.locator('#tonight').uncheck();
     await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();
     await page.locator('dialog[open] h2').waitFor();assert((await page.locator('dialog h2').innerText()).includes('광주'));await page.screenshot({path:out+'/'+name+'-detail.png'});
