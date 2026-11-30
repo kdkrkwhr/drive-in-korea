@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-30T05:59:06.671Z",
+  "updatedAt": "2026-11-30T06:12:25.992Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -53,7 +53,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://gwangjudit.co.kr/movies",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [
           {
             "title": "폭설",
@@ -185,7 +185,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://carmovie.co.kr/screening-information",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [
           {
             "title": "폭설",
@@ -299,7 +299,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://cinecar.com/now-showing",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [
           {
             "title": "슬픈 열대",
@@ -618,7 +618,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [
           {
             "title": "슬픈열대",
@@ -866,40 +866,9 @@
       "schedule": {
         "date": "2026-11-30",
         "status": "unavailable",
-        "source": "https://expocinema.co.kr/",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
         "shows": [],
-        "listedShows": [
-          {
-            "title": "폭 설",
-            "time": "19:30",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
-          },
-          {
-            "title": "슬 픈 열 대",
-            "time": "19:30",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
-          },
-          {
-            "title": "눈 내리는 여름 너에게",
-            "time": "21:30",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
-          },
-          {
-            "title": "완벽한 집",
-            "time": "21:30",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
-          }
-        ],
-        "reason": "undatedProgram"
+        "checkedAt": null,
+        "reason": "sourceError"
       },
       "weather": {
         "date": "2026-11-30",
@@ -1016,7 +985,8 @@
             "posterUrl": "https://images.bigbrothers.co.kr/dev/movie/poster/x000661_12_p1.jpg"
           }
         ],
-        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130"
+        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130",
+        "lastAttemptFailedAt": "2026-11-30T06:12:25.992Z"
       },
       "weather": {
         "date": "2026-11-30",
@@ -1109,36 +1079,11 @@
       "operationStatus": "open",
       "schedule": {
         "date": "2026-11-30",
-        "status": "confirmed",
+        "status": "unavailable",
         "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
-        "shows": [
-          {
-            "title": "폭설",
-            "time": "19:30",
-            "rating": "15세이상관람가",
-            "runtime": 88,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
-          },
-          {
-            "title": "폭설",
-            "time": "21:10",
-            "rating": "15세이상관람가",
-            "runtime": 88,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
-          },
-          {
-            "title": "폭설",
-            "time": "22:50",
-            "rating": "15세이상관람가",
-            "runtime": 88,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
-          }
-        ],
-        "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083"
+        "checkedAt": "2026-11-30T06:12:25.992Z",
+        "shows": [],
+        "reason": "noDatedProgram"
       },
       "weather": {
         "date": "2026-11-30",
@@ -1236,7 +1181,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [
           {
             "title": "폭설",
@@ -1761,7 +1706,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://choicinema.kr/",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [],
         "reason": "noDatedProgram"
       },
@@ -1861,7 +1806,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://www.pyeongtaekdrivein.com/now-showing.html",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [
           {
             "title": "폭설",
@@ -2164,25 +2109,9 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "http://www.pocheoncarmovie.co.kr/",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [],
-        "listedShows": [
-          {
-            "title": "폭설",
-            "time": "19:50",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
-          },
-          {
-            "title": "슬픈열대",
-            "time": "21:30",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
-          }
-        ],
-        "reason": "undatedProgram"
+        "reason": "noDatedProgram"
       },
       "weather": {
         "date": "2026-11-30",
@@ -2392,7 +2321,8 @@
             "posterUrl": "https://images.bigbrothers.co.kr/dev/movie/poster/x000662_14_p1.jpg"
           }
         ],
-        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130"
+        "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130",
+        "lastAttemptFailedAt": "2026-11-30T06:12:25.992Z"
       },
       "weather": {
         "date": "2026-11-30",
@@ -2862,7 +2792,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://jucc.moonhwain.net/reservation/01.html",
-        "checkedAt": "2026-11-30T05:59:06.671Z",
+        "checkedAt": "2026-11-30T06:12:25.992Z",
         "shows": [],
         "reason": "noDatedProgram"
       },
