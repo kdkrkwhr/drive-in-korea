@@ -68,7 +68,14 @@ export function remainingShows(shows,now,day) {
   return shows.filter(row=>day>today||(day===today&&row.time>minute)).sort((a,b)=>a.time.localeCompare(b.time));
 }
 const nextShow=(shows,now,day)=>remainingShows(shows,now,day)[0];
-const compact=s=>s.toLowerCase().replace(/\s/g,'');
+const compact=s=>s.normalize('NFC').toLowerCase().replace(/\s/g,'');
+export const sameFilm=(a,b)=>compact(a)===compact(b);
+export function screeningSource(schedule,row){
+  if(!row||schedule?.kobis?.status!=='listed')return '';
+  const same=item=>item.time===row.time&&sameFilm(item.title,row.title);
+  if(!schedule.kobis.shows?.some(same)||schedule.operator?.shows?.some(same))return '';
+  return schedule.operator?.status==='confirmed'?'영진위 편성 · 극장 공지 미기재':'영진위 편성';
+}
 export function matchingProgram(theater,query,schedule,now,day,exactFilm=false) {
   if(!query)return null;
   const needle=compact(query);

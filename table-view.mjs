@@ -1,13 +1,14 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows} from './model.mjs';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource} from './model.mjs';
 import {icon,statusBadge,venueLinks} from './detail-format.mjs';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
 
-function showList(rows) {
-  return '<ol class="compare-program">'+[...rows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
-    '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>'
-  ).join('')+'</ol>';
+function showList(rows,schedule) {
+  return '<ol class="compare-program">'+[...rows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>{
+    const source=screeningSource(schedule,row);
+    return '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+(source?'<small class="compare-source">'+e(source)+'</small>':'')+'</span></li>';
+  }).join('')+'</ol>';
 }
 function program(t,info,day,params,now) {
   const schedule=currentSchedule(t,day);
@@ -20,8 +21,8 @@ function program(t,info,day,params,now) {
   const film=matchingProgram(t,params.get('q'),schedule,now,day);
   const matching=film?film.shows:rows;
   const primary=params.get('remaining')==='on'?remainingShows(matching,now,day):matching;
-  const full=primary.length===rows.length?'':'<details class="all-shows"><summary>전체 '+rows.length+'회 보기</summary>'+showList(rows)+'</details>';
-  return (primary.length?showList(primary):'<span class="compare-muted">남은 회차 없음</span>')+full;
+  const full=primary.length===rows.length?'':'<details class="all-shows"><summary>전체 '+rows.length+'회 보기</summary>'+showList(rows,schedule)+'</details>';
+  return (primary.length?showList(primary,schedule):'<span class="compare-muted">남은 회차 없음</span>')+full;
 }
 
 function forecast(t,day) {

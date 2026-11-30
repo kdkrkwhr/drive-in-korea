@@ -1,4 +1,4 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,escapeHtml as e} from './model.mjs';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs';
 import {facetCount} from './project-search.mjs';
 import {details} from './detail-view.mjs';
 import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs';
@@ -137,7 +137,7 @@ function selectedProgram(now,day) {
   if(!film||film.length>120)return searched;
   const program=searched||matchingProgram(selected,film,schedule,now,day,true)||{title:film,shows:[],next:null,missing:true};
   if(params.get('date')===day&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
-    program.invitation={time,title:film,show:schedule.shows.find(row=>row.time===time&&row.title===film)};
+    program.invitation={time,title:film,show:schedule.shows.find(row=>row.time===time&&sameFilm(row.title,film))};
   }
   return program;
 }
@@ -153,7 +153,7 @@ function paintDetails() {
   const status=manual?.parentElement;
   const selection=manual===active&&manual?[manual.selectionStart,manual.selectionEnd,manual.selectionDirection]:null;
   box.dataset.detailKey=detailKey;
-  box.innerHTML=details(selected,day,{now,program});
+  box.innerHTML=details(selected,day,{now,program,pinnedDay:Boolean(values.date)});
   if(status){
     box.querySelector('.copy-status').replaceWith(status);
     if(selection){manual.focus({preventScroll:true});manual.setSelectionRange(...selection);}
@@ -161,6 +161,10 @@ function paintDetails() {
   if(weekOpen)box.querySelector('.week-program').open=true;
   box.querySelector('.detail-scroll').scrollTop=scroll;
   if(target)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target)?.focus({preventScroll:true});
+  else if(active?.dataset.shareStart){
+    const same=[...box.querySelectorAll('[data-share-start]')].find(button=>button.dataset.shareStart===active.dataset.shareStart&&sameFilm(button.dataset.shareFilm,active.dataset.shareFilm));
+    (same||box.querySelector('[data-share]'))?.focus({preventScroll:true});
+  }
   else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-share'))box.querySelector('[data-share]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
@@ -172,7 +176,10 @@ function paintDetails() {
   const summary=shared?['공유한 회차 '+shared.time+' '+shared.title,shared.status].filter(Boolean).join(' · '):
     next?prefix+next.time+' '+(simultaneous>1?simultaneous+'편 동시 상영':next.title):program?program.title+(program.missing?' · 확인된 회차 없음':' · 남은 회차 없음'):info.summary;
   const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
-  $('#dock-session').textContent=dayPrefix+summary;
+  const origin=screeningSource(currentSchedule(selected,day),shared?shared.row:next);
+  const attributed=origin&&!shared&&next?summary.replace(prefix,'영진위 편성 '):summary+(origin?' · 영진위 편성':'');
+  $('#dock-session').textContent=dayPrefix+attributed;
+  $('#dock-session').title=[dayPrefix+summary,origin].filter(Boolean).join(' · ');
   if(panel.dataset.sheet==='detail')labelSheet('detail');
   dialog.setAttribute('aria-label',selected.name);
 }
@@ -455,10 +462,19 @@ function handleControls(event){
   const clear=event.target.closest('[data-remove]');
   if(clear){updateFilter(clear.dataset.remove,'');return;}
   if(event.target.closest('[data-reset]')){apply(values.date?{date:values.date}:{});writeURL();render();form.q.focus({preventScroll:true});return;}
-  const share=event.target.closest('[data-share]');
+  const share=event.target.closest('[data-share],[data-share-start]');
   if(share){
-    const now=new Date(),day=values.date||koreaDay(now),program=selectedProgram(now,day);
-    shareTheater(share,selected.name,day,filmSelection(program,day,now));return;
+    const now=new Date(),day=values.date||koreaDay(now),schedule=currentSchedule(selected,day);
+    let program=selectedProgram(now,day);
+    if(share.dataset.shareStart){
+      const {shareStart:time,shareFilm:title}=share.dataset;
+      program=matchingProgram(selected,title,schedule,now,day,true);
+      if(!program)return;
+      program.invitation={time,title,show:program.shows.find(row=>row.time===time)};
+    }
+    const film=filmSelection(program,day,now);
+    if(film)film.source=screeningSource(schedule,film.row);
+    shareTheater(dialog.querySelector('[data-share]'),selected.name,day,film,Boolean(values.date));return;
   }
   const copy=event.target.closest('[data-copy]');if(copy)copyAddress(copy);
 }
@@ -473,6 +489,9 @@ function clearSelectionHere(){
   }
 }
 function dismissPin(){
+  if(saved?.pinKey){
+    saved.sheet='compact';closeDetail();return;
+  }
   clearSelectionHere();setSheet('compact');$('#list-toggle').focus({preventScroll:true});
 }
 $('#dismiss-peek').onclick=dismissPin;
@@ -604,7 +623,12 @@ $('#date-map').onclick=()=>resolveViewingDay(true);
 dateRecovery.addEventListener('cancel',event=>{event.preventDefault();resolveViewingDay(true);});
 $('#retry-catalog').onclick=refreshCatalog;
 apply(Object.fromEntries(new URL(location.href).searchParams));
-setupMap(show,mobile,collapseMapSheet).then(engine=>{map=engine;refreshCatalog();});
+function focusAfterLastPin(){
+  const compact=mobile.matches&&panel.dataset.sheet==='compact';
+  const target=compact?($('#next-viewing-day').hidden?$('#sheet-search'):$('#next-viewing-day')):recoveryBox.querySelector('button')||form.q;
+  target.focus({preventScroll:true});
+}
+setupMap(show,mobile,collapseMapSheet,focusAfterLastPin).then(engine=>{map=engine;refreshCatalog();});
 observeMinute(()=>{
   if(catalogBody!==null && Math.floor(Date.now()/60000)!==lastMinute)render({clockOnly:true});
   if(!document.hidden && map && Date.now()-lastCheck>=5*60000)refreshCatalog();

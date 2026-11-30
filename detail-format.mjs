@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource} from './model.mjs';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -71,9 +71,9 @@ export function miniTags(t) {
     {yes:'외부음식OK',conditional:'반입조건부',no:'음식반입불가'}[t.food]].filter(Boolean);
   return tags.map(text=>'<span>#'+e(text)+'</span>').join('');
 }
-export function theaterPath(id,day,today=koreaDay(),film='',time='') {
+export function theaterPath(id,day,today=koreaDay(),film='',time='',pinnedDay=false) {
   const path='./theaters/'+encodeURIComponent(id)+'/';
-  if(!day||!weekDays(today).includes(day)||(day===today&&!film))return path;
+  if(!day||!weekDays(today).includes(day)||(day===today&&!film&&!pinnedDay))return path;
   const params=new URLSearchParams({date:day});
   if(film)params.set('film',film);
   if(film&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time))params.set('time',time);
@@ -85,14 +85,15 @@ export function card(t,info,day='',program=null) {
   const meta=[street,channel].filter(Boolean).join(' · ');
   const tags=miniTags(t);
   const next=program?program.next:info.next;
+  const source=screeningSource(currentSchedule(t,day||koreaDay()),next);
   const simultaneous=program?program.shows.filter(row=>row.time===next?.time).length:info.simultaneous;
   const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
   const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(program?'검색한 영화':info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(simultaneous>1?simultaneous+'편 동시 상영':next.title)+'</span></p>':'<p class="card-meta">'+e(program?program.title+' · 남은 회차 없음':info.summary)+'</p>';
   const film=program&&(program.next||program.shows.at(-1));
-  const href=theaterPath(t.id,day||koreaDay(),koreaDay(),film?.title,film?.time);
+  const href=theaterPath(t.id,day||koreaDay(),koreaDay(),film?.title,film?.time,Boolean(day));
   return `<a class="card" href="${e(href)}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
-    ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
+    ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(source?'<small class="card-meta">'+e(source)+'</small>':'')+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }
 export async function copyAddress(button) {
   const hero=button.closest('.venue-hero'), status=hero.querySelector('[role=status]');
@@ -108,13 +109,13 @@ export async function copyAddress(button) {
   }
 }
 let toastTimer;
-export async function shareTheater(button,name,day=koreaDay(),film=null) {
+export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDay=false) {
   const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
-  const url=new URL(theaterPath(button.dataset.share,day,koreaDay(),film?.title,film?.time),base).href;
+  const url=new URL(theaterPath(button.dataset.share,day,koreaDay(),film?.title,film?.time,pinnedDay),base).href;
   const payload={title:name+' | 드라이브인 코리아',url};
   if(film){
     const ended=film.row&&film.status&&!film.hasLater?'남은 회차 없음':'';
-    payload.text=[dateLabel(day),name,film.time,film.title,film.status,ended].filter(Boolean).join(' · ');
+    payload.text=[dateLabel(day),name,film.time,film.title,film.status,ended,film.source].filter(Boolean).join(' · ');
   }
   if(typeof navigator.share==='function' && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0)){
     try {await navigator.share(payload);return;} catch { /* If the sheet closes without sharing, copy the link. */ }

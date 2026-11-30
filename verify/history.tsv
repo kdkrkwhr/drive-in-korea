@@ -685,3 +685,44 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:16:06Z	published-program	run	4d86689	b28d54d83b8fb39f	exit 0, 0.4 s	holds
 2026-11-30T10:16:06Z	comparison	run	4d86689	c1a9046a1c7a1880	exit 0, 0.4 s	holds
 2026-11-30T10:16:07Z	journey	sync	4d86689	248190d27384522a	Three public Naver viewports retained the same adjacent pins on opening a visible marker and the original screen coordinates on clearing it. Browser verification checks the same behavior on the fallback map.	holds
+2026-11-30T10:20:37Z	state	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:20:37Z	transitions	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:20:37Z	preconditions	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:20:38Z	postconditions	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:20:38Z	invariants	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:20:38Z	liveness	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:20:38Z	system	run	973576e	f21982793378fe15	exit 0, 0.1 s	holds
+2026-11-30T10:20:38Z	visit	run	973576e	123d467381ea97ce	exit 0, 0.1 s	holds
+2026-11-30T10:20:38Z	journey	run	973576e	5f9f8949ed87605a	exit 0, 30.6 s	holds
+2026-11-30T10:21:09Z	refresh	run	973576e	c62589a69718182a	exit 0, 0.6 s	holds
+2026-11-30T10:21:09Z	forecast	run	973576e	bd72b4276937a5f5	exit 0, 0.4 s	holds
+2026-11-30T10:21:10Z	movie-metadata	run	973576e	7f4ef09ff9fdb2e0	exit 0, 0.4 s	holds
+2026-11-30T10:21:10Z	published-program	run	973576e	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:21:10Z	comparison	run	973576e	c5fc4148679bce91	exit 0, 0.5 s	holds
+2026-11-30T10:21:12Z	state	sync	973576e	1ea568ac48bd0a5b	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:12Z	transitions	sync	973576e	1ea568ac48bd0a5b	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:12Z	preconditions	sync	973576e	1ea568ac48bd0a5b	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:13Z	postconditions	sync	973576e	1ea568ac48bd0a5b	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:13Z	invariants	sync	973576e	1ea568ac48bd0a5b	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:13Z	liveness	sync	973576e	1ea568ac48bd0a5b	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:13Z	system	sync	973576e	f21982793378fe15	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:14Z	visit	sync	973576e	123d467381ea97ce	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:14Z	journey	sync	973576e	5f9f8949ed87605a	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:14Z	forecast	sync	973576e	bd72b4276937a5f5	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:21:15Z	comparison	sync	973576e	c5fc4148679bce91	Forwarding a dated invitation retains its date. Row sharing selects the later showing; normalized film titles survive catalog corrections; keyboard focus moves from an expired pin to tomorrow.	holds
+2026-11-30T10:22:19Z	state	run	973576e	1ea568ac48bd0a5b	exit 0, 0.2 s	holds
+2026-11-30T10:22:20Z	transitions	run	973576e	1ea568ac48bd0a5b	exit 0, 0.2 s	holds
+2026-11-30T10:22:20Z	preconditions	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:22:20Z	postconditions	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:22:20Z	invariants	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:22:20Z	liveness	run	973576e	1ea568ac48bd0a5b	exit 0, 0.1 s	holds
+2026-11-30T10:22:20Z	system	run	973576e	f21982793378fe15	exit 0, 0.1 s	holds
+2026-11-30T10:22:20Z	visit	run	973576e	62c6120e9496bbf6	exit 0, 0.1 s	holds
+2026-11-30T10:22:20Z	journey	run	973576e	350d442c75102612	exit 0, 34.5 s	holds
+2026-11-30T10:22:55Z	refresh	run	973576e	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:22:55Z	forecast	run	973576e	bd72b4276937a5f5	exit 0, 0.3 s	holds
+2026-11-30T10:22:56Z	movie-metadata	run	973576e	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:22:56Z	published-program	run	973576e	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:22:56Z	comparison	run	973576e	c5fc4148679bce91	exit 0, 0.3 s	holds
+2026-11-30T10:22:57Z	visit	sync	973576e	62c6120e9496bbf6	Checked explicit-day forwarding, row-specific and source-aware sharing, country-map history after reading, corrected film spacing and last-pin keyboard focus.	holds
+2026-11-30T10:22:57Z	journey	sync	973576e	350d442c75102612	Checked explicit-day forwarding, row-specific and source-aware sharing, country-map history after reading, corrected film spacing and last-pin keyboard focus.	holds

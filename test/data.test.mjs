@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {publicImageType} from '../scripts/build-sitemap.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays,matchingProgram,filmSelection} from '../model.mjs';
+import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays,matchingProgram,filmSelection,screeningSource} from '../model.mjs';
 import {comparisonRows} from '../table-view.mjs';
 import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
@@ -34,6 +34,18 @@ test('two simultaneous films share the next start in list, compact detail and ti
   const html=details(theaters,day,{now});
   assert.match(html,/aria-label="동시 상영작".*폭설.*슬픈열대/s);
   assert.equal((html.match(/class="upcoming"/g)||[]).length,2);
+});
+test('the source distinction follows the individual start and accepts spacing in a corroborated title',()=>{
+  const now=new Date(day+'T21:10:00+09:00'),added={time:'22:00',title:'완벽한 집'};
+  const operator={...venue.schedule,shows:[{time:'20:00',title:'슬픈열대'}]};
+  const schedule={...venue.schedule,operator,kobis:{status:'listed',shows:[{time:'20:00',title:'슬픈 열대'},added]},shows:[...operator.shows,added]};
+  assert.equal(screeningSource(schedule,operator.shows[0]),'');
+  assert.equal(screeningSource(schedule,added),'영진위 편성 · 극장 공지 미기재');
+  const theater={...venue,schedule},info=visitInfo(theater,now,day);
+  assert.match(card(theater,info,day),/영진위 편성 · 극장 공지 미기재/);
+  assert.match(details(theater,day,{now}),/22:00 완벽한 집 회차 공유/);
+  assert.equal(theaterPath('one',day,day,'','',true),'./theaters/one/week/?date='+day);
+  assert.equal(theaterPath('one',day,day),'./theaters/one/');
 });
 test('social preview accepts a JPEG served as jpg and rejects an HTML error served as an image',async()=>{
   const server=createServer((req,res)=>{

@@ -2,7 +2,7 @@ import {koreaDay, visitInfo} from './model.mjs';
 import {naverKey} from './runtime-config.mjs';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
-export async function setupMap(select,sheetLayout,onMapTap){
+export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
   const surface=document.querySelector('#map-frame')||el.parentElement;
   let coast=[],venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
@@ -152,6 +152,11 @@ export async function setupMap(select,sheetLayout,onMapTap){
     if(targetKey){
       const target=pins.querySelector('[data-key="'+CSS.escape(targetKey)+'"]');
       if(target){target.focus({preventScroll:true});focusKey=null;}
+      else if(active){
+        focusKey=null;
+        const neighbor=pins.querySelector('.pin');
+        if(neighbor)neighbor.focus({preventScroll:true});else onEmptyFocus?.();
+      }
     }
   }
   function frameBounds(west,south,east,north,maxZoom=16){
