@@ -182,6 +182,10 @@ test('forecast spans exactly six KST slots including next year midnight; no stal
 test('catalog and latest agree on every permanent record; stored input validates',async()=>{
   const load=async name=>JSON.parse(await readFile('theater-data/'+name+'.json','utf8'));
   const data=validate(await load('latest'));const catalog=await load('theaters-master');
+    // These closed venues still appear as active in the municipal permit export.
+    const retiredPermits=new Set(['5600000/CDFF4220002014000001','6520000/CDFF4220002003000001']);
+    assert(!catalog.some(t=>['gwangneung','cinemed'].includes(t.id)||
+      t.licenseRecords.some(r=>retiredPermits.has(r.district+'/'+r.id))),'retired venue in the public catalog');
   assert.deepEqual(data.theaters.map(({schedule,upcomingSchedules,weather,...fixed})=>fixed),catalog);
     assert(catalog.every(t=>t.operationStatus!=='closed'&&(t.kobisUrl||t.scheduleUrl?.startsWith(kobisSchedulePage+'?'))));
     const archive=await load('archive/'+koreaDay(new Date(data.updatedAt)));
