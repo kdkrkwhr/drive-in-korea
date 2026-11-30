@@ -45,6 +45,13 @@ index = index.replace('<!-- nojs-directory -->', '<ul>'+list+'</ul>');
 index = index.replace('href="./styles.css"','href="./styles.css?v='+revision+'"')
   .replace('src="./app.mjs"','src="./app.mjs?v='+revision+'"');
 await writeFile('dist/index.html',index);
+const missingPage=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex">
+<title>페이지를 찾을 수 없습니다 | 드라이브인 코리아</title>
+<link rel="stylesheet" href="${e(new URL('styles.css?v='+revision,base).href)}"></head>
+<body><main class="not-found"><img src="${e(new URL('assets/cinema-icon.png',base).href)}" width="44" height="44" alt="">
+<h1>페이지를 찾을 수 없습니다</h1><p>예전에 저장한 극장 링크라면 현재 목록에서 제외됐을 수 있습니다.</p>
+<a class="back" href="${e(base.href)}">자동차극장 지도 보기</a></main></body></html>`;
+await writeFile('dist/404.html',missingPage);
 await buildTheaterPages({base,theaters:data.theaters,revision,cover});
 await writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',base).href+'\n');
 await writeFile('dist/.nojekyll','');console.log('Built '+data.theaters.length+' venue pages for '+base.href);

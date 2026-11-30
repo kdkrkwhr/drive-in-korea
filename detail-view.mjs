@@ -7,7 +7,9 @@ const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_b
 const source = t => link(t.source,'정보 출처 ↗');
 function actionBar(t) {
   const {map,url,label}=venueLinks(t);
-  const primary=t.phone&&url==='tel:'+t.phone?'<a class="primary" href="'+e(url)+'">'+label+'</a>':link(url,label,'primary');
+  const fare=t.price?.match(/차량 1대\s+([\d,]+원(?:부터)?)/)?.[1];
+  const action=label+(fare?'<small class="cta-fare">1대 '+e(fare)+'</small>':'');
+  const primary=t.phone&&url==='tel:'+t.phone?'<a class="primary" href="'+e(url)+'">'+action+'</a>':link(url,action,'primary');
   return '<div class="actions">'+link(map,icon('pin')+'네이버지도에서 보기','map-link')+primary+'</div>';
 }
 function weatherCard(t,day,dated) {

@@ -168,6 +168,18 @@ try {
   await fare.locator('summary').click();await fare.locator('summary').focus();await offlinePage.clock.fastForward(61000);
   assert(await fare.evaluate(el=>el.open&&el.querySelector('summary')===document.activeElement));
   assert((await fare.locator('summary').boundingBox()).height>=44);
+  const retired=await offlinePage.request.get(addr+'/theaters/cinemed/');
+  assert.equal(retired.status(),404);assert.match(await retired.text(),/자동차극장 지도 보기/);
+  await offlinePage.goto(addr+'/?venue=cinemed');await offlinePage.locator('#missing-venue').waitFor();
+  assert(!new URL(offlinePage.url()).searchParams.has('venue'));
+  await offlinePage.locator('#find-another').tap();assert(await offlinePage.locator('#query').evaluate(el=>el===document.activeElement));
+  const excluded=offlinePage.locator('#excluded');
+  if(await excluded.isVisible()){
+    await excluded.click();
+    const include=offlinePage.locator('[data-filter="unverified"]');
+    assert(await include.evaluate(el=>el===document.activeElement));
+    await include.click();assert.equal(await excluded.isVisible(),false);
+  }
   await offlinePage.goto(addr+'/?venue=gwangju&date=2026-11-29');await offlinePage.locator('#date-recovery[open]').waitFor();
   assert.equal(new URL(offlinePage.url()).searchParams.get('date'),'2026-11-29');
   assert.match(await offlinePage.locator('#date-recovery-title').innerText(),/2026\.11\.29/);
@@ -247,6 +259,7 @@ try {
   assert.deepEqual(await journey.locator('.age').allTextContents(),['15','전체','12','청불']);
   assert.match(await journey.locator('.showtimes .upcoming').innerText(),/112분/);
   assert((await journey.locator('#panel').boundingBox()).height<844*.50);
+  if(gwangju.price?.startsWith('차량 1대 23,000원'))assert.equal(await journey.locator('#detail .cta-fare').innerText(),'1대 23,000원');
   await journey.setViewportSize({width:320,height:568});
   assert.match(await journey.locator('.compact-program').innerText(),/20:00.*둘째 회차/s);
   assert.equal(await journey.locator('#sheet-label').innerText(),'전체 4회 보기');
