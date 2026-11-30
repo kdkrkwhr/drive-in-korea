@@ -6,7 +6,7 @@
   <meta name="description" content="전국 자동차극장을 지도에서 찾고 오늘의 영화, 입장 조건과 저녁 날씨를 확인하세요.">
   <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
   <link rel="preload" href="./assets/fonts/CinemaMapUI-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css?v=c74ade6ed580"><link rel="canonical" href="https://kdkrkwhr.github.io/drive-in-korea/">
+  <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css?v=81ae0c9f971c"><link rel="canonical" href="https://kdkrkwhr.github.io/drive-in-korea/">
 <meta property="og:title" content="드라이브인 코리아 · 전국 자동차극장 지도">
 <meta property="og:description" content="전국 자동차극장을 지도에서 찾고 오늘의 영화, 입장 조건과 저녁 날씨를 확인하세요.">
 <meta property="og:url" content="https://kdkrkwhr.github.io/drive-in-korea/">
@@ -40,7 +40,8 @@
   <section class="panel" id="panel" aria-label="극장 탐색" data-sheet="compact">
     <button class="handle" id="list-toggle" aria-label="패널 펼치기" aria-expanded="false" aria-controls="browse detail"><span class="handle-bar" aria-hidden="true"></span><span class="handle-copy"><span id="sheet-label">극장 목록</span><small id="dock-session"></small></span><span id="dock-count"></span><i data-icon="next"></i></button>
     <div id="map-shortcuts" aria-label="지도 탐색"><button id="sheet-search" type="button" aria-label="극장 검색"><i data-icon="search"></i><span>검색</span></button><button id="sheet-table" type="button" disabled><i data-icon="table"></i>전체 표</button></div>
-    <aside id="location-note" hidden><span role="status"></span><button id="choose-region" type="button" hidden>권역 선택</button><button id="close-location" type="button" aria-label="위치 안내 닫기">×</button></aside>
+    <aside id="missing-venue" class="map-note" hidden><span role="status">이 링크의 극장은 현재 목록에서 찾을 수 없습니다.</span><button type="button" id="find-another">극장 검색</button><button type="button" id="dismiss-missing" aria-label="극장 안내 닫기">×</button></aside>
+    <aside class="map-note" id="location-note" hidden><span role="status"></span><button id="choose-region" type="button" hidden>권역 선택</button><button id="close-location" type="button" aria-label="위치 안내 닫기">×</button></aside>
     <div id="catalog-status" class="catalog-status" hidden><span role="status"></span><button id="retry-catalog" type="button">다시 시도</button></div>
     <div id="browse">
       <header class="browse-header">
@@ -68,7 +69,7 @@
         <div class="region-row" aria-label="권역 선택"><button type="button" data-filter="region" data-value="" aria-pressed="true">전체</button><button type="button" data-filter="region" data-value="수도권">수도권</button><button type="button" data-filter="region" data-value="충청">충청</button><button type="button" data-filter="region" data-value="강원">강원</button><button type="button" data-filter="region" data-value="영남">영남</button><button type="button" data-filter="region" data-value="호남·제주">호남·제주</button></div>
       </form>
       <div id="filter-options" hidden></div>
-      <div class="result-head"><h2>검색 결과</h2><span id="count" aria-live="polite"></span><div id="panel-mode-slot"></div></div>
+      <div class="result-head"><div class="result-total"><h2>검색 결과 <span id="count" aria-live="polite"></span></h2><button type="button" id="excluded" aria-controls="filter-options" hidden></button></div><div id="panel-mode-slot"></div></div>
       <div id="recovery" class="recovery" hidden><p role="status"></p><div></div></div>
       <div id="list" class="list" aria-label="극장 목록"><p>극장 목록을 불러오는 중입니다.</p></div>
     </div>
@@ -105,5 +106,5 @@
   <section id="sources"><p>지도에서 극장을 선택하면 오늘의 상영표와 차량 입장 조건을 볼 수 있습니다. 최근 영업을 확인할 수 없는 극장은 필터에서 ‘영업 미확인 극장 포함’을 켜면 볼 수 있습니다. 시간표에 날짜가 없는 경우 게시된 회차를 별도로 표시합니다.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section><details class="static-index"><summary>전체 극장 페이지 · 22곳</summary><ul><li><a href="./theaters/gwangju/">광주자동차극장 씨네드림</a></li><li><a href="./theaters/jayuro/">자유로자동차극장</a></li><li><a href="./theaters/yongbongsan/">용봉산자동차극장</a></li><li><a href="./theaters/yongin/">CGV 드라이브 인 용인크랙사이드</a></li><li><a href="./theaters/yeongdo/">CGV 드라이브 인 영도</a></li><li><a href="./theaters/jangheung/">장흥자동차극장</a></li><li><a href="./theaters/starlight/">별빛영화마을 대전자동차극장</a></li><li><a href="./theaters/blumacine/">블루마씨네 자동차극장</a></li><li><a href="./theaters/jeju/">제주자동차극장</a></li><li><a href="./theaters/gangneung/">강릉자동차극장</a></li><li><a href="./theaters/dogok/">도곡시네마</a> · 영업 미확인</li><li><a href="./theaters/osiria/">오시리아 자동차야외극장</a> · 영업 미확인</li><li><a href="./theaters/cinevalley/">씨네밸리</a> · 영업 미확인</li><li><a href="./theaters/choi/">초이자동차극장</a> · 영업 미확인</li><li><a href="./theaters/pyeongtaek/">평택호자동차극장</a></li><li><a href="./theaters/applestar/">애플스타 한국민속촌점</a> · 영업 미확인</li><li><a href="./theaters/pocheon/">포천자동차극장</a></li><li><a href="./theaters/cheongpyeong/">청평자동차극장</a> · 영업 미확인</li><li><a href="./theaters/osong/">오송자동차극장</a></li><li><a href="./theaters/cube/">큐브시네마</a> · 영업 미확인</li><li><a href="./theaters/jirisan/">지리산시네파크</a> · 영업 미확인</li><li><a href="./theaters/jecheon/">제천 의림지 자동차극장</a> · 행사 연계 상영</li></ul></details>
 </dialog>
 <noscript><div class="no-js">극장별 주소와 입장 조건을 확인하세요.<ul><li><a href="./theaters/gwangju/">광주자동차극장 씨네드림</a></li><li><a href="./theaters/jayuro/">자유로자동차극장</a></li><li><a href="./theaters/yongbongsan/">용봉산자동차극장</a></li><li><a href="./theaters/yongin/">CGV 드라이브 인 용인크랙사이드</a></li><li><a href="./theaters/yeongdo/">CGV 드라이브 인 영도</a></li><li><a href="./theaters/jangheung/">장흥자동차극장</a></li><li><a href="./theaters/starlight/">별빛영화마을 대전자동차극장</a></li><li><a href="./theaters/blumacine/">블루마씨네 자동차극장</a></li><li><a href="./theaters/jeju/">제주자동차극장</a></li><li><a href="./theaters/gangneung/">강릉자동차극장</a></li><li><a href="./theaters/dogok/">도곡시네마</a> · 영업 미확인</li><li><a href="./theaters/osiria/">오시리아 자동차야외극장</a> · 영업 미확인</li><li><a href="./theaters/cinevalley/">씨네밸리</a> · 영업 미확인</li><li><a href="./theaters/choi/">초이자동차극장</a> · 영업 미확인</li><li><a href="./theaters/pyeongtaek/">평택호자동차극장</a></li><li><a href="./theaters/applestar/">애플스타 한국민속촌점</a> · 영업 미확인</li><li><a href="./theaters/pocheon/">포천자동차극장</a></li><li><a href="./theaters/cheongpyeong/">청평자동차극장</a> · 영업 미확인</li><li><a href="./theaters/osong/">오송자동차극장</a></li><li><a href="./theaters/cube/">큐브시네마</a> · 영업 미확인</li><li><a href="./theaters/jirisan/">지리산시네파크</a> · 영업 미확인</li><li><a href="./theaters/jecheon/">제천 의림지 자동차극장</a> · 행사 연계 상영</li></ul></div></noscript>
-<script type="module" src="./app.mjs?v=c74ade6ed580"></script>
+<script type="module" src="./app.mjs?v=81ae0c9f971c"></script>
 </body></html>

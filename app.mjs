@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=c74ade6ed580';
-import {facetCount} from './project-search.mjs?v=c74ade6ed580';
-import {details} from './detail-view.mjs?v=c74ade6ed580';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=c74ade6ed580';
-import {observeMinute} from './minute-clock.mjs?v=c74ade6ed580';
-import {setupMap} from './map-engine.mjs?v=c74ade6ed580';
-import {comparisonRows} from './table-view.mjs?v=c74ade6ed580';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=81ae0c9f971c';
+import {facetCount} from './project-search.mjs?v=81ae0c9f971c';
+import {details} from './detail-view.mjs?v=81ae0c9f971c';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=81ae0c9f971c';
+import {observeMinute} from './minute-clock.mjs?v=81ae0c9f971c';
+import {setupMap} from './map-engine.mjs?v=81ae0c9f971c';
+import {comparisonRows} from './table-view.mjs?v=81ae0c9f971c';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -152,7 +152,7 @@ function show(t,push=true,pinKey=null) {
     if(film)url.searchParams.set('film',(film.next||film.shows.at(-1)).title);else url.searchParams.delete('film');
     if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
-  $('#location-note').hidden=true;
+  $('#location-note').hidden=true;$('#missing-venue').hidden=true;
   selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
@@ -178,6 +178,12 @@ function closeDetail() {
   if(history.state?.cinemaDetail){history.back();return;}
   const url=new URL(location.href);url.searchParams.delete('venue');url.searchParams.delete('film');history.replaceState(null,'',url);leave();
 }
+function missingVenue() {
+  const url=new URL(location.href);
+  url.searchParams.delete('venue');url.searchParams.delete('film');
+  history.replaceState(null,'',url);
+  $('#missing-venue').hidden=false;
+}
 function readLocation() {
   const params=new URL(location.href).searchParams;
   const previousVenue=selected?.id,chosenDay=values.date;
@@ -191,6 +197,7 @@ function readLocation() {
   render();
   if(dateRecovery.open)return;
   if(venue)show(venue,false);
+  else if(params.has('venue'))missingVenue();
   else if(comparison.open&&previousVenue)tableRows.querySelector('[data-venue="'+CSS.escape(previousVenue)+'"] [data-open-venue]')?.focus({preventScroll:true});
   else if(returningToMap)(mobile.matches&&panel.dataset.sheet==='compact'?$('#sheet-table'):$('#view-table')).focus({preventScroll:true});
 }
@@ -260,6 +267,13 @@ function render({clockOnly=false}={}){
   list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date,values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   $('#count').textContent=visible.length+'곳';$('#dock-count').textContent=visible.length+'곳';
+  const excluded=$('#excluded');
+  const hiddenCount=values.unverified==='on'?0:facetCount(theaters,values,'unverified','on',day)-visible.length;
+  excluded.hidden=hiddenCount<=0;
+  if(hiddenCount>0){
+    excluded.textContent='미확인 '+hiddenCount+'곳 제외';
+    excluded.setAttribute('aria-label','영업 미확인 극장 '+hiddenCount+'곳 제외 · 포함 필터 열기');
+  }
   if(comparison.open){
     const disclosureKey=el=>el.closest('tr').dataset.venue+'/'+el.className;
     const openDetails=new Set([...tableRows.querySelectorAll('details[open]')].map(disclosureKey));
@@ -322,6 +336,7 @@ form.q.addEventListener('keydown',event=>{
 });
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
 $('#more').onclick=()=>more($('#filter-options').hidden);
+$('#excluded').onclick=()=>{more(true);extraOptions.querySelector('[data-filter="unverified"]').focus();};
 function scrollToProgram(element){
   if(!element)return;
   const scroll=element.closest('.detail-scroll');
@@ -355,6 +370,11 @@ function focusSearch(event){
   form.q.focus({preventScroll:true});
 }
 $('#sheet-search').onclick=$('.skip').onclick=focusSearch;
+$('#find-another').onclick=()=>{$('#missing-venue').hidden=true;focusSearch();};
+$('#dismiss-missing').onclick=()=>{
+  $('#missing-venue').hidden=true;
+  (mobile.matches?$('#list-toggle'):form.q).focus({preventScroll:true});
+};
 $('#minimize-detail').onclick=()=>{setSheet('peek');map.focusVenue(selected);$('#list-toggle').focus({preventScroll:true});};
 $('#view-map').onclick=()=>comparison.open?switchView(false):collapseMapSheet();
 $('#close-table').onclick=()=>switchView(false);
@@ -439,7 +459,7 @@ async function refreshCatalog(){
             selected=updated;if(moved)map.focusVenue(updated);
           }
           else{
-            leave();const url=new URL(location.href);url.searchParams.delete('venue');url.searchParams.delete('film');history.replaceState(null,'',url);
+            leave();missingVenue();
           }
         }
         render({clockOnly:true});
