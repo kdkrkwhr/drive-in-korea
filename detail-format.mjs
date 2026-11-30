@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs?v=e256dc74b39f';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs?v=4a05e25935a3';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -99,8 +99,9 @@ export async function copyAddress(button) {
 let toastTimer;
 export async function shareTheater(button,name,day=koreaDay()) {
   const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
-  const target=new URL('theaters/'+encodeURIComponent(button.dataset.share)+'/',base);
-  if(day!==koreaDay() && weekDays().includes(day))target.searchParams.set('date',day);
+  const dated=day!==koreaDay() && weekDays().includes(day);
+  const target=new URL('theaters/'+encodeURIComponent(button.dataset.share)+(dated?'/week/':'/'),base);
+  if(dated)target.searchParams.set('date',day);
   const url=target.href;
   if(typeof navigator.share==='function' && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0)){
     try {await navigator.share({title:name+' | 드라이브인 코리아',url});return;} catch { /* If the sheet closes without sharing, copy the link. */ }

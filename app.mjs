@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,escapeHtml as e} from './model.mjs?v=e256dc74b39f';
-import {facetCount} from './project-search.mjs?v=e256dc74b39f';
-import {details} from './detail-view.mjs?v=e256dc74b39f';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=e256dc74b39f';
-import {observeMinute} from './minute-clock.mjs?v=e256dc74b39f';
-import {setupMap} from './map-engine.mjs?v=e256dc74b39f';
-import {comparisonRows} from './table-view.mjs?v=e256dc74b39f';
+import {koreaDay,weekDays,matches,visitInfo,escapeHtml as e} from './model.mjs?v=4a05e25935a3';
+import {facetCount} from './project-search.mjs?v=4a05e25935a3';
+import {details} from './detail-view.mjs?v=4a05e25935a3';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=4a05e25935a3';
+import {observeMinute} from './minute-clock.mjs?v=4a05e25935a3';
+import {setupMap} from './map-engine.mjs?v=4a05e25935a3';
+import {comparisonRows} from './table-view.mjs?v=4a05e25935a3';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
