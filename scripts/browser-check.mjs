@@ -75,6 +75,7 @@ try {
     {time:'21:00',title:'셋째 회차',rating:'12세이상관람가'},
     {time:'22:00',title:'마지막 회차',rating:'청소년관람불가'}
   ]};
+  gwangju.upcomingSchedules=[{...gwangju.schedule,date:'2026-12-01',shows:[{time:'20:15',title:'화요일 검증 영화'}]}];
   await journey.route('**/theater-data/latest.json',r=>r.fulfill({json:source}));
   await journey.clock.pauseAt(new Date('2026-11-30T19:19:59+09:00'));
   await journey.goto(addr+'/theaters/gwangju/');await journey.waitForFunction(()=>document.querySelector('.showtimes .upcoming')?.textContent.includes('첫 회차'));
@@ -92,7 +93,21 @@ try {
   await journey.clock.runFor(1000);
   assert.match(await journey.locator('.showtimes .upcoming').innerText(),/둘째 회차/);
   assert.equal(await journey.locator('.showtimes .past').evaluate(el=>getComputedStyle(el).opacity),'0.5');
-  await journey.clock.fastForward(5*60*60000);assert.equal(await journey.locator('.showtimes li').count(),0);
+  await journey.clock.fastForward(5*60*60000);
+  assert.match(await journey.locator('.showtimes').innerText(),/화요일 검증 영화/);
+  assert.doesNotMatch(await journey.locator('.showtimes').innerText(),/마지막 회차/);
+  await journey.goto(addr+'/?view=table&date=2026-12-02');
+  await journey.locator('#browse-day').selectOption('2026-12-01');
+  await journey.locator('#query').fill('화요일 검증 영화');
+  assert.equal(await journey.locator('#compare-rows tr').count(),1);
+  await journey.locator('[data-open-venue]').click();
+  await journey.locator('#detail-day').selectOption('2026-12-02');
+  assert.equal(await journey.locator('.showtimes li').count(),0);
+  await journey.locator('.week-program summary').click();
+  assert.equal(await journey.locator('.week-program dt').count(),7);
+  assert.match(await journey.locator('.week-program dl').innerText(),/화요일 검증 영화/);
+  await journey.reload();await journey.locator('#detail[open]').waitFor();
+  assert.equal(await journey.locator('#detail-day').inputValue(),'2026-12-02');
   await journey.close();console.log('PASS viewport return, keyboard focus, mobile recovery and shared page minute rollover');
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));

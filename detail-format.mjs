@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped} from './model.mjs';
+import {escapeHtml as e, labels, isStopped, weekDays} from './model.mjs';
 
 const paths = {
   table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>',
@@ -32,6 +32,17 @@ export function icon(name) {
 export function dateLabel(day) {
   return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(day+'T12:00:00+09:00'));
 }
+export function updateDaySelect(select,day,today){
+  if(select.dataset.start!==today){
+    const formatter=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'short'});
+    select.replaceChildren(...weekDays(today).map((date,index)=>{
+      const label=index===0?'오늘':Number(date.slice(5,7))+'/'+Number(date.slice(8))+' ('+formatter.format(new Date(date+'T12:00:00Z'))+')';
+      return new Option(label,date);
+    }));
+    select.dataset.start=today;
+  }
+  select.value=day;
+}
 export function venueLinks(t) {
   const destination=t.arrival?.name ? t.city+' '+t.arrival.name : t.address;
   const map='https://map.naver.com/p/search/'+encodeURIComponent(destination);
@@ -46,7 +57,7 @@ export function venueLinks(t) {
   return {map,url:t.source,label:'등록 정보 보기'};
 }
 export function statusBadge(t,info) {
-  const title={confirmed:'오늘 상영',open:'운영 확인',unknown:'확인 필요',stopped:labels.operation[t.operation]}[info.kind];
+  const title={confirmed:info.future?'상영 예정':'오늘 상영',open:'운영 확인',unknown:'확인 필요',stopped:labels.operation[t.operation]}[info.kind];
   return '<span class="state '+info.kind+'">'+e(title)+'</span>';
 }
 export function miniTags(t) {
@@ -55,15 +66,15 @@ export function miniTags(t) {
     {yes:'외부음식OK',conditional:'반입조건부',no:'음식반입불가'}[t.food]].filter(Boolean);
   return tags.map(text=>'<span>#'+e(text)+'</span>').join('');
 }
-export function card(t,info) {
+export function card(t,info,dateQuery='') {
   const street=t.address.split(/\s+/).slice(2).join(' ')||t.address;
   const channel=t.fmFrequency?'FM '+t.fmFrequency:(t.radio?.includes('입장권')?'FM 입장권 안내':null);
   const meta=[street,channel].filter(Boolean).join(' · ');
   const tags=miniTags(t);
   const next=info.next;
   const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
-  const session=next?'<p class="card-session">'+icon('clock')+'<small>다음 회차</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'';
-  return `<a class="card" href="./theaters/${e(t.id)}/" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
+  const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'';
+  return `<a class="card" href="./theaters/${e(t.id)}/${e(dateQuery)}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
     ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }

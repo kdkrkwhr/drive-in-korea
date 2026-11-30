@@ -1,4 +1,4 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels} from './model.mjs';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay} from './model.mjs';
 import {icon,statusBadge,venueLinks} from './detail-format.mjs';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
@@ -7,8 +7,8 @@ const korean=new Intl.Collator('ko',{numeric:true});
 function program(t,info,day) {
   const {shows,status,reason}=currentSchedule(t,day);
   if(!shows.length) {
-    const reasons={undatedProgram:'게시 시간표 · 날짜 미표기',noDirectoryMatch:'통합전산망 지점 미확인',noDatedProgram:'오늘 회차 미확인',sourceError:'시간표 연결 실패'};
-    const text=info.kind==='stopped'?info.status:status==='none'?'오늘 상영 없음':reasons[reason]||'극장 문의';
+    const reasons={undatedProgram:'게시 시간표 · 날짜 미표기',noDirectoryMatch:'통합전산망 지점 미확인',noDatedProgram:'회차 미확인',sourceError:'시간표 연결 실패'};
+    const text=info.kind==='stopped'?info.status:status==='none'?'상영 없음':reasons[reason]||'극장 문의';
     return '<span class="compare-muted">'+e(text)+'</span>';
   }
   return '<ol class="compare-program">'+[...shows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
@@ -19,7 +19,7 @@ function program(t,info,day) {
 function forecast(t,day) {
   const hours=activeWeather(t,day);
   const temps=hours.map(h=>h.temp).filter(Number.isFinite);
-  if(!temps.length)return '<span class="compare-muted">예보 미확인</span>';
+  if(!temps.length)return '<span class="compare-muted">'+(day>koreaDay()?'당일 제공':'예보 미확인')+'</span>';
   const min=Math.min(...temps),max=Math.max(...temps);
   const temperature=(min===max?min:min+'–'+max)+'°C';
   const probability=hours.map(h=>h.pop).filter(Number.isFinite);
@@ -55,7 +55,7 @@ export function comparisonRows(visible,info,day,sort,search='') {
     return '<tr role="row" data-venue="'+e(t.id)+'">'+
       '<th role="rowheader" scope="row" class="compare-venue"><a data-open-venue href="?'+e(params.toString())+'">'+e(t.name)+'</a><small>'+e(location)+'</small></th>'+
       '<td role="cell" class="compare-state">'+statusBadge(t,state)+'</td>'+
-      '<td role="cell" class="compare-shows"><span class="mobile-label">오늘의 상영시간표</span>'+program(t,state,day)+'</td>'+
+      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(t,state,day)+'</td>'+
       '<td role="cell" class="compare-price"><span class="mobile-label">관람 요금</span>'+priceText(t.price)+'</td>'+
       '<td role="cell" class="compare-entry"><span class="mobile-label">입장 조건</span><div>'+entryValues(t)+'</div></td>'+
       '<td role="cell" class="compare-weather"><span class="mobile-label">저녁 날씨 <span class="compare-period">19–24시</span></span>'+forecast(t,day)+'</td>'+

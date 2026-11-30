@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo} from '../model.mjs';
+import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays} from '../model.mjs';
 import {comparisonRows} from '../table-view.mjs';
 import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
@@ -52,6 +52,16 @@ test('KOBIS drive-in schedule binds the selected venue and business day, and use
   await assert.rejects(kobisSchedule(url,day,async()=>({...form,html:form.html.replace('002294','000001')})),/Missing KOBIS theater/);
   const empty=await kobisSchedule(url,day,async(href,request)=>request?{html:'{"theater":[{}],"schedule":[]}'}:form);
   assert.deepEqual(empty.program.shows,[]);
+});
+test('weekly schedules use only the requested KST date across month and year boundaries',async()=>{
+  assert.deepEqual(weekDays('2026-12-29'),['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04']);
+  const date='2026-12-01',future={...venue,upcomingSchedules:[{...venue.schedule,date,shows:[{time:'19:05',title:'화요일 영화'}]}]};
+  const info=visitInfo(future,new Date(day+'T23:30:00+09:00'),date);
+  assert.equal(info.status,'상영 예정');assert.equal(info.next.title,'화요일 영화');
+  assert(matches(future,{q:'화요일',tonight:true},date));assert(!matches(future,{q:'폭설'},date));
+  assert.equal(currentSchedule(future,'2026-12-02').shows.length,0);
+  assert.equal(currentSchedule(venue,date).shows.length,0);
+  assert.equal((await operatorProgram({id:'pyeongtaek'},'{}',date,null,null,{future:true})).reason,'noDatedProgram');
 });
 test('comparison prioritizes verified shows, expires at midnight and preserves venue links and filter conditions',()=>{
   const posted={...venue,id:'backup',name:'가극장',schedule:{date:day,status:'unavailable',shows:[],listedShows:[{title:'날짜 없는 영화',time:'22:22'}]}};
@@ -127,7 +137,7 @@ test('KOBIS joins exact titles across result pages and resolves homonyms only by
 test('midnight KST expires confirmed rows, on the same open page and the static renderer',()=>{
   const before=koreaDay(new Date('2026-11-30T14:59:59Z')),after=koreaDay(new Date('2026-11-30T15:00:00Z'));
   assert.equal(before,day);assert.equal(after,'2026-12-01');assert.equal(currentSchedule(venue,before).shows.length,1);
-  assert.deepEqual(currentSchedule(venue,after).shows,[]);assert(!details(venue,after).includes('19:20'));
+  assert.deepEqual(currentSchedule(venue,after).shows,[]);assert(!details(venue,after,{now:new Date('2026-11-30T15:00:00Z')}).includes('19:20'));
 });
 test('unconfirmed, closed and unsubstantiated states cannot publish rows',()=>{
   for(const status of ['none','unavailable','unpublished','junk'])assert.equal(currentSchedule({...venue,schedule:{...venue.schedule,status}},day).shows.length,0);
@@ -172,7 +182,7 @@ test('forecast spans exactly six KST slots including next year midnight; no stal
 test('catalog and latest agree on every permanent record; stored input validates',async()=>{
   const load=async name=>JSON.parse(await readFile('theater-data/'+name+'.json','utf8'));
   const data=validate(await load('latest'));const catalog=await load('theaters-master');
-  assert.deepEqual(data.theaters.map(({schedule,weather,...fixed})=>fixed),catalog);
+  assert.deepEqual(data.theaters.map(({schedule,upcomingSchedules,weather,...fixed})=>fixed),catalog);
     assert(catalog.every(t=>t.operationStatus!=='closed'&&(t.kobisUrl||t.scheduleUrl?.startsWith(kobisSchedulePage+'?'))));
     const archive=await load('archive/'+koreaDay(new Date(data.updatedAt)));
     assert.deepEqual(archive,data);

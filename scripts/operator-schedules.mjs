@@ -174,7 +174,9 @@ async function jejuProgram(html,day,note,load){
     return shows.length?{noticeUrl,shows}:source;
   }catch{return source;}
 }
-export async function operatorProgram(t,html,day,note,load){
+export async function operatorProgram(t,html,day,note,load,{future=false}={}){
+  // Current listings and recurring weekdays have no published end date.
+  if(future&&['pyeongtaek','jayuro','pocheon','starlight'].includes(t.id))return {reason:'noDatedProgram'};
   if(bookingCodes[t.id])return {shows:bookingShows(JSON.parse(html),bookingCodes[t.id],day)};
   if(t.id==='pyeongtaek')return {shows:pyeongtaekShows(JSON.parse(html),day)};
   if(t.id==='jayuro')return {shows:jayuroShows(html,day)};

@@ -16,6 +16,10 @@
 
 Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 엽니다. 서비스 빌드에는 패키지 설치가 필요하지 않습니다. `npm test`로 날짜와 필터를 검사하고 `npm run build`로 `dist/`를 생성합니다. 브라우저 검사는 `playwright`와 Chromium이 설치된 환경에서 `npm run test:browser`로 실행합니다. 외부에 설치된 Playwright는 `PLAYWRIGHT_MODULE`, Chrome 실행 파일은 `CHROME_BIN`으로 지정할 수 있습니다.
 
+## 일주일 상영시간표
+
+지도와 전체 표의 관람일 선택기에서 한국시간 오늘부터 7일 중 하루를 고릅니다. 검색, 상영 필터, 핀과 상세 화면이 같은 날짜를 사용하며 `?view=table&date=YYYY-MM-DD`로 공유할 수 있습니다. 극장 상세의 **일주일 시간표**에는 일별 회차가 함께 표시됩니다. 날짜별 예매 회차와 적용 기간이 명시된 공지만 미래 편성에 반영합니다. 날씨는 당일 저녁 예보를 제공합니다.
+
 ## 출처와 갱신
 
 - 영구 데이터 원본은 [theaters-master.json](theater-data/theaters-master.json)입니다. 각 극장의 `licenseRecords`에는 지자체 코드와 관리번호, 사업장명, 주소, 인허가 상태와 수정일이 있습니다. 운영사의 최근 편성·영업 안내를 별도로 확인하고 `checked`, `statusNote`, `source`, `references`에 검수 근거를 남깁니다. 인허가만 확인된 극장은 지도에서 ‘확인 필요’로 표시합니다. [영화상영관 원자료](https://file.localdata.go.kr/file/movie_theaters/info) · [영화상영업 원자료](https://file.localdata.go.kr/file/film_screenings/info)

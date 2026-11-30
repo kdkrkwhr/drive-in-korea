@@ -102,7 +102,7 @@ export async function setupMap(select){
       if(group){
         const confirmed=items.filter(t=>visitInfo(t,new Date(),day).kind==='confirmed').length;
         const bubble=document.createElement('span');bubble.className='group-bubble';bubble.textContent=items.length;btn.append(bubble);
-        if(confirmed){btn.classList.add('has-shows');btn.title+=' · 오늘 상영 확인 '+confirmed+'곳';btn.setAttribute('aria-label',btn.title);}
+        if(confirmed){btn.classList.add('has-shows');btn.title+=' · '+(day===koreaDay()?'오늘 상영 확인':'상영 예정')+' '+confirmed+'곳';btn.setAttribute('aria-label',btn.title);}
         btn.onclick=()=>clusterMenu(items,btn.dataset.key);
       }
       else{
