@@ -377,3 +377,27 @@ ts	id	event	commit	hash	note	result
 2026-11-30T08:53:12Z	journey	sync	a52b48a	b8b61e32ab6e0cc8	Read short-screen schedule preview, direct expansion into the timetable, and collision grouping based on where labels face. The browser tests check that the later show is visible and full rows are reachable.	holds
 2026-11-30T08:53:33Z	visit	run	a52b48a	a2e1a862d7c57d8e	exit 0, 0.2 s	holds
 2026-11-30T08:53:34Z	visit	sync	a52b48a	a2e1a862d7c57d8e	Verified confirmed same-day rows remain required for both the compact time preview and the full timeline, including paused and unverified cinemas.	holds
+2026-11-30T08:56:19Z	state	run	9c1969f	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	transitions	run	9c1969f	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	preconditions	run	9c1969f	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	postconditions	run	9c1969f	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	invariants	run	9c1969f	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	liveness	run	9c1969f	f4ce92f848b1f7d9	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	system	run	9c1969f	394d84270e2a05bb	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	visit	run	9c1969f	0d5c5c12d2e50b1f	exit 0, 0.1 s	holds
+2026-11-30T08:56:19Z	journey	run	9c1969f	9409b7b91336477f	exit 0, 22.1 s	holds
+2026-11-30T08:56:41Z	refresh	run	9c1969f	c62589a69718182a	exit 0, 0.7 s	holds
+2026-11-30T08:56:42Z	forecast	run	9c1969f	e5eef2bc39acd5a4	exit 0, 0.5 s	holds
+2026-11-30T08:56:43Z	movie-metadata	run	9c1969f	7f4ef09ff9fdb2e0	exit 0, 0.5 s	holds
+2026-11-30T08:56:43Z	published-program	run	9c1969f	b28d54d83b8fb39f	exit 0, 0.5 s	holds
+2026-11-30T08:56:44Z	comparison	run	9c1969f	55436216e9acf92f	exit 0, 0.4 s	holds
+2026-11-30T08:56:45Z	state	sync	9c1969f	f4ce92f848b1f7d9	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:45Z	transitions	sync	9c1969f	f4ce92f848b1f7d9	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:46Z	preconditions	sync	9c1969f	f4ce92f848b1f7d9	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:46Z	postconditions	sync	9c1969f	f4ce92f848b1f7d9	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:47Z	invariants	sync	9c1969f	f4ce92f848b1f7d9	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:47Z	liveness	sync	9c1969f	f4ce92f848b1f7d9	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:47Z	system	sync	9c1969f	394d84270e2a05bb	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:48Z	visit	sync	9c1969f	0d5c5c12d2e50b1f	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:48Z	journey	sync	9c1969f	9409b7b91336477f	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T08:56:49Z	forecast	sync	9c1969f	e5eef2bc39acd5a4	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds

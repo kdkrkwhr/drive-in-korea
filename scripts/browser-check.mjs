@@ -175,6 +175,16 @@ try {
   ]};
   gwangju.upcomingSchedules=[{...gwangju.schedule,date:'2026-12-01',shows:[{time:'20:15',title:'화요일 검증 영화'}]}];
   await journey.route('**/theater-data/latest.json',r=>r.fulfill({json:source}));
+  await journey.goto(addr+'/?q='+encodeURIComponent('마지막 회차'));await journey.locator('#sheet-table:enabled').waitFor();
+  await journey.locator('#list-toggle').click();await journey.locator('.card[data-id="gwangju"]').click();
+  assert.equal(await journey.locator('#dock-session').innerText(),'검색한 영화 22:00 마지막 회차');
+  await journey.locator('#list-toggle').click();
+  const match=journey.locator('[data-matched-show]');assert.match(await match.innerText(),/22:00/);
+  assert(await match.evaluate(el=>el.getBoundingClientRect().top<el.closest('.detail-scroll').getBoundingClientRect().bottom));
+  await journey.locator('#detail-day').selectOption('2026-12-01');await journey.locator('#detail .close').click();
+  await journey.locator('#browse-day').waitFor();
+  assert.equal(await journey.locator('#browse-day').inputValue(),'2026-12-01');
+  assert.equal(new URL(journey.url()).searchParams.get('date'),'2026-12-01');
   await journey.clock.pauseAt(new Date('2026-11-30T19:19:59+09:00'));
   await journey.goto(addr+'/theaters/gwangju/');await journey.waitForFunction(()=>document.querySelector('.showtimes .upcoming')?.textContent.includes('첫 회차'));
   await journey.waitForFunction(()=>document.querySelector('#detail .film-art')?.hidden);

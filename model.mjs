@@ -60,8 +60,8 @@ export function matchingProgram(theater,query,schedule,now,day) {
   if(!query)return null;
   const needle=compact(query);
   if(!needle||compact([theater.name,theater.city,theater.region,theater.address].join(' ')).includes(needle))return null;
-  const films=schedule.shows.filter(row=>compact(row.title).includes(needle));
-  return films.length?{next:nextShow(films,now,day),title:films[0].title}:null;
+  const films=schedule.shows.filter(row=>compact(row.title).includes(needle)).sort((a,b)=>a.time.localeCompare(b.time));
+  return films.length?{shows:films,next:nextShow(films,now,day),title:films[0].title}:null;
 }
 export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   const schedule = currentSchedule(theater, day);
