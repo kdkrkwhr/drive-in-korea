@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T04:14:26.673Z",
+  "updatedAt": "2026-11-30T04:40:42.035Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -33,7 +33,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://gwangjudit.co.kr/movies",
-        "checkedAt": "2026-11-30T04:14:26.673Z",
+        "checkedAt": "2026-11-30T04:40:42.035Z",
         "shows": [
           {
             "title": "폭설",
@@ -57,36 +57,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 12.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 11,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -114,7 +120,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.carmovie.co.kr/screening-information",
-        "checkedAt": "2026-11-30T04:14:26.673Z",
+        "checkedAt": "2026-11-30T04:40:42.035Z",
         "shows": []
       },
       "weather": {
@@ -125,36 +131,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 11.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 10.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 10.7,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.7,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -184,7 +196,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://cinecar.com/now-showing",
-        "checkedAt": "2026-11-30T04:14:26.673Z",
+        "checkedAt": "2026-11-30T04:40:42.035Z",
         "shows": [
           {
             "title": "슬픈 열대",
@@ -204,36 +216,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 11.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 11.5,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -271,36 +289,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 11.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 10.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 10.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.4,
+            "condition": "rain",
             "pop": null,
             "precip": 0.1
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.7,
+            "condition": "rain",
             "pop": null,
             "precip": 0.2
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.2,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -337,36 +361,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 15.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 15.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 15.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 15.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 15,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 15,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -393,7 +423,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "http://www.driveinmovie.co.kr/",
-        "checkedAt": "2026-11-30T04:14:26.673Z",
+        "checkedAt": "2026-11-30T04:40:42.035Z",
         "shows": []
       },
       "weather": {
@@ -404,36 +434,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 10.7,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 10.4,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 10.2,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.3,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.4,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.2,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -468,36 +504,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 12.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 12.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 12.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 12.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 12.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -532,36 +574,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 11.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -596,36 +644,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 13.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 13.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 13.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 12.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 12.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 12.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -660,36 +714,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 15.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 15.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 15.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 14.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 14.8,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 14.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -724,36 +784,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 13.1,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 12.7,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 12.6,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 12.6,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 12.8,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 12.8,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -788,36 +854,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 14.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 14.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 14.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 14.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 14.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 14.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -852,36 +924,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 12.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 11.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 11.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -916,36 +994,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 15.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 15.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 15.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 15.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 15,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 14.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -980,36 +1064,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 12.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 11.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -1044,36 +1134,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 11.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -1108,36 +1204,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.2,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 12,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 11.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 11.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -1172,36 +1274,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 10.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 10.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 10,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10,
+            "condition": "rain",
             "pop": null,
             "precip": 0.1
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.3,
+            "condition": "rain",
             "pop": null,
             "precip": 0.2
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 9.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -1236,36 +1344,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 10.2,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 9.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 9.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 9.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -1300,36 +1414,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 10.3,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 10,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 10,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 9.9,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -1364,36 +1484,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 11,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 10.6,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 10.5,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.6,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.6,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.7,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -1428,36 +1554,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 10.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 10.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -1492,36 +1624,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 11.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 11.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 11.6,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 11.4,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -1556,36 +1694,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 14,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 13.8,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 13.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 13,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 12.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 12.5,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           }
@@ -1620,36 +1764,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 12.1,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 11.7,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 11.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 10.3,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 9.9,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 9.3,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
@@ -1684,36 +1834,42 @@
           {
             "at": "2026-11-30T19:00",
             "temp": 18.1,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T20:00",
             "temp": 18,
+            "condition": "clear",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T21:00",
             "temp": 18,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T22:00",
             "temp": 18,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-11-30T23:00",
             "temp": 18,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           },
           {
             "at": "2026-12-01T00:00",
             "temp": 18,
+            "condition": "cloud",
             "pop": null,
             "precip": 0
           }
