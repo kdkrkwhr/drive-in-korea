@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=81ae0c9f971c';
-import {naverKey} from './runtime-config.mjs?v=81ae0c9f971c';
+import {koreaDay, visitInfo} from './model.mjs?v=51f089d85930';
+import {naverKey} from './runtime-config.mjs?v=51f089d85930';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap){
@@ -23,8 +23,9 @@ export async function setupMap(select,sheetLayout,onMapTap){
     const w=pins.clientWidth,h=pins.clientHeight,mobile=sheetLayout.matches;
     const left=mobile?16:sheet.getBoundingClientRect().right+20;
     const small=mobile && w<=370 && h<=650;
-    const right=small?105:mobile?61:72,top=mobile?(h<=460?80:56):38;
-    const bottom=mobile?Math.min(sheet.offsetHeight+22,h-top-40):36;
+    const expanded=mobile && sheet.dataset.sheet==='expanded';
+    const right=expanded?16:small?105:mobile?61:72,top=expanded?12:mobile?(h<=460?80:56):38;
+    const bottom=mobile?Math.min(sheet.offsetHeight+(expanded?8:22),h-top-40):36;
     return {left,right,top,bottom,w:Math.max(40,w-left-right),h:Math.max(40,h-top-bottom)};
   }
   function focusPoint(view) {
@@ -85,6 +86,15 @@ export async function setupMap(select,sheetLayout,onMapTap){
       .filter(el=>getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect());
     const labelBelow=(x,y,halfWidth)=>y<44||covered.some(box=>
       y>=box.bottom && y-44<box.bottom && x+halfWidth>box.left && x-halfWidth<box.right);
+    function labelPlacement(x,y,group=false){
+      const half=group?24:68;
+      const near=covered.filter(box=>y>=box.top && y-40<=box.bottom);
+      const left=x<half || near.some(box=>x>=box.right && x-half<box.right);
+      const right=x>width-half || near.some(box=>x<=box.left && x+half>box.left);
+      const side=right?'edge-right':left?'edge-left':'';
+      const below=labelBelow(x,y,half);
+      return {side,below,centerX:x+(right?-half:left?half:0),centerY:y+(below?22:-22)};
+    }
     const items=selectedVenue && !venues.some(t=>t.id===selectedVenue.id)?[...venues,selectedVenue]:venues;
     for(const t of items){
       const p=project(t);if(!p)continue;
@@ -93,23 +103,23 @@ export async function setupMap(select,sheetLayout,onMapTap){
       if(covered.some(box=>x>=box.left&&x<=box.right&&y>=box.top&&y<=box.bottom))continue;
       // On a folded phone the edge labels extend inward and may wrap to two lines.
       const narrow=width<=360;
-      const labelY=y+(labelBelow(x,y,68)?22:-22);
+      const label=labelPlacement(x,y);
       const near=t.id===selectedVenue?.id?null:groups.find(g=>!g.selected &&
-        Math.abs(g.x-x)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.labelY-labelY)<(narrow?49:37));
-      if(near)near.items.push(t);else groups.push({x,y,labelY,items:[t],selected:t.id===selectedVenue?.id});
+        Math.abs(g.label.centerX-label.centerX)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.label.centerY-label.centerY)<(narrow?49:37));
+      if(near){
+        near.items.push(t);
+        if(near.items.length===2)near.label=labelPlacement(near.x,near.y,true);
+      }else groups.push({x,y,label,items:[t],selected:t.id===selectedVenue?.id});
     }
     const active=pins.contains(document.activeElement)?document.activeElement.dataset.key:null;
     const fragment=document.createDocumentFragment();
-    for(const {x,y,items,selected} of groups){
+    for(const {x,y,items,selected,label} of groups){
       const first=items[0],group=items.length>1;
       const info=visitInfo(first,new Date(),day);
       const btn=document.createElement('button');
       btn.type='button';btn.className='pin '+(group?'group':info.kind)+(selected?' chosen':'');
-      const halfWidth=group?24:68;
-      const near=covered.filter(box=>y>=box.top && y-40<=box.bottom);
-      if(x>width-halfWidth || near.some(box=>x<=box.left && x+halfWidth>box.left))btn.classList.add('edge-right');
-      else if(x<halfWidth || near.some(box=>x>=box.right && x-halfWidth<box.right))btn.classList.add('edge-left');
-      if(labelBelow(x,y,halfWidth))btn.classList.add('edge-top');
+      if(label.side)btn.classList.add(label.side);
+      if(label.below)btn.classList.add('edge-top');
       btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
       btn.setAttribute('aria-label',btn.title);
@@ -284,6 +294,23 @@ export async function setupMap(select,sheetLayout,onMapTap){
   focusSeoul();
   return {
     closeGroup,
+    captureVisibleView(){
+      if(!native)return {pixelsPerDegree:geometry().scale};
+      const projection=native.getProjection?.();
+      if(!projection?.fromOffsetToCoord)return null;
+      const center=projection.fromCoordToOffset(native.getCenter());
+      const [x,y]=focusPoint(viewport());
+      const coord=projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-pins.clientWidth/2,center.y+y-pins.clientHeight/2));
+      return {coord,level:native.getZoom()};
+    },
+    restoreVisibleView(view){
+      if(view?.coord&&native)centerOn(view.coord.lng(),view.coord.lat(),view.level,true);
+      else if(view?.pixelsPerDegree&&!native){
+        const area=viewport();
+        zoom=view.pixelsPerDegree/Math.min(area.w/3.85,area.h/5.8);
+        drawSoon();
+      }
+    },
     capture(){
       if(!native)return {lon,lat,scale:zoom,native:false,reframe};
       const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true,reframe};
