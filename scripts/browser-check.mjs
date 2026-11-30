@@ -108,7 +108,17 @@ try {
   assert.equal(new URL(landscape.url()).searchParams.get('venue'),'gwangju');
   assert.equal(await landscape.locator('#return-label').innerText(),'목록으로');
   await landscape.locator('#minimize-detail').click();assert((await landscape.locator('#panel').boundingBox()).height<80);
-  assert(await landscape.locator('#dock-session').isVisible());await landscape.close();
+  assert(await landscape.locator('#dock-session').isVisible());
+  await landscape.setViewportSize({width:280,height:653});await landscape.locator('#list-toggle').click();
+  await landscape.locator('#detail .close').click();await landscape.locator('#query').fill('폭설');
+  const fitsInput=el=>{
+    const c=document.createElement('canvas').getContext('2d'),style=getComputedStyle(el);
+    c.font=style.font;
+    return c.measureText(el.value||el.placeholder).width<=el.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight);
+  };
+  assert(await landscape.locator('#query').evaluate(fitsInput));
+  await landscape.locator('#query-clear').click();assert(await landscape.locator('#query').evaluate(fitsInput));
+  await landscape.close();
   const offlinePage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
   await offlinePage.clock.install({time:new Date('2026-11-30T17:20:00+09:00')});
   let available=false,loads=0;
@@ -181,7 +191,9 @@ try {
   await journey.locator('#list-toggle').click();
   const match=journey.locator('[data-matched-show]');assert.match(await match.innerText(),/22:00/);
   assert(await match.evaluate(el=>el.getBoundingClientRect().top<el.closest('.detail-scroll').getBoundingClientRect().bottom));
-  await journey.locator('#detail-day').selectOption('2026-12-01');await journey.locator('#detail .close').click();
+  await journey.locator('#detail-day').selectOption('2026-12-01');
+  await journey.locator('#minimize-detail').click();assert.match(await journey.locator('#dock-session').innerText(),/^12\/1 · /);
+  await journey.locator('#list-toggle').click();await journey.locator('#detail .close').click();
   await journey.locator('#browse-day').waitFor();
   assert.equal(await journey.locator('#browse-day').inputValue(),'2026-12-01');
   assert.equal(new URL(journey.url()).searchParams.get('date'),'2026-12-01');
@@ -275,7 +287,7 @@ try {
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(addr);const first=page.locator('.card').first();await page.locator('.pin').first().waitFor();
-    const fonts=await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.family==='Pretendard'&&f.status==='loaded').length;});
+    const fonts=await page.evaluate(async()=>{await document.fonts.ready;return [...document.fonts].filter(f=>f.family.includes('Cinema Map UI')&&f.status==='loaded').length;});
     assert(fonts>=2,'Korean UI weights must load from the Pages build');
     const mapBox = await page.locator('.map').boundingBox();
     assert.equal(mapBox.x,0);assert.equal(mapBox.y,0);assert.equal(mapBox.width,width);assert.equal(mapBox.height,height);

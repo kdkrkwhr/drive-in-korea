@@ -401,3 +401,19 @@ ts	id	event	commit	hash	note	result
 2026-11-30T08:56:48Z	visit	sync	9c1969f	0d5c5c12d2e50b1f	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
 2026-11-30T08:56:48Z	journey	sync	9c1969f	9409b7b91336477f	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
 2026-11-30T08:56:49Z	forecast	sync	9c1969f	e5eef2bc39acd5a4	Read selected-film and date carry-through changes. Confirmed rows use the same validated KST program; browser checks follow a 22:00 search into its matching row and return on the chosen day.	holds
+2026-11-30T09:13:33Z	state	run	823d025	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:13:33Z	transitions	run	823d025	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:13:34Z	preconditions	run	823d025	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:13:34Z	postconditions	run	823d025	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:13:34Z	invariants	run	823d025	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:13:34Z	liveness	run	823d025	f4ce92f848b1f7d9	exit 0, 0.3 s	holds
+2026-11-30T09:13:35Z	system	run	823d025	394d84270e2a05bb	exit 0, 0.4 s	holds
+2026-11-30T09:13:35Z	visit	run	823d025	1fd0fb21bf19d809	exit 0, 0.4 s	holds
+2026-11-30T09:13:36Z	journey	run	823d025	42f478da0e9d55db	exit 0, 51.2 s	holds
+2026-11-30T09:14:27Z	refresh	run	823d025	c62589a69718182a	exit 0, 0.8 s	holds
+2026-11-30T09:14:28Z	forecast	run	823d025	e5eef2bc39acd5a4	exit 0, 0.5 s	holds
+2026-11-30T09:14:28Z	movie-metadata	run	823d025	7f4ef09ff9fdb2e0	exit 0, 0.5 s	holds
+2026-11-30T09:14:28Z	published-program	run	823d025	b28d54d83b8fb39f	exit 0, 0.5 s	holds
+2026-11-30T09:14:29Z	comparison	run	823d025	55436216e9acf92f	exit 0, 0.4 s	holds
+2026-11-30T09:14:30Z	visit	sync	823d025	1fd0fb21bf19d809	Read the program row matching, dated dock and narrow search geometry, and checked the smaller interface font with the full family fallback. All browser and Korean day claims were rerun.	holds
+2026-11-30T09:14:30Z	journey	sync	823d025	42f478da0e9d55db	Read the program row matching, dated dock and narrow search geometry, and checked the smaller interface font with the full family fallback. All browser and Korean day claims were rerun.	holds

@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#104f44">
   <meta name="description" content="전국 자동차극장을 지도에서 찾고 오늘의 영화, 입장 조건과 저녁 날씨를 확인하세요.">
   <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
-  <link rel="preload" href="./assets/fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="./assets/fonts/CinemaMapUI-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css"><!-- social-preview -->
 </head>
 <body class="map-app">
@@ -42,7 +42,7 @@
       <form id="filters" role="search">
         <div class="search-tools">
           <label class="day-picker"><span>관람일</span><select id="browse-day" aria-label="관람일 선택"></select></label>
-          <div class="search"><i data-icon="search"></i><input type="search" id="query" name="q" enterkeyhint="search" aria-label="극장명·지역·영화 제목 검색" placeholder="극장명, 지역, 영화 제목" autocomplete="off"><button type="button" id="query-clear" aria-label="검색어 지우기" hidden>×</button></div>
+          <div class="search"><i data-icon="search"></i><input type="search" id="query" name="q" enterkeyhint="search" aria-label="극장명·지역·영화 제목 검색" placeholder="영화·극장·지역 검색" autocomplete="off"><button type="button" id="query-clear" aria-label="검색어 지우기" hidden>×</button></div>
           <button type="button" id="more" aria-label="필터 더보기" aria-controls="filter-options" aria-expanded="false"><i data-icon="sliders"></i>필터<span id="filter-count"></span></button>
         </div>
         <div class="chip-row" aria-label="주요 필터">

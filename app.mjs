@@ -117,7 +117,9 @@ function paintDetails() {
   else if(active?.hasAttribute('data-jump-show'))box.querySelector('[data-jump-show]')?.focus({preventScroll:true});
   const info=visitInfo(selected,now,day),next=program?program.next:info.next;
   const prefix=program?'검색한 영화 ':info.future?'첫 회차 ':'다음 회차 ';
-  $('#dock-session').textContent=next?prefix+next.time+' '+next.title:program?program.title+' · 남은 회차 없음':info.summary;
+  const summary=next?prefix+next.time+' '+next.title:program?program.title+' · 남은 회차 없음':info.summary;
+  const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
+  $('#dock-session').textContent=dayPrefix+summary;
   if(panel.dataset.sheet==='detail')labelSheet('detail');
   dialog.setAttribute('aria-label',selected.name);
 }
