@@ -160,6 +160,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .age-all { color:#166534; background:#d1fae5; }.age-12 { color:#713f12; background:#fde68a; }
 .age-15 { color:#7c2d12; background:#fed7aa; }.age-adult { color:#991b1b; background:#fee2e2; }
 .show-start { text-align:right; }.show-start time { font-weight:750; font-size:15px; color:#334155; font-variant-numeric:tabular-nums; }
+.show-controls { display:flex; flex:none; align-items:center; gap:3px; }
+.share-show { display:grid; place-items:center; width:44px; height:44px; color:var(--green); border-radius:8px; }
+.share-show:hover,.share-show:focus-visible { background:#e2eee8; }
+.share-show .ico { width:17px; height:17px; }
+.compare-source { display:block; color:var(--muted); font-size:12px; }
 .upcoming .show-start time,.upcoming .show-start small { color:#0f766e; font-weight:750; }
 .weather { display:grid; grid-template-columns:repeat(6,minmax(0,1fr)); padding:8px 0 3px;list-style:none; text-align:center; }.weather li { display:grid; justify-items:center; gap:1px; border-right:1px solid #e1e9ed; }.weather li:last-child { border:0; }.weather time,.weather small { font-size:11px; color:#506678; }.weather-icon { color:#39748b; }.weather small { color:#286888; }.unavailable { margin-top:8px;color:var(--muted); font-size:13px; }
 .policies { margin:16px 0; }.policies dl { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:8px; }
