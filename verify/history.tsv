@@ -766,3 +766,19 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:38:26Z	visit	sync	710b4b0	c156f222cfce6491	Separate static cards for two start times redirect to the original date/film/time, retain withdrawn and past invitations, and rebuild canonical URLs on a changed domain. The browser checks public crawler metadata and the human map route.	holds
 2026-11-30T10:38:27Z	journey	sync	710b4b0	a447a0b4986687dd	Separate static cards for two start times redirect to the original date/film/time, retain withdrawn and past invitations, and rebuild canonical URLs on a changed domain. The browser checks public crawler metadata and the human map route.	holds
 2026-11-30T10:38:27Z	forecast	sync	710b4b0	ed47584dff4fe228	Separate static cards for two start times redirect to the original date/film/time, retain withdrawn and past invitations, and rebuild canonical URLs on a changed domain. The browser checks public crawler metadata and the human map route.	holds
+2026-11-30T10:42:31Z	state	run	c147bdc	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:42:31Z	transitions	run	c147bdc	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	preconditions	run	c147bdc	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	postconditions	run	c147bdc	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	invariants	run	c147bdc	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	liveness	run	c147bdc	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	system	run	c147bdc	1df186496e9184b5	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	visit	run	c147bdc	6d2343e2fc881a07	exit 0, 0.1 s	holds
+2026-11-30T10:42:32Z	journey	run	c147bdc	d8ef75f32b958409	exit 0, 35.6 s	holds
+2026-11-30T10:43:08Z	refresh	run	c147bdc	c62589a69718182a	exit 0, 0.9 s	holds
+2026-11-30T10:43:09Z	forecast	run	c147bdc	ed47584dff4fe228	exit 0, 0.6 s	holds
+2026-11-30T10:43:09Z	movie-metadata	run	c147bdc	7f4ef09ff9fdb2e0	exit 0, 0.5 s	holds
+2026-11-30T10:43:10Z	published-program	run	c147bdc	b28d54d83b8fb39f	exit 0, 0.5 s	holds
+2026-11-30T10:43:10Z	comparison	run	c147bdc	c5fc4148679bce91	exit 0, 0.4 s	holds
+2026-11-30T10:43:11Z	visit	sync	c147bdc	6d2343e2fc881a07	Tested a delayed cancellation across a full repaint, clipboard denial, source labels on the weekly timetable, and mobile map return behavior.	holds
+2026-11-30T10:43:12Z	journey	sync	c147bdc	d8ef75f32b958409	Tested a delayed cancellation across a full repaint, clipboard denial, source labels on the weekly timetable, and mobile map return behavior.	holds

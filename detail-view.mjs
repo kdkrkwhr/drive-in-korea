@@ -54,7 +54,10 @@ function showtimeRow(row,index,context,filmLabel) {
 function weekProgram(t,today,day) {
   const rows=weekDays(today).map(date=>{
     const s=currentSchedule(t,date);
-    const summary=s.shows.length?s.shows.map(row=>'<span><time>'+e(row.time)+'</time> '+e(row.title)+'</span>').join(''):
+    const summary=s.shows.length?s.shows.map(row=>{
+      const source=screeningSource(s,row);
+      return '<span><time>'+e(row.time)+'</time> '+e(row.title)+(source?'<small class="screening-source">'+e(source)+'</small>':'')+'</span>';
+    }).join(''):
       '<small>'+e(scheduleMessage(s))+'</small>';
     return '<div'+(date===day?' class="chosen"':'')+'><dt>'+e(dateLabel(date))+'</dt><dd>'+summary+'</dd></div>';
   });

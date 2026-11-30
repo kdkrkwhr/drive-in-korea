@@ -67,7 +67,9 @@ test('the source distinction follows the individual start and accepts spacing in
   assert.equal(screeningSource(schedule,added),'영진위 편성 · 극장 공지 미기재');
   const theater={...venue,schedule},info=visitInfo(theater,now,day);
   assert.match(card(theater,info,day),/영진위 편성 · 극장 공지 미기재/);
-  assert.match(details(theater,day,{now}),/22:00 완벽한 집 회차 공유/);
+  const panel=details(theater,day,{now});
+  assert.match(panel,/22:00 완벽한 집 회차 공유/);
+  assert.match(panel.split('class="week-program"')[1],/<time>22:00<\/time> 완벽한 집<small class="screening-source">영진위 편성 · 극장 공지 미기재<\/small>/);
   assert.equal(theaterPath('one',day,day,'','',true),'./theaters/one/week/?date='+day);
   assert.equal(theaterPath('one',day,day),'./theaters/one/');
 });

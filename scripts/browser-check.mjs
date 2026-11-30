@@ -417,8 +417,13 @@ try {
   assert.match(await journey.locator('.showtimes .past').innerText(),/상영 중/);
   await journey.clock.runFor(1000);
   assert.equal(await journey.locator('#share-toast').textContent(),'');
-  await journey.evaluate(()=>{document.execCommand=()=>false;});
+  await journey.evaluate(()=>{
+    document.execCommand=()=>false;
+    Object.defineProperty(navigator,'share',{configurable:true,value:()=>new Promise((resolve,reject)=>{window.dismissNativeShare=()=>reject(new DOMException('Canceled','AbortError'));})});
+  });
   await journey.getByRole('button',{name:'공유하기'}).click();
+  await journey.clock.fastForward(60000);
+  await journey.evaluate(()=>window.dismissNativeShare());
   const manual=journey.getByRole('textbox',{name:'공유할 극장 링크'});
   await manual.evaluate(el=>el.setSelectionRange(1,8));
   await journey.clock.fastForward(60000);

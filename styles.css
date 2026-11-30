@@ -516,6 +516,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .week-program dl { margin:0; padding:0 12px 8px; }
 .week-program dl>div { display:grid; grid-template-columns:minmax(76px,auto) 1fr; gap:12px; border-top:1px solid #dce8e2; padding:8px 0; font-size:12px; }
 .week-program dt { font-weight:700; }.week-program dd { margin:0; color:#233d34; }.week-program dd span { display:block; overflow-wrap:anywhere; }.week-program dd small { color:#53675e; font-size:12px; }.week-program time { font-variant-numeric:tabular-nums; font-weight:600; }
+.week-program .screening-source { display:block; line-height:1.35; }
 .week-program .chosen dt { text-decoration:underline; text-underline-offset:3px; }
 @media (max-width:370px) {
   #filters { display:grid; grid-template-columns:80px minmax(0,1fr) auto; grid-template-areas:"query query more" "chips chips chips" "day region region"; gap:4px 6px; }
