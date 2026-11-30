@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,escapeHtml as e} from './model.mjs?v=1c4c41ac6a3a';
-import {facetCount} from './project-search.mjs?v=1c4c41ac6a3a';
-import {details} from './detail-view.mjs?v=1c4c41ac6a3a';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=1c4c41ac6a3a';
-import {observeMinute} from './minute-clock.mjs?v=1c4c41ac6a3a';
-import {setupMap} from './map-engine.mjs?v=1c4c41ac6a3a';
-import {comparisonRows} from './table-view.mjs?v=1c4c41ac6a3a';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,escapeHtml as e} from './model.mjs?v=b9716ef428bf';
+import {facetCount} from './project-search.mjs?v=b9716ef428bf';
+import {details} from './detail-view.mjs?v=b9716ef428bf';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=b9716ef428bf';
+import {observeMinute} from './minute-clock.mjs?v=b9716ef428bf';
+import {setupMap} from './map-engine.mjs?v=b9716ef428bf';
+import {comparisonRows} from './table-view.mjs?v=b9716ef428bf';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -46,9 +46,9 @@ function writeURL() {
   for(const key of keys) {if(values[key])url.searchParams.set(key,values[key]);else url.searchParams.delete(key);}
   history.replaceState(history.state,'',url);
 }
-function setSheet(mode) {
+function setSheet(mode,previousView) {
   const previous=panel.dataset.sheet;
-  const camera=mobile.matches&&previous!==mode?map?.captureVisibleView():null;
+  const camera=mobile.matches&&previous!==mode?(previousView??map?.captureVisibleView()):null;
   if(mode==='peek'&&selected&&['expanded','detail'].includes(previous)){
     const scroll=dialog.querySelector('.detail-scroll'),match=scroll?.querySelector('[data-matched-show]');
     const bounds=scroll?.getBoundingClientRect(),row=match?.getBoundingClientRect();
@@ -177,6 +177,8 @@ function paintDetails() {
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null) {
+  const mapTap=pinKey && mobile.matches;
+  const previousView=mapTap?map.captureVisibleView():null;
   const fromTable=comparison.open;
   if(fromTable)setComparison(false);
   if(!dialog.open){
@@ -197,10 +199,9 @@ function show(t,push=true,pinKey=null) {
   resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
-  const mapTap=pinKey && mobile.matches;
-  setSheet(mapTap?'peek':'detail');
+  setSheet(mapTap?'peek':'detail',previousView);
   if(mapTap)resumeDetail=null;
-  map.focusVenue(t);
+  map.focusVenue(t,{keepVisible:mapTap&&pinKey===t.id});
   $(mapTap?'#list-toggle':'.close').focus({preventScroll:true});
 }
 function leave() {

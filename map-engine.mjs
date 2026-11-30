@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=1c4c41ac6a3a';
-import {naverKey} from './runtime-config.mjs?v=1c4c41ac6a3a';
+import {koreaDay, visitInfo} from './model.mjs?v=b9716ef428bf';
+import {naverKey} from './runtime-config.mjs?v=b9716ef428bf';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap){
@@ -11,6 +11,7 @@ export async function setupMap(select,sheetLayout,onMapTap){
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
   let selectedVenue=null, frame=0, day=koreaDay();
+  let nativeWidth=0,nativeHeight=0;
   let groupKey=null, focusKey=null;
   const closeGroup=(returnToPin=false)=>{
     popup.hidden=true;popup.replaceChildren();
@@ -228,12 +229,19 @@ export async function setupMap(select,sheetLayout,onMapTap){
     if(tapped)tapMap();
   };
   el.onpointercancel=event=>{if(event.pointerId===drag?.id)drag=null;};
+  function sizeNativeMap(){
+    const width=surface.clientWidth,height=surface.clientHeight;
+    if(width===nativeWidth&&height===nativeHeight)return false;
+    nativeWidth=width;nativeHeight=height;
+    native.setSize(new window.naver.maps.Size(width,height));
+    return true;
+  }
   const resize=new ResizeObserver(entries=>{
     if(native){
-      const area=surface;
       const center=native.getCenter();
-      native.setSize(new window.naver.maps.Size(area.clientWidth,area.clientHeight));
-      if(selectedVenue&&entries.some(entry=>entry.target===el.parentElement))reframe();else native.setCenter(center);
+      const resized=sizeNativeMap();
+      if(selectedVenue&&entries.some(entry=>entry.target===el.parentElement))reframe();
+      else if(resized)native.setCenter(center);
       drawSoon();
     }else paint();
   });
@@ -292,7 +300,7 @@ export async function setupMap(select,sheetLayout,onMapTap){
   function centerOn(x,y,scale,visibleCenter=false,pan=false){
     if(native){
       const area=surface;
-      native.setSize(new window.naver.maps.Size(area.clientWidth,area.clientHeight));
+      sizeNativeMap();
       const n=window.naver.maps,coord=new n.LatLng(y,x);
       if(!pan)native.updateBy(coord,scale);
       else if(scale!==native.getZoom())native.updateBy(native.getCenter(),scale);
@@ -349,13 +357,18 @@ export async function setupMap(select,sheetLayout,onMapTap){
         native.fitBounds(bounds,{...nativePadding(),maxZoom:13});drawSoon();
       });
     },
-    focusVenue(t){
+    focusVenue(t,{keepVisible=false}={}){
       selectedVenue=t;closeGroup();
-      useView(()=>{
+      const centerVenue=()=>{
         const view=viewport(),base=Math.min(view.w/3.85,view.h/5.8);
         const atlasLimit=Math.min(view.w,view.h)/(1.2*base);
         centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.min(Math.max(zoom,2.2),atlasLimit),true,true);
-      });
+      };
+      if(keepVisible){
+        paint();
+        if(pins.querySelector('.pin.chosen')){reframe=centerVenue;return;}
+      }
+      useView(centerVenue);
     },
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
