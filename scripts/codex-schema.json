@@ -15,12 +15,33 @@
           },
           "evidence": {
             "type": "string"
+          },
+          "rating": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "runtime": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "posterUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "title",
           "time",
-          "evidence"
+          "evidence",
+          "rating",
+          "runtime",
+          "posterUrl"
         ],
         "additionalProperties": false
       }

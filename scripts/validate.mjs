@@ -3,8 +3,27 @@ import {labels,validRow,eveningSlots,koreaDay} from '../model.mjs';
 const date = v=>typeof v==='string' && /^\d{4}-\d\d-\d\d$/.test(v) && !isNaN(Date.parse(v)) && new Date(v).toISOString().startsWith(v);
 const url = v=>typeof v==='string' && /^https?:\/\//i.test(v) && !!new URL(v).hostname;
 const stamp = v=>typeof v==='string' && /(?:Z|[+-]\d\d:\d\d)$/.test(v) && !isNaN(Date.parse(v));
+const optionalText=v=>v===null || (typeof v==='string' && v.trim().length>0);
+function validateMaster(t) {
+  assert.equal(t.operationStatus,t.closureType==='longTermSuspension'?'closed':t.operation,'operationStatus');
+  assert(t.fmFrequency===null || /^\d{2,3}\.\dMHz$/.test(t.fmFrequency) && parseFloat(t.fmFrequency)>=76 && parseFloat(t.fmFrequency)<=108,'fmFrequency');
+  assert(t.capacity===null || Number.isInteger(t.capacity) && t.capacity>0,'capacity');
+  for(const k of ['price','seatTip'])assert(optionalText(t[k]),k);
+  assert(t.bookingUrl===null || url(t.bookingUrl),'bookingUrl');
+  for(const k of ['snacks','delivery','restrooms'])assert(optionalText(t.facilities[k]),k);
+  assert(typeof t.statusNote==='string'&&t.statusNote.trim());
+  assert(Array.isArray(t.licenseRecords) && t.licenseRecords.length);
+  for(const r of t.licenseRecords)assert(r.id&&r.district&&r.name&&r.address&&r.status&&date(r.modified));
+  if(t.references)assert(t.references.every(url));
+}
+function validateMovie(row) {
+  assert(row.rating===null || ['전체관람가','12세이상관람가','15세이상관람가','청소년관람불가'].includes(row.rating),'rating');
+  assert(row.runtime===null || Number.isInteger(row.runtime) && row.runtime>0 && row.runtime<=1440,'runtime');
+  assert(row.posterUrl===null || url(row.posterUrl) && new URL(row.posterUrl).protocol==='https:' && !new URL(row.posterUrl).username && !new URL(row.posterUrl).password,'posterUrl');
+  if(row.metadataSource)assert(url(row.metadataSource));
+}
 export function validate(data){
-  assert.equal(data.version,1);assert(stamp(data.updatedAt));assert(Array.isArray(data.theaters)&&data.theaters.length);
+  assert([1,2].includes(data.version));assert(stamp(data.updatedAt));assert(Array.isArray(data.theaters)&&data.theaters.length);
   const ids=new Set();
   for(const t of data.theaters){
     assert(/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(t.id)&&!ids.has(t.id),'duplicate or invalid id');ids.add(t.id);
@@ -12,6 +31,7 @@ export function validate(data){
     for(const key of ['operation','suv','booking','food'])assert(Object.hasOwn(labels[key],t[key]),key);
     assert(date(t.checked)&&url(t.source));assert(t.lat>=32&&t.lat<=39&&t.lon>=124&&t.lon<=132);
     for(const k of ['scheduleUrl','bookingUrl'])if(t[k])assert(url(t[k]));
+    if(data.version===2)validateMaster(t);
     if(t.arrival){
       const a=t.arrival;
       assert(typeof a.name==='string' && a.name.trim() && url(a.source) && date(a.checked));
@@ -22,6 +42,7 @@ export function validate(data){
     if(s.status==='confirmed'||s.status==='none'){assert(url(s.source)&&stamp(s.checkedAt));assert(['paused','closed'].includes(t.operation)===false);}
     if(s.status==='confirmed'){assert(s.shows.length&&s.shows.every(validRow));assert.equal(new Set(s.shows.map(r=>r.time+'|'+r.title)).size,s.shows.length);}
     else assert.equal(s.shows.length,0);
+    if(data.version===2)s.shows.forEach(validateMovie);
     if(t.weather){
       const w=t.weather;assert(date(w.date)&&stamp(w.issuedAt)&&koreaDay(new Date(w.issuedAt))<=w.date);
       const allowed=eveningSlots(w.date);assert(Array.isArray(w.hours)&&w.hours.length>0&&w.hours.length<=6);

@@ -14,6 +14,7 @@ for(const entry of await readdir('dist/theaters',{withFileTypes:true})){
   if(entry.isDirectory() && !ids.has(entry.name))await rm('dist/theaters/'+entry.name,{recursive:true,force:true,maxRetries:3});
 }
 await cp('assets','dist/assets',{recursive:true});
+await cp('theater-data/theaters-master.json','dist/theater-data/theaters-master.json');
 await cp('theater-data/latest.json','dist/theater-data/latest.json');
 const key=process.env.NAVER_MAPS_KEY||'';
 if(!/^[a-zA-Z0-9_-]{0,100}$/.test(key))throw Error('Invalid NAVER_MAPS_KEY');

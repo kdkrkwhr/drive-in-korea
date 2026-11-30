@@ -55,7 +55,39 @@ test('forecast spans exactly six KST slots including next year midnight; no stal
 });
 test('catalog and latest agree on every permanent record; stored input validates',async()=>{
   const load=async name=>JSON.parse(await readFile('theater-data/'+name+'.json','utf8'));
-  const data=validate(await load('latest'));const catalog=await load('catalog');
+  const data=validate(await load('latest'));const catalog=await load('theaters-master');
   assert.deepEqual(data.theaters.map(({schedule,weather,...fixed})=>fixed),catalog);
   assert.throws(()=>validate({...data,theaters:[data.theaters[0],data.theaters[0]]}));
+});
+
+
+test('movie metadata survives deduplication, prior same-day enrichment and offline archives',async()=>{
+  const {uniqueRows,movieDetail,evidencedFields,yongbongsanMetadata,jangheungShows}=await import('../scripts/schedules.mjs');
+  const url='https://cinecar.com/now-showing/42', poster='https://example.org/film.jpg';
+  const movie={'@type':'Movie',url,name:row.title,image:{url:poster},duration:'PT1H48M',contentRating:'15세'};
+  const html=value=>'<script type="application/ld+json">'+JSON.stringify(value)+'</script>';
+  const fields={rating:'15세이상관람가',runtime:108,posterUrl:poster};
+  const event={'@type':'ScreeningEvent',startDate:day+'T'+row.time+':00+09:00',workPresented:movie};
+  assert.deepEqual(extractEvents(html(event),day),[{...row,...fields}]);
+  assert.deepEqual(extractEvents(html({'@graph':[{...movie,'@id':'#film'},{...event,workPresented:{'@id':'#film'}}]}),day),[{...row,...fields}]);
+  assert.deepEqual(uniqueRows([row,{...row,...fields}]),[{...row,...fields}]);
+  assert.deepEqual(uniqueRows([row],[{...row,...fields}]),[{...row,...fields}]);
+  assert.deepEqual(uniqueRows([{...row,title:'다른 영화'}],[{...row,...fields}])[0].runtime,null);
+  assert.deepEqual(movieDetail(html(movie),'다른 영화',url),{});
+  const detail=await yongbongsanMetadata([row],'<a href="/now-showing/42">'+row.title+'</a>',async()=>html(movie));
+  assert.deepEqual(detail,[{...row,...fields,metadataSource:url}]);
+  const failed=await yongbongsanMetadata([row],'<a href="/now-showing/42">'+row.title+'</a>',async()=>{throw Error('offline');});
+  assert.deepEqual(failed,[row]);
+  const candidate={...row,evidence:'2026-11-30 '+row.title+' '+row.time+' 12세 89분',rating:'15세',runtime:90,posterUrl:poster};
+  assert.deepEqual(evidencedFields(candidate),{...row,rating:null,runtime:null,posterUrl:null});
+  const table='<table><caption>영화</caption><tr><td>11.30(월)-12.06(일)</td><td>pm7:30</td></tr></table>';
+  const note={from:'2026-11-30',through:'2026-12-06'};
+  assert.deepEqual(jangheungShows(table,day,note),[{title:'영화',time:'19:30'}]);
+  assert.deepEqual(jangheungShows(table,'2027-11-30',note),[]);
+  const data=JSON.parse(await readFile('theater-data/latest.json','utf8'));
+  for(const invalid of [{runtime:-10},{posterUrl:'javascript:alert(1)'},{rating:'unknown'}]){
+    const bad=structuredClone(data),t=bad.theaters.find(t=>t.operation==='open');
+    t.schedule={...venue.schedule,shows:[{...row,...fields,...invalid}]};
+    assert.throws(()=>validate(bad));
+  }
 });

@@ -47,17 +47,114 @@ export function yongbongsanShows(text, day, receivedAt) {
     rows.push({title:m[1].trim(),time:m[2]+':'+m[3]});rest=rest.slice(m[0].length);}
   return rows;
 }
-export function extractEvents(html,day){
+// This operator prints a date range without a year. A reviewed notice anchors the year.
+export function jangheungShows(html,day,note) {
+  if (!note || day<note.from || day>note.through) return [];
+  const label=d=>d.slice(5).replace('-','.')+'('+weekdays[new Date(d+'T12:00:00Z').getUTCDay()]+')';
+  const range=label(note.from)+'-'+label(note.through);
   const rows=[];
-  function visit(v){if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(visit);return;}
-    if(v['@graph'])visit(v['@graph']);
-    if(v['@type']!=='ScreeningEvent'||!v.workPresented?.name||typeof v.startDate!=='string'||!/(?:Z|[+-]\d\d:\d\d)$/.test(v.startDate))return;
-    if(v.eventStatus && !['https://schema.org/EventScheduled','http://schema.org/EventScheduled','EventScheduled'].includes(v.eventStatus))return;
-    const ts=Date.parse(v.startDate);if(!Number.isFinite(ts))return;
-    const kst=new Date(ts+9*3600000).toISOString();const row={title:v.workPresented.name,time:kst.slice(11,16)};if(kst.startsWith(day)&&validRow(row))rows.push(row);
+  for (const table of html.replace(/<!--[\s\S]*?-->/g,'').matchAll(/<table\b[^>]*>([\s\S]*?)<\/table>/gi)) {
+    const title=plainText(/<caption>([\s\S]*?)<\/caption>/i.exec(table[1])?.[1]||'');
+    for (const tr of table[1].matchAll(/<tr\b[^>]*>([\s\S]*?)<\/tr>/gi)) {
+      const cells=[...tr[1].matchAll(/<td\b[^>]*>([\s\S]*?)<\/td>/gi)].map(m=>plainText(m[1]));
+      if(cells[0]?.replace(/\s/g,'')!==range)continue;
+      for(const cell of cells.slice(1)){
+        const time=/^(am|pm)\s*(1[0-2]|[1-9]):([0-5]\d)$/i.exec(cell);
+        if(!time)continue;
+        const row={title,time:String(+time[2]%12+(time[1].toLowerCase()==='pm'?12:0)).padStart(2,'0')+':'+time[3]};
+        if(validRow(row))rows.push(row);
+      }
+    }
   }
-  for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi))try{visit(JSON.parse(m[1]));}catch{}
   return rows;
 }
-export function uniqueRows(rows){return [...new Map(rows.map(r=>[r.time+'|'+r.title,{title:r.title,time:r.time}])).values()].sort((a,b)=>a.time.localeCompare(b.time));}
-
+export function movieRating(value) {
+  const label = String(value ?? '').replace(/\s/g,'');
+  if (/^(전체|전체관람가|ALL)$/i.test(label)) return '전체관람가';
+  if (/^(청불|청소년관람불가|19세(?:이상)?(?:관람가)?)$/.test(label)) return '청소년관람불가';
+  const age = /^(12|15)세(?:이상)?(?:관람가)?$/.exec(label);
+  return age ? age[1]+'세이상관람가' : null;
+}
+function posterUrl(value) {
+  if (typeof value !== 'string' || value.length>2000) return null;
+  try { const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null; }
+  catch { return null; }
+}
+function movieFields(movie) {
+  const duration=/^PT(?:(\d+)H)?(?:(\d+)M)?$/.exec(movie.duration);
+  const minutes=duration ? Number(duration[1]||0)*60+Number(duration[2]||0) : 0;
+  const picture=Array.isArray(movie.image)?movie.image[0]:movie.image;
+  return {rating:movieRating(movie.contentRating),runtime:minutes>0&&minutes<=1440?minutes:null,posterUrl:posterUrl(picture?.contentUrl||picture?.url||picture)};
+}
+function structuredItems(html) {
+  const items=[];
+  function add(value) {
+    if (Array.isArray(value)) { value.forEach(add); return; }
+    if (!value || typeof value!=='object') return;
+    items.push(value);
+    if (value['@graph']) add(value['@graph']);
+  }
+  for (const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi)) {
+    try { add(JSON.parse(m[1])); } catch { /* Ignore malformed markup from the operator. */ }
+  }
+  return items;
+}
+export function movieDetail(html,title,url) {
+  const movies=structuredItems(html).filter(item=>item['@type']==='Movie' && item.name===title && item.url===url);
+  if(movies.length!==1)return {};
+  const fields=movieFields(movies[0]);
+  return Object.values(fields).some(Boolean)?{...fields,metadataSource:url}:{};
+}
+// Each enrichment page must be the cinema's own film link, bound to the visible title.
+export async function yongbongsanMetadata(rows,html,fetchPage) {
+  const links=new Map();
+  for (const m of html.matchAll(/<a\b[^>]*\bhref=["'](\/now-showing\/\d+)["'][^>]*>([^<>]+)<\/a>/gi)) {
+    const title=plainText(m[2]), url='https://cinecar.com'+m[1];
+    links.set(title,links.has(title)&&links.get(title)!==url?null:url);
+  }
+  const details=new Map();
+  await Promise.all([...new Set(rows.map(r=>r.title))].map(async title=>{
+    const url=links.get(title); if (!url) return;
+    try { details.set(title,movieDetail(await fetchPage(url),title,url)); } catch { /* Keep the confirmed screening. */ }
+  }));
+  return rows.map(r=>({...r,...details.get(r.title)}));
+}
+export function evidencedFields(row) {
+  const evidence=row.evidence.replace(/\s/g,'');
+  const grade=evidence.match(/전체관람가|(?:12|15)세(?:이상)?(?:관람가)?|청소년관람불가|청불/);
+  const minutes=evidence.match(/(?<!\d)(\d{1,4})분/);
+  return {title:row.title,time:row.time,rating:grade&&movieRating(grade[0])===movieRating(row.rating)?movieRating(row.rating):null,
+    runtime:minutes && +minutes[1]===row.runtime && row.runtime>0 && row.runtime<=1440?row.runtime:null,
+    posterUrl:row.posterUrl && row.evidence.includes(row.posterUrl)?posterUrl(row.posterUrl):null};
+}
+export function extractEvents(html,day){
+  const rows=[], items=structuredItems(html);
+  const byId=new Map();
+  for(const item of items){
+    if(item['@type']==='Movie' && item['@id'])byId.set(item['@id'],byId.has(item['@id'])?null:item);
+  }
+  function visit(v){
+    if(v['@type']!=='ScreeningEvent'||typeof v.startDate!=='string'||!/(?:Z|[+-]\d\d:\d\d)$/.test(v.startDate))return;
+    const work=v.workPresented, movie=work?.name?work:byId.get(work?.['@id']);
+    if(!movie?.name)return;
+    if(v.eventStatus && !['https://schema.org/EventScheduled','http://schema.org/EventScheduled','EventScheduled'].includes(v.eventStatus))return;
+    const ts=Date.parse(v.startDate);if(!Number.isFinite(ts))return;
+    const kst=new Date(ts+9*3600000).toISOString();const row={title:movie.name,time:kst.slice(11,16)};if(kst.startsWith(day)&&validRow(row)) {
+      const fields=movieFields(movie);
+      rows.push(Object.values(fields).some(Boolean)?{...row,...fields}:row);
+    }
+  }
+  items.forEach(visit);
+  return rows;
+}
+export function uniqueRows(rows,previous=[]) {
+  const result=new Map();
+  for (const row of rows) {
+    const key=row.time+'|'+row.title;
+    const earlier=result.get(key)||previous.find(r=>r.time===row.time&&r.title===row.title);
+    result.set(key,{title:row.title,time:row.time,rating:row.rating??earlier?.rating??null,
+      runtime:row.runtime??earlier?.runtime??null,posterUrl:row.posterUrl??earlier?.posterUrl??null,
+      ...(row.metadataSource||earlier?.metadataSource?{metadataSource:row.metadataSource||earlier.metadataSource}:{})});
+  }
+  return [...result.values()].sort((a,b)=>a.time.localeCompare(b.time));
+}

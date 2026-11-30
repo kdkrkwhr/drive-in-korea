@@ -7,7 +7,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 import { validate } from '../scripts/validate.mjs';
 import { koreaDay } from '../model.mjs';
 
-const catalog = JSON.parse(await readFile(new URL('../theater-data/catalog.json', import.meta.url)));
+const catalog = JSON.parse(await readFile(new URL('../theater-data/theaters-master.json', import.meta.url)));
 const venue = { ...catalog.find(t => t.id === 'gwangju'), scheduleUrl: null };
 const old = {
   version: 1, updatedAt: '2000-01-01T00:00:00Z',
@@ -25,7 +25,7 @@ const cwd = await mkdtemp(join(tmpdir(), 'drive-in-refresh-'));
 try {
   const dir = join(cwd, 'theater-data');
   await mkdir(dir);
-  await writeFile(join(dir, 'catalog.json'), JSON.stringify([venue]));
+  await writeFile(join(dir, 'theaters-master.json'), JSON.stringify([venue]));
   await writeFile(join(dir, 'latest.json'), JSON.stringify(old));
   await writeFile(join(dir, 'verified-notices.json'), '[]');
   const offline = join(cwd, 'offline.mjs');

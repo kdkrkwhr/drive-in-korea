@@ -5,6 +5,43 @@
     "from": "2026-11-30",
     "through": "2026-12-01",
     "heading": "11월 30일~12월1일(월화) 시간표",
-    "checked": "2026-11-30"
+    "checked": "2026-11-30",
+    "films": [
+      {
+        "title": "폭설",
+        "movieName": "폭설",
+        "evidence": "'폭설'(미스터리/김윤석,구교환)",
+        "url": "https://cinecar.com/now-showing/41"
+      },
+      {
+        "title": "슬픈열대",
+        "movieName": "슬픈 열대",
+        "evidence": "'슬픈열대'(액션/청불)",
+        "url": "https://cinecar.com/now-showing/42"
+      }
+    ]
+  },
+  {
+    "id": "jangheung",
+    "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
+    "from": "2026-11-30",
+    "through": "2026-12-06",
+    "heading": "11.30(월)-12.06(일)",
+    "checked": "2026-11-30",
+    "identitySource": "http://www.driveinmovie.co.kr/sub/movie.php",
+    "films": [
+      {
+        "title": "폭설",
+        "movieName": "폭설",
+        "evidence": "폭설",
+        "url": "https://cinecar.com/now-showing/41"
+      },
+      {
+        "title": "슬픈열대",
+        "movieName": "슬픈 열대",
+        "evidence": "슬픈열대",
+        "url": "https://cinecar.com/now-showing/42"
+      }
+    ]
   }
 ]
