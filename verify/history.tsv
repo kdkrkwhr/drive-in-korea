@@ -562,3 +562,18 @@ ts	id	event	commit	hash	note	result
 2026-11-30T09:44:46Z	published-program	run	557db9e	b28d54d83b8fb39f	exit 0, 0.4 s	holds
 2026-11-30T09:44:46Z	comparison	run	557db9e	c1a9046a1c7a1880	exit 0, 0.4 s	holds
 2026-11-30T09:44:47Z	journey	sync	557db9e	beec73636f58230c	Native date pickup keeps the existing venue and committed date on Escape, and Enter commits the highlighted date. Compared Chrome and WebKit at three viewport sizes.	holds
+2026-11-30T09:48:00Z	state	run	745771c	436955afc93e3778	exit 0, 0.3 s	holds
+2026-11-30T09:48:00Z	transitions	run	745771c	436955afc93e3778	exit 0, 0.4 s	holds
+2026-11-30T09:48:00Z	preconditions	run	745771c	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:48:01Z	postconditions	run	745771c	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:48:01Z	invariants	run	745771c	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:48:02Z	liveness	run	745771c	436955afc93e3778	exit 0, 0.4 s	holds
+2026-11-30T09:48:02Z	system	run	745771c	1ae529d6a1be52c8	exit 0, 0.4 s	holds
+2026-11-30T09:48:03Z	visit	run	745771c	bec481ce48e95aa1	exit 0, 0.5 s	holds
+2026-11-30T09:48:03Z	journey	run	745771c	b4c70a4a717dad5d	exit 0, 35.3 s	holds
+2026-11-30T09:48:38Z	refresh	run	745771c	c62589a69718182a	exit 0, 0.8 s	holds
+2026-11-30T09:48:39Z	forecast	run	745771c	0c56d13bc0dcb027	exit 0, 0.6 s	holds
+2026-11-30T09:48:40Z	movie-metadata	run	745771c	7f4ef09ff9fdb2e0	exit 0, 0.5 s	holds
+2026-11-30T09:48:40Z	published-program	run	745771c	b28d54d83b8fb39f	exit 0, 0.5 s	holds
+2026-11-30T09:48:41Z	comparison	run	745771c	c1a9046a1c7a1880	exit 0, 0.4 s	holds
+2026-11-30T09:48:42Z	journey	sync	745771c	b4c70a4a717dad5d	The Naver map canvas follows the unobscured mobile viewport. Native SDK integration and the previously empty seven-cinema film search were exercised at phone size.	holds

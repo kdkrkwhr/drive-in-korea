@@ -86,6 +86,13 @@ try {
   await sdkPage.locator('#detail .close').click();
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'hybrid');
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'normal');
+  await sdkPage.setViewportSize({width:390,height:844});
+  await sdkPage.locator('#sheet-search').click();
+  const frameHeight=(await sdkPage.locator('#map-frame').boundingBox()).height;
+  const sheetTop=(await sdkPage.locator('#panel').boundingBox()).y;
+  assert(frameHeight>=sheetTop&&frameHeight<=sheetTop+17,'Naver tiles use the exposed phone area plus rounded corners');
+  await sdkPage.locator('#view-map').click();
+  assert((await sdkPage.locator('#map-frame').boundingBox()).height>frameHeight+300);
   await sdkPage.evaluate(() => window.navermap_authFailure());
   await sdkPage.locator('.pin').first().waitFor();
   assert(await sdkPage.locator('#atlasmap').isVisible());

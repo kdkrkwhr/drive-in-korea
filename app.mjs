@@ -55,6 +55,7 @@ function setSheet(mode) {
   const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
   labelSheet(mode);
+  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
   if(camera)map.restoreVisibleView(camera);
   if(previous==='peek'&&mode===resumeDetail?.mode){
     const scroll=dialog.querySelector('.detail-scroll');
@@ -64,7 +65,6 @@ function setSheet(mode) {
     }
     resumeDetail=null;
   }
-  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
 }
 function labelSheet(mode){
   const sessions=mode==='detail'?dialog.querySelectorAll('.showtimes li').length:0;
