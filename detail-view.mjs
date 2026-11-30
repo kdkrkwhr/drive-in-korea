@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs?v=07cbe47b98a3';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks} from './detail-format.mjs?v=07cbe47b98a3';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs?v=9f3f9ff0dad8';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks} from './detail-format.mjs?v=9f3f9ff0dad8';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -34,7 +34,7 @@ function visitorGuide(t) {
 const ageBadges = {
   '전체관람가':['all','전체'], '12세이상관람가':['12','12'], '15세이상관람가':['15','15'], '청소년관람불가':['adult','청불']
 };
-function showtimeRow(row, index, day, next, now, match) {
+function showtimeRow(row, index, day, next, now, match, matchingFilm) {
   const start=day+'T'+row.time+':00+09:00';
   const elapsed=now.getTime()-Date.parse(start),past=elapsed>=0;
   const pastLabel=!row.runtime?'시작됨':elapsed<row.runtime*60000?'상영 중':'상영 종료';
@@ -42,7 +42,7 @@ function showtimeRow(row, index, day, next, now, match) {
   const poster=row.posterUrl?`<img class="film-art" src="${e(row.posterUrl)}" alt="" decoding="async" referrerpolicy="no-referrer" width="38" height="54">`:'';
   return `<li ${row===match?'data-matched-show ':''}class="${past?'past':row===next?'upcoming':''}">
     <span class="film-entry"><span class="film-poster" aria-hidden="true">${icon('slate')}${poster}</span>
-      <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${row===match?'<small class="query-film">검색한 영화</small>':''}${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
+      <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${matchingFilm?'<small class="query-film">검색한 영화</small>':''}${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
       <small>${index+1}회차${row.runtime?' · '+e(row.runtime)+'분':''}</small></span></span>
     <span class="show-start"><time datetime="${start}">${e(row.time)}</time>${row===next?'<small>'+(day>koreaDay(now)?'첫 회차':'다음 회차')+'</small>':past?'<small class="session-state">'+pastLabel+'</small>':''}</span></li>`;
 }
@@ -75,7 +75,8 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const radio=radioLabel(t);
   const ordered=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time));
   const matched=program?.next||program?.shows.at(-1);
-  const rows=ordered.map((row,index)=>showtimeRow(row,index,day,info.next,now,matched)).join('');
+  const matchingFilms=new Set(program?.shows);
+  const rows=ordered.map((row,index)=>showtimeRow(row,index,day,info.next,now,matched,matchingFilms.has(row))).join('');
   const preview=program?.shows||ordered;
   const nextIndex=preview.indexOf(program?program.next:info.next);
   const following=nextIndex<0?[]:preview.slice(nextIndex+1,nextIndex+3);
