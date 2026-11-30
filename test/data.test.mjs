@@ -1,8 +1,11 @@
 import {test} from 'node:test';
 import {createServer} from 'node:http';
 import {publicImageType} from '../scripts/build-sitemap.mjs';
+import {buildInvitations} from '../scripts/build-invitations.mjs';
 import assert from 'node:assert/strict';
-import {readFile} from 'node:fs/promises';
+import {mkdtemp,readFile,rm} from 'node:fs/promises';
+import {tmpdir} from 'node:os';
+import path from 'node:path';
 import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays,matchingProgram,filmSelection,screeningSource} from '../model.mjs';
 import {comparisonRows} from '../table-view.mjs';
 import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
@@ -14,6 +17,27 @@ import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisScheduleP
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('confirmed invitations have separate previews and survive withdrawal, a new day and a domain change',async()=>{
+  const root=path.resolve(tmpdir()),out=await mkdtemp(path.join(root,'cinema-invites-'));
+  assert.equal(path.dirname(out),root);
+  try{
+    const later={...row,time:'21:00'},place={...venue,schedule:{...venue.schedule,shows:[row,later]}};
+    const options={theaters:[place],base:new URL('https://example.org/map/'),revision:'test',cover:'https://example.org/cover.jpg',today:day,out};
+    const pages=await buildInvitations(options);
+    assert.equal(pages.length,2);assert.notEqual(pages[0],pages[1]);
+    const html=page=>readFile(path.join(out,page,'index.html'),'utf8');
+    assert.match(await html(pages[1]),/<meta property="og:title" content="[^"]*21:00 폭설/);
+    assert.doesNotMatch(await html(pages[1]),/19:20/);
+    place.schedule.shows=[later];
+    await buildInvitations(options);
+    assert.match(await html(pages[0]),/현재 편성에서 이 회차를 확인할 수 없습니다/);
+    assert.match(await html(pages[1]),/공개 시간표 확인/);
+    await buildInvitations({...options,today:'2026-12-01',base:new URL('https://cinema.example/')});
+    const old=await html(pages[0]);
+    assert.match(old,/지난 관람 일정/);assert.match(old,/og:url" content="https:\/\/cinema\.example\/theaters\/one/);
+    assert.match(old,/date=2026-11-30&amp;film=/);
+  } finally {await rm(out,{recursive:true,force:true});}
+});
 test('an invitation pins one start even when the same movie plays again or its original showing is removed',()=>{
   const now=new Date(day+'T20:15:00+09:00');
   const start={...row,runtime:90},later={...row,time:'21:00'};

@@ -2,7 +2,8 @@ import {readFile,writeFile,mkdir,cp,rm,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {validate} from './validate.mjs';
 import {socialHead,buildTheaterPages} from './build-sitemap.mjs';
-import {escapeHtml as e} from '../model.mjs';
+import {buildInvitations} from './build-invitations.mjs';
+import {escapeHtml as e,koreaDay} from '../model.mjs';
 const data=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')));
 const catalog=JSON.parse(await readFile('theater-data/theaters-master.json','utf8'));
 const currentIds=new Set(catalog.map(t=>t.id));
@@ -20,7 +21,6 @@ for(const entry of await readdir('dist/theaters',{withFileTypes:true})){
 }
 await cp('assets','dist/assets',{recursive:true});
 await cp('theater-data/theaters-master.json','dist/theater-data/theaters-master.json');
-await cp('theater-data/latest.json','dist/theater-data/latest.json');
 const key=process.env.NAVER_MAPS_KEY||'';
 if(!/^[a-zA-Z0-9_-]{0,100}$/.test(key))throw Error('Invalid NAVER_MAPS_KEY');
 const modules = ['app.mjs','project-search.mjs','table-view.mjs','detail-view.mjs','detail-format.mjs','map-engine.mjs','model.mjs','minute-clock.mjs','theater-page.mjs'];
@@ -52,6 +52,9 @@ const missingPage=`<!doctype html><html lang="ko"><head><meta charset="utf-8"><m
 <h1>페이지를 찾을 수 없습니다</h1><p>예전에 저장한 극장 링크라면 현재 목록에서 제외됐을 수 있습니다.</p>
 <a class="back" href="${e(base.href)}">자동차극장 지도 보기</a></main></body></html>`;
 await writeFile('dist/404.html',missingPage);
-await buildTheaterPages({base,theaters:data.theaters,revision,cover});
+const pageOptions={base,theaters:data.theaters,revision,cover,images:new Map(),today:koreaDay()};
+await buildTheaterPages(pageOptions);
+const sharePages=await buildInvitations({...pageOptions,previousFile:process.env.INVITATION_HISTORY});
+await writeFile('dist/theater-data/latest.json',JSON.stringify({...data,sharePages},null,2)+'\n');
 await writeFile('dist/robots.txt','User-agent: *\nAllow: /\nSitemap: '+new URL('sitemap.xml',base).href+'\n');
 await writeFile('dist/.nojekyll','');console.log('Built '+data.theaters.length+' venue pages for '+base.href);

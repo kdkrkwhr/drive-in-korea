@@ -70,6 +70,12 @@ export function remainingShows(shows,now,day) {
 const nextShow=(shows,now,day)=>remainingShows(shows,now,day)[0];
 const compact=s=>s.normalize('NFC').toLowerCase().replace(/\s/g,'');
 export const sameFilm=(a,b)=>compact(a)===compact(b);
+export function screeningPath(id,day,time,title){
+  // A time can have two different films. Keep even long Korean titles inside a portable filename.
+  let hash=0xcbf29ce484222325n;
+  for(const letter of compact(title))hash=BigInt.asUintN(64,(hash^BigInt(letter.codePointAt(0)))*0x100000001b3n);
+  return './theaters/'+encodeURIComponent(id)+'/sessions/'+day+'-'+time.replace(':','')+'-'+hash.toString(36)+'/';
+}
 export function screeningSource(schedule,row){
   if(!row||schedule?.kobis?.status!=='listed')return '';
   const same=item=>item.time===row.time&&sameFilm(item.title,row.title);

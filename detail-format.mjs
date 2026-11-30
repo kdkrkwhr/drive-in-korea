@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource} from './model.mjs';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -71,12 +71,18 @@ export function miniTags(t) {
     {yes:'외부음식OK',conditional:'반입조건부',no:'음식반입불가'}[t.food]].filter(Boolean);
   return tags.map(text=>'<span>#'+e(text)+'</span>').join('');
 }
+let publishedScreenings=new Set();
+export function setPublishedScreenings(paths){publishedScreenings=new Set(Array.isArray(paths)?paths:[]);}
 export function theaterPath(id,day,today=koreaDay(),film='',time='',pinnedDay=false) {
   const path='./theaters/'+encodeURIComponent(id)+'/';
   if(!day||!weekDays(today).includes(day)||(day===today&&!film&&!pinnedDay))return path;
   const params=new URLSearchParams({date:day});
   if(film)params.set('film',film);
-  if(film&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time))params.set('time',time);
+  if(film&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
+    const page=screeningPath(id,day,time,film);
+    if(publishedScreenings.has(page))return page;
+    params.set('time',time);
+  }
   return path+'week/?'+params;
 }
 export function card(t,info,day='',program=null) {

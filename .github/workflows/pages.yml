@@ -24,21 +24,22 @@ jobs:
         with:
           node-version: 22
       - run: npm test
-      - name: Build for the current Pages address
-        env:
-          GH_TOKEN: ${{ github.token }}
-          SITE_URL: ${{ vars.SITE_URL }}
-          NAVER_MAPS_KEY: ${{ vars.NAVER_MAPS_KEY }}
-        run: |
-          if [ -z "$SITE_URL" ]; then
-            export SITE_URL="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)"
-          fi
-          npm run build
       - uses: actions/checkout@v4
         with:
           ref: gh-pages
           path: release
           persist-credentials: false
+      - name: Build for the current Pages address
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE_URL: ${{ vars.SITE_URL }}
+          NAVER_MAPS_KEY: ${{ vars.NAVER_MAPS_KEY }}
+          INVITATION_HISTORY: release/theater-data/invitation-history.json
+        run: |
+          if [ -z "$SITE_URL" ]; then
+            export SITE_URL="$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .html_url)"
+          fi
+          npm run build
       - name: Publish validated files to the Pages source
         env:
           GH_TOKEN: ${{ github.token }}

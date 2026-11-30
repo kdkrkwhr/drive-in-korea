@@ -1,7 +1,7 @@
 import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs';
 import {facetCount} from './project-search.mjs';
 import {details} from './detail-view.mjs';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs';
 import {observeMinute} from './minute-clock.mjs';
 import {setupMap} from './map-engine.mjs';
 import {comparisonRows} from './table-view.mjs';
@@ -593,6 +593,7 @@ async function refreshCatalog(){
       if(!Array.isArray(data.theaters))throw Error('invalid catalog');
       const first=catalogBody===null;
       catalogBody=body;theaters=data.theaters;
+      setPublishedScreenings(data.sharePages);
       $('#view-table').disabled=$('#sheet-table').disabled=false;
       if(first)readLocation();
       else{

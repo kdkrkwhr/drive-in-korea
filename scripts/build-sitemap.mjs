@@ -37,8 +37,8 @@ export async function publicImageType(url) {
   } catch {return null;}
 }
 
-export async function buildTheaterPages({base,theaters,revision,cover}) {
-  const today=koreaDay(),urls=[base.href],images=new Map();
+export async function buildTheaterPages({base,theaters,revision,cover,images=new Map(),today=koreaDay()}) {
+  const urls=[base.href];
   const candidates=t=>currentSchedule(t,today).shows.slice().sort((a,b)=>a.time.localeCompare(b.time));
   for(const t of theaters)for(const row of candidates(t)){
     if(row.posterUrl&&!images.has(row.posterUrl))images.set(row.posterUrl,publicImageType(row.posterUrl));

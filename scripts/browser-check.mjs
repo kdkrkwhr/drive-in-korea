@@ -43,6 +43,17 @@ try {
   assert((await scraper.locator('meta[property="og:url"]').getAttribute('content')).endsWith('/theaters/gwangju/week/'));
   assert.match(await scraper.locator('meta[property="og:title"]').getAttribute('content'),/주간 상영시간표/);
   assert.doesNotMatch(await scraper.locator('meta[property="og:description"]').getAttribute('content'),/오늘 상영|\d{2}:\d{2}/);
+  for(const route of snapshot.sharePages.slice(0,3)){
+    await scraper.goto(new URL(route,addr).href);
+    const anchor=new URL(await scraper.locator('[data-fixed-screening]').getAttribute('href'),scraper.url());
+    const title=await scraper.locator('meta[property="og:title"]').getAttribute('content');
+    assert(title.includes(anchor.searchParams.get('time'))&&title.includes(anchor.searchParams.get('film')));
+    assert(new URL(await scraper.locator('meta[property="og:url"]').getAttribute('content')).pathname.endsWith(route.slice(1)));
+    const reader=await browser.newPage();
+    await reader.goto(scraper.url()+'?film=다른값&time=00:01');await reader.waitForURL(url=>url.searchParams.has('venue'));
+    for(const key of ['date','time','film','venue'])assert.equal(new URL(reader.url()).searchParams.get(key),anchor.searchParams.get(key));
+    await reader.close();
+  }
   await scraper.goto(addr+'/theaters/gwangju/');assert.equal(new URL(scraper.url()).pathname,'/theaters/gwangju/');
   assert(await scraper.locator('h1').isVisible());await scraper.close();
   // Exercise the ordering of the production SDK without using the Naver account in CI.
