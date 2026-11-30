@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage} from './model.mjs?v=7c74d395e947';
-import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=7c74d395e947';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage} from './model.mjs?v=e97b6b77d175';
+import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=e97b6b77d175';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
@@ -38,7 +38,7 @@ function entryValues(t) {
 function priceText(price) {
   if(!price)return '<span class="compare-muted">요금 문의</span>';
   const [base,...notes]=price.split(/ · |\.\s+/);
-  return '<b>'+e(base)+'</b>'+(notes.length?'<small>'+e(notes.join(' · '))+'</small>':'');
+  return '<b>'+e(base)+'</b>'+(notes.length?'<details class="price-notes"><summary>요금 상세</summary>'+e(notes.join(' · '))+'</details>':'');
 }
 
 export function comparisonRows(visible,info,day,sort,search='') {

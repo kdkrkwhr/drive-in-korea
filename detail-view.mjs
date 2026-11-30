@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs?v=7c74d395e947';
-import {icon,dateLabel,statusBadge,venueLinks} from './detail-format.mjs?v=7c74d395e947';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage} from './model.mjs?v=e97b6b77d175';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks} from './detail-format.mjs?v=e97b6b77d175';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -36,14 +36,15 @@ const ageBadges = {
 };
 function showtimeRow(row, index, day, next, now) {
   const start=day+'T'+row.time+':00+09:00';
-  const past=Date.parse(start)<=now.getTime();
+  const elapsed=now.getTime()-Date.parse(start),past=elapsed>=0;
+  const pastLabel=!row.runtime?'시작됨':elapsed<row.runtime*60000?'상영 중':'상영 종료';
   const badge=ageBadges[row.rating];
   const poster=row.posterUrl?`<img class="film-art" src="${e(row.posterUrl)}" alt="" decoding="async" referrerpolicy="no-referrer" width="38" height="54">`:'';
   return `<li class="${past?'past':row===next?'upcoming':''}">
     <span class="film-entry"><span class="film-poster" aria-hidden="true">${icon('slate')}${poster}</span>
       <span class="film-info"><span class="film-title"><strong>${e(row.title)}</strong>${badge?`<span class="age age-${badge[0]}" title="${e(row.rating)}" aria-label="${e(row.rating)}">${badge[1]}</span>`:''}</span>
       <small>${index+1}회차${row.runtime?' · '+e(row.runtime)+'분':''}</small></span></span>
-    <span class="show-start"><time datetime="${start}">${e(row.time)}</time>${row===next?'<small>'+(day>koreaDay(now)?'첫 회차':'다음 회차')+'</small>':past?'<small>시작됨</small>':''}</span></li>`;
+    <span class="show-start"><time datetime="${start}">${e(row.time)}</time>${row===next?'<small>'+(day>koreaDay(now)?'첫 회차':'다음 회차')+'</small>':past?'<small class="session-state">'+pastLabel+'</small>':''}</span></li>`;
 }
 function weekProgram(t,today,day) {
   const rows=weekDays(today).map(date=>{
@@ -76,10 +77,11 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     .map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
-  return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span></p>
+  return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span>${dated?'<time class="basis-date" datetime="'+e(day)+'">'+e(dateBasis(day))+'</time>':''}</p>
     <h2>${e(t.name)}</h2><p class="address"><span class="street">${e(t.address)}</span></p>
     <div class="hero-links">${t.phone?'<a class="hero-chip" href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}
-      <button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
+      ${staticPage?'':`<button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
+      <button class="hero-chip" type="button" data-share="${e(t.id)}">${icon('share')}공유하기</button>`}
       ${radio?'<span class="fm">'+icon('radio')+radio+'</span>':''}</div><small class="copy-status" role="status"></small>
     ${info.kind==='unknown'||isStopped(t)?'<p class="meta">기본 정보 확인 '+e(t.checked)+' · '+source(t)+'</p>':''}</div>
     ${(isStopped(t)||t.operation==='unknown')&&t.statusNote?'<p class="venue-status-note">'+e(t.statusNote)+'</p>':''}
