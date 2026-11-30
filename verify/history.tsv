@@ -655,3 +655,18 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:05:50Z	published-program	run	e617e37	b28d54d83b8fb39f	exit 0, 0.4 s	holds
 2026-11-30T10:05:51Z	comparison	run	e617e37	c1a9046a1c7a1880	exit 0, 0.4 s	holds
 2026-11-30T10:05:52Z	journey	sync	e617e37	0450ea7f29b787ca	Mobile pin selection opens a 57px summary. One tap displays full details, Back restores a grouped pin, and the original query survives map and table returns.	holds
+2026-11-30T10:10:38Z	state	run	0cff6eb	39b6f60194564795	exit 0, 0.2 s	holds
+2026-11-30T10:10:38Z	transitions	run	0cff6eb	39b6f60194564795	exit 0, 0.2 s	holds
+2026-11-30T10:10:38Z	preconditions	run	0cff6eb	39b6f60194564795	exit 0, 0.2 s	holds
+2026-11-30T10:10:38Z	postconditions	run	0cff6eb	39b6f60194564795	exit 0, 0.2 s	holds
+2026-11-30T10:10:38Z	invariants	run	0cff6eb	39b6f60194564795	exit 0, 0.3 s	holds
+2026-11-30T10:10:39Z	liveness	run	0cff6eb	39b6f60194564795	exit 0, 0.5 s	holds
+2026-11-30T10:10:39Z	system	run	0cff6eb	17c56b02feb35906	exit 0, 0.6 s	holds
+2026-11-30T10:10:40Z	visit	run	0cff6eb	c9f943cfac8a6705	exit 0, 0.9 s	holds
+2026-11-30T10:10:41Z	journey	run	0cff6eb	1fdd742a8d2494ba	exit 0, 63.7 s	holds
+2026-11-30T10:11:44Z	refresh	run	0cff6eb	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:11:45Z	forecast	run	0cff6eb	6de08527db2c4e15	exit 0, 0.3 s	holds
+2026-11-30T10:11:45Z	movie-metadata	run	0cff6eb	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:11:45Z	published-program	run	0cff6eb	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:11:46Z	comparison	run	0cff6eb	c1a9046a1c7a1880	exit 0, 0.3 s	holds
+2026-11-30T10:11:46Z	journey	sync	0cff6eb	1fdd742a8d2494ba	Recorded a paired Naver tap/click sequence, measurement of the dock subtitle, and four simulations of safe areas in search, map, detail, pin and comparison.	holds

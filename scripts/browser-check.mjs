@@ -63,7 +63,7 @@ try {
         getProjection(){const s=2**this.zoom;return {fromCoordToOffset:c=>new Point(c.lng()*s,-c.lat()*s),fromOffsetToCoord:p=>new LatLng(-p.y/s,p.x/s)};}
       }
       window.naver={maps:{Map:TestMap,LatLng,Point,Size:class {},LatLngBounds:class {},MapTypeId:{HYBRID:'hybrid',NORMAL:'normal'},
-        Marker:class {setMap() {}},Event:{addListener(){}}}};`
+        Marker:class {setMap() {}},Event:{addListener(target,type,listener){(window.mapEvents??={})[type]=listener;}}}};`
   }));
   await sdkPage.goto(addr);
   await sdkPage.waitForFunction(() => document.querySelector('#map-label').textContent === '네이버 지도');
@@ -94,6 +94,17 @@ try {
   assert(frameHeight>=sheetTop&&frameHeight<=sheetTop+17,'Naver tiles use the exposed phone area plus rounded corners');
   await sdkPage.locator('#view-map').click();
   assert((await sdkPage.locator('#map-frame').boundingBox()).height>frameHeight+300);
+  await sdkPage.locator('#sheet-search').click();await sdkPage.locator('.card[data-id="gwangju"]').click();
+  const touchMap=()=>sdkPage.evaluate(()=>{
+    document.querySelector('#navermap').dispatchEvent(new PointerEvent('pointerdown',{bubbles:true}));
+    window.mapEvents.tap();window.mapEvents.click();
+  });
+  await touchMap();
+  assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'peek');
+  assert.equal(new URL(sdkPage.url()).searchParams.get('venue'),'gwangju');
+  await touchMap();
+  assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'compact');
+  assert(!new URL(sdkPage.url()).searchParams.has('venue'));
   await sdkPage.evaluate(() => window.navermap_authFailure());
   await sdkPage.locator('.pin').first().waitFor();
   assert(await sdkPage.locator('#atlasmap').isVisible());
