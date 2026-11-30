@@ -34,6 +34,7 @@ try {
       assert(tags['og:description'].includes(t.address));
       const shows=currentSchedule(t,day).shows;
       assert.equal(tags['og:description'].includes('[오늘 상영]'),shows.length>0);
+      if(shows.length)assert.match(tags['og:description'],/^\d{2}\/\d{2} 편성 기준 · 다른 날짜는 링크에서 확인/);
       assert(shows.every(r=>tags['og:description'].includes(r.time+' '+r.title)));
       assert(tags['og:image'].endsWith('/assets/share-cover.jpg')||shows.some(r=>r.posterUrl===tags['og:image']));
     }
@@ -140,6 +141,10 @@ try {
   await landscape.touchscreen.tap(background.x,background.y);
   assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'compact');
   await landscape.locator('#sheet-search').tap();await landscape.locator('#view-map').tap();
+  assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'compact');
+  assert.equal(await landscape.locator('#query').inputValue(),'광주');
+  await landscape.locator('#sheet-search').tap();await landscape.locator('#view-table').tap();await landscape.locator('#close-table').tap();
+  await landscape.locator('#table-view').waitFor({state:'hidden'});
   assert.equal(await landscape.locator('#panel').getAttribute('data-sheet'),'compact');
   assert.equal(await landscape.locator('#query').inputValue(),'광주');
   await landscape.locator('#sheet-search').tap();await landscape.keyboard.press('Escape');
@@ -250,12 +255,34 @@ try {
   assert.match(sharedFilm.text,/22:00 · 마지막 회차/);
   const filmUrl=new URL(sharedFilm.url);
   assert.equal(filmUrl.searchParams.get('film'),'마지막 회차');assert.equal(filmUrl.searchParams.get('date'),'2026-11-30');
+  assert.equal(filmUrl.searchParams.get('time'),'22:00');
   const receiver=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await receiver.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
-  await receiver.route('**/theater-data/latest.json',r=>r.fulfill({json:source}));
+  const revised=structuredClone(source);
+  revised.theaters.find(t=>t.id==='gwangju').schedule.shows.push({time:'23:10',title:'마지막 회차'});
+  await receiver.route('**/theater-data/latest.json',r=>r.fulfill({json:revised}));
   await receiver.goto(addr+'/theaters/gwangju/week/'+filmUrl.search);await receiver.locator('#detail[open]').waitFor();
-  assert.equal(await receiver.locator('#dock-session').innerText(),'검색한 영화 22:00 마지막 회차');
+  assert.equal(await receiver.locator('#dock-session').innerText(),'공유한 회차 22:00 마지막 회차');
+  await receiver.clock.fastForward(4*3600000+5000);
+  assert.match(await receiver.locator('#dock-session').innerText(),/공유한 회차 22:00 마지막 회차.*시작됨/);
+  assert.match(await receiver.locator('.showtimes .upcoming').innerText(),/23:10/);
+  await receiver.clock.fastForward(2*3600000);
+  await receiver.locator('#date-recovery[open]').waitFor();
+  assert.equal(new URL(receiver.url()).searchParams.get('date'),'2026-11-30');
+  await receiver.locator('#date-today').click();
+  assert.equal(await receiver.locator('#detail-day').inputValue(),'2026-12-01');
   await receiver.close();
+  const late=await browser.newPage({viewport:{width:320,height:568},isMobile:true,hasTouch:true});
+  await late.clock.install({time:new Date('2026-11-30T23:59:05+09:00')});
+  await late.route('**/theater-data/latest.json',r=>r.fulfill({json:source}));
+  await late.goto(addr+'/?q='+encodeURIComponent('광주자동차'));await late.locator('#next-viewing-day').waitFor();
+  assert.equal(await late.locator('#dock-remaining').innerText(),'확인된 회차 모두 시작');
+  assert((await late.locator('#panel').boundingBox()).height<=75);
+  await late.locator('#next-viewing-day').tap();
+  assert.match(await late.locator('#dock-remaining').innerText(),/12\/1 · 남은 회차 1곳/);
+  assert.equal(await late.locator('#panel').getAttribute('data-sheet'),'compact');
+  assert(await late.locator('#list-toggle').evaluate(el=>el===document.activeElement));
+  await late.close();
   await journey.locator('#detail-day').selectOption('2026-12-01');
   await journey.locator('#minimize-detail').click();assert.equal(await journey.locator('#dock-session').innerText(),'12/1 · 마지막 회차 · 확인된 회차 없음');
   await journey.locator('#list-toggle').click();await journey.locator('#detail .close').click();
@@ -321,6 +348,12 @@ try {
   assert.match(await journey.locator('.showtimes .past').innerText(),/상영 중/);
   await journey.clock.runFor(1000);
   assert.equal(await journey.locator('#share-toast').textContent(),'');
+  await journey.evaluate(()=>{document.execCommand=()=>false;});
+  await journey.getByRole('button',{name:'공유하기'}).click();
+  const manual=journey.getByRole('textbox',{name:'공유할 극장 링크'});
+  await manual.evaluate(el=>el.setSelectionRange(1,8));
+  await journey.clock.fastForward(60000);
+  assert.deepEqual(await manual.evaluate(el=>[el.value,el===document.activeElement,el.selectionStart,el.selectionEnd]),[shared,true,1,8]);
   await journey.clock.fastForward(120*60000);
   assert.match(await journey.locator('.showtimes .past').first().innerText(),/상영 종료/);
   await journey.clock.fastForward(3*60*60000);
@@ -390,6 +423,7 @@ try {
     const panelBox=await page.locator('#panel').boundingBox();
     assert(await page.locator('#catalog-summary').innerText().then(text=>/^등록 \d+곳 · 오늘 상영 확인 \d+곳$/.test(text)));
     if(name==='desktop'){assert.equal(panelBox.x,16);assert.equal(panelBox.width,420);}
+    if(name==='desktop')assert.equal(await page.locator('#result-scope').innerText(),'전국 극장');
     else {assert.equal(panelBox.x,0);assert.equal(panelBox.y+panelBox.height,height);}
     assert(mapBox.y + mapBox.height <= height + 1, 'Map fits in the viewport');
     if (name === 'mobile') {
@@ -463,7 +497,9 @@ try {
     const lastBox=await lastCard.boundingBox();assert(lastBox.y+lastBox.height<=action.y+1);
     const pane=page.locator('#detail .detail-scroll');assert(await pane.evaluate(el=>parseFloat(getComputedStyle(el).paddingBottom)>=88));
     assert(await page.locator('#detail .actions').evaluate(el=>getComputedStyle(el).boxShadow!=='none'));
-    await page.keyboard.press('Escape');await page.locator('[name=q]').fill('xxxx');await page.locator('#clear').click();assert(await page.locator('.card').count()>1);
+    await page.keyboard.press('Escape');
+    if(await page.locator('#sheet-search').isVisible())await page.locator('#sheet-search').click();
+    await page.locator('[name=q]').fill('xxxx');await page.locator('#clear').click();assert(await page.locator('.card').count()>1);
     await page.locator('#more').click();await page.locator('[data-value="제주"]').click();assert((await page.locator('.card').allInnerTexts()).every(v=>v.includes('제주')));
     assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
     await page.clock.install({time:new Date('2037-12-01T00:01:00+09:00')});

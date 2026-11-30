@@ -339,7 +339,14 @@ export async function setupMap(select,sheetLayout,onMapTap){
         native.fitBounds(bounds,{...nativePadding(),maxZoom:13});drawSoon();
       });
     },
-    focusVenue(t){selectedVenue=t;closeGroup();useView(()=>centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.max(zoom,2.2),true,true));},
+    focusVenue(t){
+      selectedVenue=t;closeGroup();
+      useView(()=>{
+        const view=viewport(),base=Math.min(view.w/3.85,view.h/5.8);
+        const atlasLimit=Math.min(view.w,view.h)/(1.2*base);
+        centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.min(Math.max(zoom,2.2),atlasLimit),true,true);
+      });
+    },
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
       const key=items.map(t=>t.id).join('|');

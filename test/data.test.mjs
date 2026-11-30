@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {publicImageType} from '../scripts/build-sitemap.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays,matchingProgram} from '../model.mjs';
+import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays,matchingProgram,filmSelection} from '../model.mjs';
 import {comparisonRows} from '../table-view.mjs';
 import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
@@ -14,6 +14,27 @@ import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisScheduleP
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('an invitation pins one start even when the same movie plays again or its original showing is removed',()=>{
+  const now=new Date(day+'T20:15:00+09:00');
+  const start={...row,runtime:90},later={...row,time:'21:00'};
+  const program={title:row.title,shows:[start,later],next:later,invitation:{time:start.time,title:start.title,show:start}};
+  assert.equal(filmSelection(program,day,now).row,start);
+  assert.equal(filmSelection(program,day,now).status,'상영 중');
+  assert.equal(filmSelection(program,day,new Date(day+'T20:50:00+09:00')).status,'상영 종료');
+  delete program.invitation.show;
+  assert.equal(filmSelection(program,day,now).status,'확인된 회차 없음');
+  assert.equal(filmSelection(program,day,now).time,'19:20');
+  assert.equal(new URL(theaterPath('one',day,day,row.title,'19:20'),'https://example.org').searchParams.get('time'),'19:20');
+});
+test('two simultaneous films share the next start in list, compact detail and timeline',()=>{
+  const now=new Date(day+'T19:19:59+09:00');
+  const theaters={...venue,schedule:{...venue.schedule,shows:[row,{...row,title:'슬픈열대'},{...row,time:'21:00'}]}};
+  const status=visitInfo(theaters,now,day);
+  assert.match(card(theaters,status,day),/2편 동시 상영/);
+  const html=details(theaters,day,{now});
+  assert.match(html,/aria-label="동시 상영작".*폭설.*슬픈열대/s);
+  assert.equal((html.match(/class="upcoming"/g)||[]).length,2);
+});
 test('social preview accepts a JPEG served as jpg and rejects an HTML error served as an image',async()=>{
   const server=createServer((req,res)=>{
     if(req.url==='/poster'){res.writeHead(200,{'content-type':'jpg'});res.end(Buffer.from('ffd8ffe000104a4649460001010000010001','hex'));}

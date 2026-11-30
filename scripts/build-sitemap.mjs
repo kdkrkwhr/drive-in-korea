@@ -55,7 +55,7 @@ export async function buildTheaterPages({base,theaters,revision,cover}) {
     const title=t.name+' · 오늘의 상영시간표 및 입장조건 | 드라이브인 코리아';
     const price=t.price && (/차량|차량당|차당|무료/.test(t.price)?t.price:'차량 1대 '+t.price);
     const description=[
-      shows.length && '[오늘 상영] '+today.slice(5).replace('-','/')+' '+shows.map(r=>r.time+' '+r.title).join(', '),
+      shows.length && today.slice(5).replace('-','/')+' 편성 기준 · 다른 날짜는 링크에서 확인 · [오늘 상영] '+shows.map(r=>r.time+' '+r.title).join(', '),
       price||'차량 요금 문의',labels.suv[t.suv],!shows.length&&'저녁 날씨 및 상영시간표 안내','위치: '+t.address
     ].filter(Boolean).join(' · ');
     const daily={title,description,url,image,imageType,alt};
