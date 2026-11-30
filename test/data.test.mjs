@@ -71,6 +71,9 @@ test('the source distinction follows the individual start and accepts spacing in
   const theater={...venue,schedule},info=visitInfo(theater,now,day);
   assert.match(card(theater,info,day),/영진위 편성 · 극장 공지 미기재/);
   const panel=details(theater,day,{now});
+  const ticketed={...theater,bookingUrl:'https://booking.naver.com/booking/12/bizes/12345'};
+  const comparison=comparisonRows([ticketed],new Map([[ticketed.id,info]]),day,'status',new URLSearchParams({q:'광주 완벽한 집',remaining:'on'}),now);
+  assert.match(comparison,/>회차 확인<\/a>/);
   assert.match(panel,/22:00 완벽한 집 회차 공유/);
   const early=details(theater,day,{now:new Date(day+'T19:30:00+09:00')});
   assert.match(early,/<ul class="compact-program"[^>]*>[\s\S]*?<time>22:00<\/time><span class="teaser-film"><span>완벽한 집<\/span><small class="screening-source">영진위 편성 · 극장 공지 미기재<\/small>/);
@@ -149,6 +152,10 @@ test('movie search cards and remaining-start filters follow the queried movie',(
   assert(!matches(theater,{q:'폭설',remaining:'on'},day,now));
   assert(matches(theater,{q:'슬픈열대',remaining:'on'},day,now));
   assert.equal(matchingProgram(theater,'광주',schedule,now,day),null);
+  assert.equal(matchingProgram(theater,'광주 슬픈열대',schedule,now,day).next.time,'20:00');
+  assert(matches(theater,{q:'슬픈 열대 광주',remaining:'on'},day,now));
+  assert(!matches(theater,{q:'폭설 슬픈열대',remaining:'on'},day,now));
+  assert(!matches(theater,{q:'광주 폭설',remaining:'on'},day,now));
   const repeated={...theater,schedule:{...schedule,shows:[...schedule.shows,{...row,time:'21:00'}]}};
   const allMatches=matchingProgram(repeated,'폭설',repeated.schedule,now,day);
   const panel=details(repeated,day,{now,program:allMatches});

@@ -447,6 +447,14 @@ try {
   assert.match(await late.locator('#dock-remaining').innerText(),/12\/1 · 남은 회차 1곳/);
   assert.equal(await late.locator('#panel').getAttribute('data-sheet'),'compact');
   assert(await late.locator('#list-toggle').evaluate(el=>el===document.activeElement));
+  const noShowDay=structuredClone(source);
+  const noShowVenue=noShowDay.theaters.find(t=>t.id==='gwangju');
+  noShowVenue.schedule={...noShowVenue.schedule,status:'none',shows:[]};
+  await late.clock.setSystemTime(new Date('2026-11-30T18:00:00+09:00'));
+  await late.route('**/theater-data/latest.json',r=>r.fulfill({json:noShowDay}));
+  await late.goto(addr+'/?q='+encodeURIComponent('광주자동차'));await late.locator('#next-viewing-day').waitFor();
+  assert.equal(await late.locator('#dock-remaining').innerText(),'상영 없음');
+  assert.equal(await late.locator('#next-viewing-day').innerText(),'내일 보기');
   await late.close();
   await journey.locator('#detail-day').selectOption('2026-12-01');
   await journey.locator('#minimize-detail').click();assert.equal(await journey.locator('#dock-session').innerText(),'12/1 · 마지막 회차 · 확인된 회차 없음');

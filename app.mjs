@@ -303,10 +303,11 @@ function dockAvailability(visible,info,day,now) {
     const movie=matchingProgram(t,values.q,currentSchedule(t,day),now,day);
     return movie?movie.next:info.get(t.id).next;
   }).length;
+  const noShows=visible.length>0&&visible.every(t=>currentSchedule(t,day).status==='none');
   const label=$('#dock-remaining'),nextDay=$('#next-viewing-day');
   const prefix=day===today?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
-  label.textContent=prefix+(later?'남은 회차 '+later+'곳':dated.length?'확인된 회차 모두 시작':visible.length?'상영시간표 미확인':'검색 결과 없음');
-  nextDay.hidden=!(day===today&&!later&&(dated.length||values.remaining));
+  label.textContent=prefix+(later?'남은 회차 '+later+'곳':dated.length?'확인된 회차 모두 시작':noShows?'상영 없음':visible.length?'상영시간표 미확인':'검색 결과 없음');
+  nextDay.hidden=!(day===today&&!later&&(dated.length||noShows||values.remaining));
   if(nextDay.hidden)return;
   const future=weekDays(today).slice(1).find(date=>theaters.some(t=>matches(t,values,date,now)&&currentSchedule(t,date).shows.length));
   nextDay.dataset.date=future||'';

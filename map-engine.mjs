@@ -131,6 +131,31 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }
     }
   }
+  function arrangeFoldedPins(covered,width,height){
+    const occupied=[...covered];
+    const buttons=[...pins.children].sort((a,b)=>Number(b.classList.contains('chosen'))-Number(a.classList.contains('chosen')));
+    for(const button of buttons){
+      const {width:w,height:h}=button.getBoundingClientRect();
+      const x=parseFloat(button.style.left),y=parseFloat(button.style.top);
+      const side=button.classList.contains('edge-left')?'left':button.classList.contains('edge-right')?'right':'center';
+      const down=button.classList.contains('edge-top');
+      let best;
+      const widths=button.classList.contains('chosen')||button.classList.contains('group')?[w]:[w,44];
+      for(const span of widths)for(const below of [down,!down])for(const align of new Set([side,'center','left','right'])){
+        const left=x-(align==='left'?0:align==='right'?span:span/2),top=y-(below?0:h);
+        const box={left,top,right:left+span,bottom:top+h};
+        const inside=Math.max(0,Math.min(width,box.right)-Math.max(0,left))*Math.max(0,Math.min(height,box.bottom)-Math.max(0,top));
+        let penalty=span*h-inside+(span!==w?12:0);
+        for(const obstacle of occupied)penalty+=Math.max(0,Math.min(box.right+3,obstacle.right)-Math.max(left-3,obstacle.left))*Math.max(0,Math.min(box.bottom+3,obstacle.bottom)-Math.max(top-3,obstacle.top));
+        if(!best||penalty<best.penalty)best={box,align,below,penalty,compact:span!==w};
+      }
+      button.classList.toggle('pin-dot',best.compact);
+      button.classList.toggle('edge-left',best.align==='left');
+      button.classList.toggle('edge-right',best.align==='right');
+      button.classList.toggle('edge-top',best.below);
+      occupied.push(best.box);
+    }
+  }
   function drawPins(){
     const groups=[], width=pins.clientWidth,height=pins.clientHeight;
     const covered=[sheet,...document.querySelectorAll('.map-tools,.map-legend')]
@@ -190,6 +215,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       fragment.append(btn);
     }
     pins.replaceChildren(fragment);
+    if(sheetLayout.matches&&selectedVenue&&sheet.dataset.sheet==='peek'&&height<=430)arrangeFoldedPins(covered,width,height);
     syncGroup(groups);
     const targetKey=focusKey||active;
     if(targetKey){
