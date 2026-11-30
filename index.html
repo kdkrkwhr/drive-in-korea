@@ -6,7 +6,7 @@
   <meta name="description" content="전국 자동차극장을 지도에서 찾고 오늘의 영화, 입장 조건과 저녁 날씨를 확인하세요.">
   <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
   <link rel="preload" href="./assets/fonts/Pretendard-Regular.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css?v=85d205a34bea"><link rel="canonical" href="https://kdkrkwhr.github.io/drive-in-korea/">
+  <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css?v=f2c5da6db725"><link rel="canonical" href="https://kdkrkwhr.github.io/drive-in-korea/">
 </head>
 <body class="map-app">
 <a class="skip" href="#query">극장 검색으로 이동</a>
@@ -39,6 +39,7 @@
       </header>
       <form id="filters" role="search">
         <div class="search-tools">
+          <label class="day-picker"><span>관람일</span><select id="browse-day" aria-label="관람일 선택"></select></label>
           <div class="search"><i data-icon="search"></i><input type="search" id="query" name="q" aria-label="극장명·지역·영화 제목 검색" placeholder="극장명, 지역, 영화 제목" autocomplete="off"><button type="button" id="query-clear" aria-label="검색어 지우기" hidden>×</button></div>
           <button type="button" id="more" aria-label="필터 더보기" aria-controls="filter-options" aria-expanded="false"><i data-icon="sliders"></i>필터<span id="filter-count"></span></button>
         </div>
@@ -55,7 +56,7 @@
       <div id="recovery" class="recovery" hidden><p role="status"></p><div></div></div>
       <div id="list" class="list" aria-label="극장 목록"><p>극장 목록을 불러오는 중입니다.</p></div>
     </div>
-    <dialog id="detail" aria-label="극장 상세"><div class="detail-nav"><button class="close" type="button"><i data-icon="back"></i>목록으로</button><span id="day"></span></div><div id="detail-content"></div></dialog>
+    <dialog id="detail" aria-label="극장 상세"><div class="detail-nav"><button class="close" type="button"><i data-icon="back"></i>목록으로</button><label class="day-picker"><span>관람일</span><select id="detail-day" aria-label="상세 관람일 선택"></select></label></div><div id="detail-content"></div></dialog>
   </section>
 </main>
 <dialog id="table-view" aria-labelledby="table-title">
@@ -71,7 +72,7 @@
     <div id="compare-results" tabindex="0" role="region" aria-label="극장 비교 결과">
       <table class="cinema-table" aria-labelledby="table-title">
         <colgroup><col class="col-venue"><col class="col-state"><col class="col-shows"><col class="col-price"><col class="col-admit"><col class="col-weather"><col class="col-actions"></colgroup>
-        <thead><tr><th scope="col">극장명 <small>지역</small></th><th scope="col">상태</th><th scope="col">오늘의 상영시간표</th><th scope="col">관람 요금</th><th scope="col">입장 조건</th><th scope="col">저녁 날씨 <small>19–24시</small></th><th scope="col">바로가기</th></tr></thead>
+        <thead><tr><th scope="col">극장명 <small>지역</small></th><th scope="col">상태</th><th scope="col">상영시간표</th><th scope="col">관람 요금</th><th scope="col">입장 조건</th><th scope="col">저녁 날씨 <small>19–24시</small></th><th scope="col">바로가기</th></tr></thead>
         <tbody id="compare-rows"></tbody>
       </table>
       <p class="compare-credit" hidden>저녁 예보 자료 · <a href="https://api.met.no/" target="_blank" rel="noreferrer">MET Norway</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></p>
@@ -82,5 +83,5 @@
   <section id="sources"><p>지도에서 극장을 선택하면 오늘의 상영표와 차량 입장 조건을 볼 수 있습니다. 운영 정보가 미확인인 곳은 방문 전에 극장에 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section><details class="static-index"><summary>전체 극장 페이지 · 24곳</summary><ul><li><a href="./theaters/gwangju/">광주자동차극장 씨네드림</a></li><li><a href="./theaters/jayuro/">자유로자동차극장</a></li><li><a href="./theaters/yongbongsan/">용봉산자동차극장</a></li><li><a href="./theaters/yongin/">CGV 드라이브 인 용인크랙사이드</a></li><li><a href="./theaters/yeongdo/">CGV 드라이브 인 영도</a></li><li><a href="./theaters/jangheung/">장흥자동차극장</a></li><li><a href="./theaters/starlight/">별빛영화마을 대전자동차극장</a></li><li><a href="./theaters/blumacine/">블루마씨네 자동차극장</a></li><li><a href="./theaters/jeju/">제주자동차극장</a></li><li><a href="./theaters/gangneung/">강릉자동차극장</a></li><li><a href="./theaters/dogok/">도곡시네마</a></li><li><a href="./theaters/osiria/">오시리아 자동차야외극장</a></li><li><a href="./theaters/cinevalley/">씨네밸리</a></li><li><a href="./theaters/choi/">초이자동차극장</a></li><li><a href="./theaters/pyeongtaek/">평택호자동차극장</a></li><li><a href="./theaters/applestar/">애플스타 한국민속촌점</a></li><li><a href="./theaters/gwangneung/">광릉수목원 자동차극장</a></li><li><a href="./theaters/pocheon/">포천자동차극장</a></li><li><a href="./theaters/cheongpyeong/">청평자동차극장</a></li><li><a href="./theaters/osong/">오송자동차극장</a></li><li><a href="./theaters/cube/">큐브시네마</a></li><li><a href="./theaters/jirisan/">지리산시네파크</a></li><li><a href="./theaters/cinemed/">시네메드자동차극장</a></li><li><a href="./theaters/jecheon/">제천 의림지 자동차극장</a></li></ul></details>
 </dialog>
 <noscript><div class="no-js">극장별 주소와 입장 조건을 확인하세요.<ul><li><a href="./theaters/gwangju/">광주자동차극장 씨네드림</a></li><li><a href="./theaters/jayuro/">자유로자동차극장</a></li><li><a href="./theaters/yongbongsan/">용봉산자동차극장</a></li><li><a href="./theaters/yongin/">CGV 드라이브 인 용인크랙사이드</a></li><li><a href="./theaters/yeongdo/">CGV 드라이브 인 영도</a></li><li><a href="./theaters/jangheung/">장흥자동차극장</a></li><li><a href="./theaters/starlight/">별빛영화마을 대전자동차극장</a></li><li><a href="./theaters/blumacine/">블루마씨네 자동차극장</a></li><li><a href="./theaters/jeju/">제주자동차극장</a></li><li><a href="./theaters/gangneung/">강릉자동차극장</a></li><li><a href="./theaters/dogok/">도곡시네마</a></li><li><a href="./theaters/osiria/">오시리아 자동차야외극장</a></li><li><a href="./theaters/cinevalley/">씨네밸리</a></li><li><a href="./theaters/choi/">초이자동차극장</a></li><li><a href="./theaters/pyeongtaek/">평택호자동차극장</a></li><li><a href="./theaters/applestar/">애플스타 한국민속촌점</a></li><li><a href="./theaters/gwangneung/">광릉수목원 자동차극장</a></li><li><a href="./theaters/pocheon/">포천자동차극장</a></li><li><a href="./theaters/cheongpyeong/">청평자동차극장</a></li><li><a href="./theaters/osong/">오송자동차극장</a></li><li><a href="./theaters/cube/">큐브시네마</a></li><li><a href="./theaters/jirisan/">지리산시네파크</a></li><li><a href="./theaters/cinemed/">시네메드자동차극장</a></li><li><a href="./theaters/jecheon/">제천 의림지 자동차극장</a></li></ul></div></noscript>
-<script type="module" src="./app.mjs?v=85d205a34bea"></script>
+<script type="module" src="./app.mjs?v=f2c5da6db725"></script>
 </body></html>

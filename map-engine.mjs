@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=85d205a34bea';
-import {naverKey} from './runtime-config.mjs?v=85d205a34bea';
+import {koreaDay, visitInfo} from './model.mjs?v=f2c5da6db725';
+import {naverKey} from './runtime-config.mjs?v=f2c5da6db725';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select){
@@ -102,7 +102,7 @@ export async function setupMap(select){
       if(group){
         const confirmed=items.filter(t=>visitInfo(t,new Date(),day).kind==='confirmed').length;
         const bubble=document.createElement('span');bubble.className='group-bubble';bubble.textContent=items.length;btn.append(bubble);
-        if(confirmed){btn.classList.add('has-shows');btn.title+=' · 오늘 상영 확인 '+confirmed+'곳';btn.setAttribute('aria-label',btn.title);}
+        if(confirmed){btn.classList.add('has-shows');btn.title+=' · '+(day===koreaDay()?'오늘 상영 확인':'상영 예정')+' '+confirmed+'곳';btn.setAttribute('aria-label',btn.title);}
         btn.onclick=()=>clusterMenu(items,btn.dataset.key);
       }
       else{

@@ -10,6 +10,11 @@ export function koreaDay(now = new Date()) {
   return new Date(now.getTime() + 9 * 3600000).toISOString().slice(0, 10);
 }
 
+export function weekDays(first=koreaDay()) {
+  const start=Date.parse(first+'T00:00:00Z');
+  return Array.from({length:7},(_,i)=>new Date(start+i*86400000).toISOString().slice(0,10));
+}
+
 export function eveningSlots(day) {
   const midnight = new Date(day + 'T00:00:00Z');
   midnight.setUTCDate(midnight.getUTCDate() + 1);
@@ -21,7 +26,7 @@ export function validRow(row) {
 }
 
 export function currentSchedule(theater, day = koreaDay()) {
-  const daily = theater.schedule;
+  const daily = theater.schedule?.date===day?theater.schedule:theater.upcomingSchedules?.find(s=>s.date===day);
   const missing = {date:day, status:'unavailable', shows:[], checkedAt:null};
   if (!daily || daily.date !== day || theater.operation === 'closed' || theater.operation === 'paused') return missing;
   if (!Object.hasOwn(labels.schedule,daily.status) || !Array.isArray(daily.shows)) return missing;
@@ -36,12 +41,11 @@ export function isStopped(theater) {
 export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   const schedule = currentSchedule(theater, day);
   const minute = new Date(now.getTime() + 9 * 3600000).toISOString().slice(11, 16);
-  const next = day === koreaDay(now)
-    ? schedule.shows.filter(row => row.time > minute).sort((a,b) => a.time.localeCompare(b.time))[0]
-    : undefined;
+  const today=koreaDay(now),future=day>today;
+  const next=schedule.shows.filter(row=>future||(day===today&&row.time>minute)).sort((a,b)=>a.time.localeCompare(b.time))[0];
   if (isStopped(theater)) return {kind:'stopped', status:labels.operation[theater.operation], summary:'운영 공지를 확인해 주세요.'};
   if (schedule.status === 'confirmed') {
-    return {kind:'confirmed', status:'오늘 상영 확인', next, summary:next ? next.time + ' ' + next.title : '오늘 남은 회차 없음'};
+    return {kind:'confirmed',status:future?'상영 예정':'오늘 상영 확인',future,next,summary:next ? next.time + ' ' + next.title : '오늘 남은 회차 없음'};
   }
   return {kind:theater.operation === 'open' ? 'open' : 'unknown', status:labels.operation[theater.operation], summary:labels.schedule[schedule.status]};
 }

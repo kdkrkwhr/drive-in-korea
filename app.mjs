@@ -1,9 +1,9 @@
-import {koreaDay,matches,visitInfo,escapeHtml as e} from './model.mjs?v=85d205a34bea';
-import {details} from './detail-view.mjs?v=85d205a34bea';
-import {icon,card,dateLabel,copyAddress,handlePosterError} from './detail-format.mjs?v=85d205a34bea';
-import {observeMinute} from './minute-clock.mjs?v=85d205a34bea';
-import {setupMap} from './map-engine.mjs?v=85d205a34bea';
-import {comparisonRows} from './table-view.mjs?v=85d205a34bea';
+import {koreaDay,weekDays,matches,visitInfo,escapeHtml as e} from './model.mjs?v=f2c5da6db725';
+import {details} from './detail-view.mjs?v=f2c5da6db725';
+import {icon,card,dateLabel,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=f2c5da6db725';
+import {observeMinute} from './minute-clock.mjs?v=f2c5da6db725';
+import {setupMap} from './map-engine.mjs?v=f2c5da6db725';
+import {comparisonRows} from './table-view.mjs?v=f2c5da6db725';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -11,7 +11,7 @@ const comparison=$('#table-view'), tableRows=$('#compare-rows'), results=$('#com
 const modeSwitch=$('.view-switch'), extraOptions=$('#filter-options'), recoveryBox=$('#recovery');
 dialog.addEventListener('error',handlePosterError,true);
 list.addEventListener('error',handlePosterError,true);
-const keys=['q','region','suv','booking','food','tonight'];
+const keys=['q','region','suv','booking','food','tonight','date'];
 const names={q:'검색어',region:'권역',suv:'SUV',booking:'발권',food:'음식 반입',tonight:'오늘 상영'};
 const options={
   region:[['호남','호남만'],['제주','제주만']],
@@ -84,11 +84,14 @@ function updateFilter(key,value) {
 }
 function paintDetails() {
   const box=$('#detail-content'),scroll=box.querySelector('.detail-scroll')?.scrollTop||0;
+  const weekOpen=box.querySelector('.week-program')?.open;
   const active=box.contains(document.activeElement)?document.activeElement:null;
   const target=active?.getAttribute('href');
-  box.innerHTML=details(selected);
+  box.innerHTML=details(selected,values.date||koreaDay());
+  if(weekOpen)box.querySelector('.week-program').open=true;
   box.querySelector('.detail-scroll').scrollTop=scroll;
   if(target)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target)?.focus({preventScroll:true});
+  else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
   dialog.setAttribute('aria-label',selected.name);
 }
@@ -146,14 +149,14 @@ function controls(){
   const count=Object.keys(options).filter(k=>options[k].some(([v])=>v===values[k])).length;
   $('#filter-count').textContent=count?' '+count:'';
 }
-function recovery(visible){
+function recovery(visible,day){
   const box=$('#recovery');box.hidden=visible.length>0;if(box.hidden)return;
   const priority=['q','tonight','suv','booking','food','region'].filter(k=>values[k]);
-  const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''})))||priority[0];
+  const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''},day)))||priority[0];
   const region=values.region||'전국';
   let message='현재 조건에 맞는 극장이 없습니다.',action='전체 조건 해제';
   if(key==='q'){message='검색어에 맞는 극장이 없습니다.';action='검색어 지우기';}
-  else if(key==='tonight'){message=region+'에서 오늘 회차가 확인된 극장이 없습니다.';action=priority.every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'오늘 상영 조건 해제';}
+  else if(key==='tonight'){message=region+'에서 '+dateLabel(day)+' 회차가 확인된 극장이 없습니다.';action=priority.every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'상영 조건 해제';}
   else if(key)action=names[key]+' 조건 해제';
   box.innerHTML='<p role="status">'+e(message)+'</p><div><button id="clear" data-remove="'+e(key||'')+'">'+e(action)+'</button>'+(priority.length>1?'<button data-reset>모두 해제</button>':'')+'</div>';
 }
@@ -162,17 +165,24 @@ function distance(t){
   return Math.sin((t.lat-nearby.latitude)*rad/2)**2+Math.cos(nearby.latitude*rad)*Math.cos(t.lat*rad)*Math.sin((t.lon-nearby.longitude)*rad/2)**2;
 }
 function render({clockOnly=false}={}){
-  const now=new Date(),day=koreaDay(now);lastMinute=Math.floor(now.getTime()/60000);
+  const now=new Date(),today=koreaDay(now);lastMinute=Math.floor(now.getTime()/60000);
+  if(values.date&&(!weekDays(today).includes(values.date)||values.date===today)){delete values.date;writeURL();}
+  const day=values.date||today,when=day===today?'오늘':dateLabel(day);
+  for(const select of [$('#browse-day'),$('#detail-day')])updateDaySelect(select,day,today);
+  $('#tonight').lastChild.textContent=day===today?'오늘 상영중':'상영 예정';
+  $('#tonight').title=when+' 회차가 확인된 극장';
+  $('.map-legend .confirmed').textContent=day===today?'오늘 상영':'상영 예정';
+  $('#compare-sort option[value="status"]').textContent=day===today?'오늘 상영 우선':'상영 예정 우선';
   const visible=theaters.filter(t=>matches(t,values,day));
   const info=new Map(theaters.map(t=>[t.id,visitInfo(t,now,day)]));
   const confirmed=[...info.values()].filter(v=>v.kind==='confirmed').length;
-  $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · 오늘 상영 확인 '+confirmed+'곳';
+  $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · '+when+' 상영 확인 '+confirmed+'곳';
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
   const scroll=list.scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
-  list.innerHTML=visible.map(t=>card(t,info.get(t.id))).join('');list.scrollTop=scroll;
+  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date?'?date='+day:'')).join('');list.scrollTop=scroll;
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
-  $('#count').textContent=visible.length+'곳';$('#day').textContent=dateLabel(day);
+  $('#count').textContent=visible.length+'곳';
   if(comparison.open){
     const focused=document.activeElement?.closest('#compare-rows a');
     const rowId=focused?.closest('tr').dataset.venue,href=focused?.getAttribute('href');
@@ -183,7 +193,7 @@ function render({clockOnly=false}={}){
     $('#compare-date').textContent=day.slice(0,4)+'년 '+dateLabel(day)+' 기준';
     if(rowId)[...tableRows.querySelectorAll('[data-venue="'+CSS.escape(rowId)+'"] a')].find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
   }
-  controls();recovery(visible);map?.update(visible,Object.keys(values).length>0,day,clockOnly);
+  controls();recovery(visible,day);map?.update(visible,Object.keys(values).some(key=>key!=='date'),day,clockOnly);
   if(selected)paintDetails();
 }
 $('#near').onclick=()=>{
@@ -192,7 +202,7 @@ $('#near').onclick=()=>{
   if(!navigator.geolocation){fail();return;}
   note.textContent='현재 위치 확인 중…';
   navigator.geolocation.getCurrentPosition(({coords})=>{
-    nearby=coords;render();const first=theaters.filter(t=>matches(t,values)).sort((a,b)=>distance(a)-distance(b))[0];
+    nearby=coords;render();const first=theaters.filter(t=>matches(t,values,values.date||koreaDay())).sort((a,b)=>distance(a)-distance(b))[0];
     if(first){map.around(coords,first);note.textContent='가까운 극장 순 · 직선거리 기준';}
     else note.textContent='이 조건에 맞는 극장이 없습니다.';
   },fail,{timeout:8000,maximumAge:60000});
@@ -201,6 +211,7 @@ $('#fit').addEventListener('click',()=>{
   if(mobile.matches&&!selected){more(false);setSheet('compact');}
 },{capture:true});
 form.q.addEventListener('input',()=>updateFilter('q',form.q.value));
+for(const select of [$('#browse-day'),$('#detail-day')])select.onchange=()=>updateFilter('date',select.value===koreaDay()?'':select.value);
 form.addEventListener('submit',event=>{event.preventDefault();if(mobile.matches){if(!comparison.open)setSheet('expanded');form.q.blur();}});
 $('#query-clear').onclick=()=>{updateFilter('q','');form.q.focus();};
 $('#more').onclick=()=>more($('#filter-options').hidden);
