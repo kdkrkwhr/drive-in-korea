@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=348204eb29d1';
-import {facetCount} from './project-search.mjs?v=348204eb29d1';
-import {details} from './detail-view.mjs?v=348204eb29d1';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=348204eb29d1';
-import {observeMinute} from './minute-clock.mjs?v=348204eb29d1';
-import {setupMap} from './map-engine.mjs?v=348204eb29d1';
-import {comparisonRows} from './table-view.mjs?v=348204eb29d1';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=c74ade6ed580';
+import {facetCount} from './project-search.mjs?v=c74ade6ed580';
+import {details} from './detail-view.mjs?v=c74ade6ed580';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=c74ade6ed580';
+import {observeMinute} from './minute-clock.mjs?v=c74ade6ed580';
+import {setupMap} from './map-engine.mjs?v=c74ade6ed580';
+import {comparisonRows} from './table-view.mjs?v=c74ade6ed580';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -105,13 +105,20 @@ function updateFilter(key,value) {
   if(key==='date'&&selected&&saved)saved.changedDay=true;
   listScroller().scrollTop=0;results.scrollTop=0;writeURL();render();
 }
+function selectedProgram(now,day) {
+  const schedule=currentSchedule(selected,day);
+  const film=new URL(location.href).searchParams.get('film');
+  const searched=matchingProgram(selected,values.q,schedule,now,day);
+  if(searched||!film||film.length>120)return searched;
+  return matchingProgram(selected,film,schedule,now,day,true)||{title:film,shows:[],next:null,missing:true};
+}
 function paintDetails() {
   const box=$('#detail-content'),scroll=box.querySelector('.detail-scroll')?.scrollTop||0;
   const weekOpen=box.querySelector('.week-program')?.open;
   const active=box.contains(document.activeElement)?document.activeElement:null;
   const target=active?.getAttribute('href');
   const now=new Date(),day=values.date||koreaDay(now);
-  const program=matchingProgram(selected,values.q,currentSchedule(selected,day),now,day);
+  const program=selectedProgram(now,day);
   box.innerHTML=details(selected,day,{now,program});
   if(weekOpen)box.querySelector('.week-program').open=true;
   box.querySelector('.detail-scroll').scrollTop=scroll;
@@ -122,7 +129,7 @@ function paintDetails() {
   else if(active?.hasAttribute('data-jump-show'))box.querySelector('[data-jump-show]')?.focus({preventScroll:true});
   const info=visitInfo(selected,now,day),next=program?program.next:info.next;
   const prefix=program?'검색한 영화 ':info.future?'첫 회차 ':'다음 회차 ';
-  const summary=next?prefix+next.time+' '+next.title:program?program.title+' · 남은 회차 없음':info.summary;
+  const summary=next?prefix+next.time+' '+next.title:program?program.title+(program.missing?' · 확인된 회차 없음':' · 남은 회차 없음'):info.summary;
   const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
   $('#dock-session').textContent=dayPrefix+summary;
   if(panel.dataset.sheet==='detail')labelSheet('detail');
@@ -139,7 +146,10 @@ function show(t,push=true,pinKey=null) {
     $('#return-label').textContent=fromTable?'비교표로':toMap?'지도로':'목록으로';
   }
   if(push){
+    const now=new Date(),day=values.date||koreaDay(now);
+    const film=matchingProgram(t,values.q,currentSchedule(t,day),now,day);
     const url=new URL(location.href);url.searchParams.delete('view');url.searchParams.set('venue',t.id);
+    if(film)url.searchParams.set('film',(film.next||film.shows.at(-1)).title);else url.searchParams.delete('film');
     if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
   $('#location-note').hidden=true;
@@ -166,7 +176,7 @@ function leave() {
 }
 function closeDetail() {
   if(history.state?.cinemaDetail){history.back();return;}
-  const url=new URL(location.href);url.searchParams.delete('venue');history.replaceState(null,'',url);leave();
+  const url=new URL(location.href);url.searchParams.delete('venue');url.searchParams.delete('film');history.replaceState(null,'',url);leave();
 }
 function readLocation() {
   const params=new URL(location.href).searchParams;
@@ -251,12 +261,14 @@ function render({clockOnly=false}={}){
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   $('#count').textContent=visible.length+'곳';$('#dock-count').textContent=visible.length+'곳';
   if(comparison.open){
-    const openPrices=new Set([...tableRows.querySelectorAll('.price-notes[open]')].map(el=>el.closest('tr').dataset.venue));
+    const disclosureKey=el=>el.closest('tr').dataset.venue+'/'+el.className;
+    const openDetails=new Set([...tableRows.querySelectorAll('details[open]')].map(disclosureKey));
     const focused=document.activeElement?.closest('#compare-rows a,#compare-rows summary');
     const rowId=focused?.closest('tr').dataset.venue,href=focused?.getAttribute('href');
-    tableRows.innerHTML=comparisonRows(visible,info,day,$('#compare-sort').value,location.search);
-    for(const disclosure of tableRows.querySelectorAll('.price-notes')){
-      disclosure.open=openPrices.has(disclosure.closest('tr').dataset.venue);
+    const disclosureClass=focused?.closest('details')?.className;
+    tableRows.innerHTML=comparisonRows(visible,info,day,$('#compare-sort').value,location.search,now);
+    for(const disclosure of tableRows.querySelectorAll('details')){
+      disclosure.open=openDetails.has(disclosureKey(disclosure));
     }
     results.querySelector('table').hidden=!visible.length;
     $('.compare-credit').hidden=!visible.some(t=>t.weather?.date===day&&t.weather.provider==='MET Norway'&&t.weather.hours?.length);
@@ -264,7 +276,7 @@ function render({clockOnly=false}={}){
     $('#compare-date').textContent=day.slice(0,4)+'년 '+dateLabel(day)+' 기준';
     if(rowId){
       const row=tableRows.querySelector('[data-venue="'+CSS.escape(rowId)+'"]');
-      const target=focused.matches('summary')?row?.querySelector('summary'):[...row?.querySelectorAll('a')||[]].find(a=>a.getAttribute('href')===href);
+      const target=disclosureClass?row?.querySelector('details.'+CSS.escape(disclosureClass)+' summary'):[...row?.querySelectorAll('a')||[]].find(a=>a.getAttribute('href')===href);
       target?.focus({preventScroll:true});
     }
   }
@@ -322,7 +334,11 @@ function handleControls(event){
   const clear=event.target.closest('[data-remove]');
   if(clear){updateFilter(clear.dataset.remove,'');return;}
   if(event.target.closest('[data-reset]')){apply(values.date?{date:values.date}:{});writeURL();render();form.q.focus({preventScroll:true});return;}
-  const share=event.target.closest('[data-share]');if(share){shareTheater(share,selected.name,values.date||koreaDay());return;}
+  const share=event.target.closest('[data-share]');
+  if(share){
+    const now=new Date(),day=values.date||koreaDay(now),program=selectedProgram(now,day);
+    shareTheater(share,selected.name,day,program?.next||program?.shows.at(-1)||program);return;
+  }
   const copy=event.target.closest('[data-copy]');if(copy)copyAddress(copy);
 }
 panel.addEventListener('click',handleControls);
@@ -331,7 +347,7 @@ $('#view-table').onclick=$('#sheet-table').onclick=()=>switchView(true);
 function focusSearch(event){
   event?.preventDefault();
   if(selected){
-    const camera=map.capture(),url=new URL(location.href);url.searchParams.delete('venue');
+    const camera=map.capture(),url=new URL(location.href);url.searchParams.delete('venue');url.searchParams.delete('film');
     history.replaceState(null,'',url);leave();
     map.restore({...camera,reframe:null},null);
   }
@@ -423,7 +439,7 @@ async function refreshCatalog(){
             selected=updated;if(moved)map.focusVenue(updated);
           }
           else{
-            leave();const url=new URL(location.href);url.searchParams.delete('venue');history.replaceState(null,'',url);
+            leave();const url=new URL(location.href);url.searchParams.delete('venue');url.searchParams.delete('film');history.replaceState(null,'',url);
           }
         }
         render({clockOnly:true});
@@ -440,7 +456,7 @@ async function refreshCatalog(){
 }
 function resolveViewingDay(mapOnly){
   const url=new URL(location.href);url.searchParams.delete('date');
-  if(mapOnly){url.searchParams.delete('view');url.searchParams.delete('venue');}
+  if(mapOnly){url.searchParams.delete('view');url.searchParams.delete('venue');url.searchParams.delete('film');}
   history.replaceState(history.state,'',url);
   dateRecovery.close();readLocation();
 }

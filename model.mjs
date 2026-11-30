@@ -50,17 +50,18 @@ export function scheduleMessage(schedule) {
   return schedule.reason === 'noSource' ? '공개 시간표 출처 미확인' : '극장 문의';
 }
 
-function nextShow(shows,now,day) {
+export function remainingShows(shows,now,day) {
   const koreaTime=new Date(now.getTime()+9*3600000).toISOString();
   const today=koreaTime.slice(0,10),minute=koreaTime.slice(11,16);
-  return shows.filter(row=>day>today||(day===today&&row.time>minute)).sort((a,b)=>a.time.localeCompare(b.time))[0];
+  return shows.filter(row=>day>today||(day===today&&row.time>minute)).sort((a,b)=>a.time.localeCompare(b.time));
 }
+const nextShow=(shows,now,day)=>remainingShows(shows,now,day)[0];
 const compact=s=>s.toLowerCase().replace(/\s/g,'');
-export function matchingProgram(theater,query,schedule,now,day) {
+export function matchingProgram(theater,query,schedule,now,day,exactFilm=false) {
   if(!query)return null;
   const needle=compact(query);
-  if(!needle||compact([theater.name,theater.city,theater.region,theater.address].join(' ')).includes(needle))return null;
-  const films=schedule.shows.filter(row=>compact(row.title).includes(needle)).sort((a,b)=>a.time.localeCompare(b.time));
+  if(!needle||(!exactFilm&&compact([theater.name,theater.city,theater.region,theater.address].join(' ')).includes(needle)))return null;
+  const films=schedule.shows.filter(row=>exactFilm?compact(row.title)===needle:compact(row.title).includes(needle)).sort((a,b)=>a.time.localeCompare(b.time));
   return films.length?{shows:films,next:nextShow(films,now,day),title:films[0].title}:null;
 }
 export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
