@@ -177,10 +177,9 @@ function paintDetails() {
     next?prefix+next.time+' '+(simultaneous>1?simultaneous+'편 동시 상영':next.title):program?program.title+(program.missing?' · 확인된 회차 없음':' · 남은 회차 없음'):info.summary;
   const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
   const origin=screeningSource(currentSchedule(selected,day),shared?shared.row:next);
-  panel.toggleAttribute('data-invitation',Boolean(shared));
-  const source=$('#dock-source');source.textContent=shared?origin:'';source.hidden=!source.textContent;
-  const attributed=origin&&!shared&&next?summary.replace(prefix,'영진위 편성 '):summary;
-  $('#dock-session').textContent=dayPrefix+attributed;
+  panel.toggleAttribute('data-full-summary',Boolean(shared||origin));
+  const source=$('#dock-source');source.textContent=origin;source.hidden=!origin;
+  $('#dock-session').textContent=dayPrefix+summary;
   $('#dock-session').title=[dayPrefix+summary,origin].filter(Boolean).join(' · ');
   if(['detail','peek'].includes(panel.dataset.sheet))labelSheet(panel.dataset.sheet);
   dialog.setAttribute('aria-label',selected.name);
