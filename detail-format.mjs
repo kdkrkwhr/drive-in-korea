@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs?v=a77c89574c2b';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay} from './model.mjs?v=48d3b063820c';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -71,14 +71,14 @@ export function miniTags(t) {
     {yes:'외부음식OK',conditional:'반입조건부',no:'음식반입불가'}[t.food]].filter(Boolean);
   return tags.map(text=>'<span>#'+e(text)+'</span>').join('');
 }
-export function card(t,info,dateQuery='') {
+export function card(t,info,dateQuery='',program=null) {
   const street=t.address.split(/\s+/).slice(2).join(' ')||t.address;
   const channel=t.fmFrequency?'FM '+t.fmFrequency:(t.radio?.includes('입장권')?'FM 입장권 안내':null);
   const meta=[street,channel].filter(Boolean).join(' · ');
   const tags=miniTags(t);
-  const next=info.next;
+  const next=program?program.next:info.next;
   const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
-  const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'<p class="card-meta">'+e(info.summary)+'</p>';
+  const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(program?'검색한 영화':info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'<p class="card-meta">'+e(program?program.title+' · 남은 회차 없음':info.summary)+'</p>';
   return `<a class="card" href="./theaters/${e(t.id)}/${e(dateQuery)}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
     ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
