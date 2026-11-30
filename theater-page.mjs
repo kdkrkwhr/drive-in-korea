@@ -1,5 +1,5 @@
-import {details} from './detail-view.mjs?v=ef0489c0e8c7';
-import {koreaDay} from './model.mjs?v=ef0489c0e8c7';
+import {details} from './detail-view.mjs?v=bcdc6f4bd85c';
+import {koreaDay} from './model.mjs?v=bcdc6f4bd85c';
 const article=document.querySelector('article[data-id]');
 let venue=JSON.parse(document.querySelector('#venue-data').textContent);
 let previous;
