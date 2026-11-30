@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=6cef634c1cbc';
-import {facetCount} from './project-search.mjs?v=6cef634c1cbc';
-import {details} from './detail-view.mjs?v=6cef634c1cbc';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=6cef634c1cbc';
-import {observeMinute} from './minute-clock.mjs?v=6cef634c1cbc';
-import {setupMap} from './map-engine.mjs?v=6cef634c1cbc';
-import {comparisonRows} from './table-view.mjs?v=6cef634c1cbc';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=3cf196aca5fe';
+import {facetCount} from './project-search.mjs?v=3cf196aca5fe';
+import {details} from './detail-view.mjs?v=3cf196aca5fe';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=3cf196aca5fe';
+import {observeMinute} from './minute-clock.mjs?v=3cf196aca5fe';
+import {setupMap} from './map-engine.mjs?v=3cf196aca5fe';
+import {comparisonRows} from './table-view.mjs?v=3cf196aca5fe';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');

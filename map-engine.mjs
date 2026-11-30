@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=6cef634c1cbc';
-import {naverKey} from './runtime-config.mjs?v=6cef634c1cbc';
+import {koreaDay, visitInfo} from './model.mjs?v=3cf196aca5fe';
+import {naverKey} from './runtime-config.mjs?v=3cf196aca5fe';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -230,29 +230,43 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     closeGroup();
     onMapTap?.();
   }
+  // Keep the geographic point between the fingers still as their distance changes.
+  const contacts=new Map();
+  function contactGeometry(){
+    const [a,b=a]=contacts.values(),rect=el.getBoundingClientRect();
+    return {x:(a.x+b.x)/2-rect.left,y:(a.y+b.y)/2-rect.top,span:Math.hypot(a.x-b.x,a.y-b.y)};
+  }
+  function startGesture(moved){
+    const p=contactGeometry(),{scale,point}=geometry(),[cx,cy]=point(lon,lat);
+    drag={...p,zoom,moved,anchorLon:lon+(p.x-cx)/(scale*.82),anchorLat:lat-(p.y-cy)/scale};
+  }
   el.onpointerdown=event=>{
-    if(drag){drag.moved=true;return;}
-    if(!event.isPrimary||event.button!==0)return;
-    drag={id:event.pointerId,x:event.clientX,y:event.clientY,lon,lat,moved:false};
+    if(event.button!==0||contacts.size>=2)return;
+    contacts.set(event.pointerId,{x:event.clientX,y:event.clientY});
     el.setPointerCapture(event.pointerId);
+    startGesture(contacts.size>1);
   };
   el.onpointermove=event=>{
-    if(event.pointerId!==drag?.id)return;
-    const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-    if(Math.hypot(dx,dy)>8)drag.moved=true;
-    if(!drag.moved)return;
-    const {scale}=geometry();
-    lon=Math.max(123,Math.min(133,drag.lon-dx/(scale*.82)));
-    lat=Math.max(32,Math.min(40,drag.lat+dy/scale));
-    paint();
+    if(!contacts.has(event.pointerId))return;
+    contacts.set(event.pointerId,{x:event.clientX,y:event.clientY});
+    const p=contactGeometry();
+    if(!drag.moved&&Math.hypot(p.x-drag.x,p.y-drag.y)<=8)return;
+    drag.moved=true;
+    if(drag.span>0)zoom=Math.max(1,Math.min(512,drag.zoom*p.span/drag.span));
+    const {scale,point}=geometry(),[cx,cy]=point(lon,lat);
+    lon=Math.max(123,Math.min(133,drag.anchorLon-(p.x-cx)/(scale*.82)));
+    lat=Math.max(32,Math.min(40,drag.anchorLat+(p.y-cy)/scale));
+    drawSoon();
   };
-  el.onpointerup=event=>{
-    if(event.pointerId!==drag?.id)return;
-    const tapped=!drag.moved && Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<=8;
-    drag=null;
-    if(tapped)tapMap();
-  };
-  el.onpointercancel=event=>{if(event.pointerId===drag?.id)drag=null;};
+  function endGesture(event){
+    if(!contacts.has(event.pointerId))return;
+    const bounds=el.getBoundingClientRect();
+    const tapped=event.type==='pointerup'&&!drag.moved&&Math.hypot(event.clientX-bounds.left-drag.x,event.clientY-bounds.top-drag.y)<=8;
+    contacts.delete(event.pointerId);
+    if(contacts.size)startGesture(true);
+    else{drag=null;if(tapped)tapMap();}
+  }
+  el.onpointerup=el.onpointercancel=el.onlostpointercapture=endGesture;
   function sizeNativeMap(){
     const width=surface.clientWidth,height=surface.clientHeight;
     if(width===nativeWidth&&height===nativeHeight)return false;
