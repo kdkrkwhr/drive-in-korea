@@ -12,6 +12,27 @@ try {
   for(let i=0;i<60;i++){try{if((await fetch(addr)).ok)break;}catch{}await pause(250);}
   browser=await chromium.launch({args:['--mute-audio'],...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
   const out=process.env.SCREENSHOTS_DIR||'.100x/shots';await mkdir(out,{recursive:true});
+  // Exercise the ordering of the production SDK without using the Naver account in CI.
+  const sdkPage = await browser.newPage();
+  await sdkPage.route('**/runtime-config.mjs*', route => route.fulfill({
+    contentType: 'text/javascript', body: 'export const naverKey="test-client";'
+  }));
+  await sdkPage.route('https://oapi.map.naver.com/**', route => route.fulfill({
+    contentType: 'text/javascript',
+    body: `window.initCinemaNaverMap();
+      class TestMap {
+        fitBounds() {} getCenter() {return null;} setCenter() {} setSize() {}
+      }
+      window.naver={maps:{Map:TestMap,LatLng:class {},Size:class {},LatLngBounds:class {},
+        Marker:class {setMap() {}},Event:{addListener(){}}}};`
+  }));
+  await sdkPage.goto(addr);
+  await sdkPage.waitForFunction(() => document.querySelector('#map-label').textContent === '네이버 지도');
+  assert(await sdkPage.locator('#navermap').isVisible());
+  await sdkPage.evaluate(() => window.navermap_authFailure());
+  await sdkPage.locator('.pin').first().waitFor();
+  assert(await sdkPage.locator('#atlasmap').isVisible());
+  await sdkPage.close();
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(addr);const first=page.locator('.card').first();await page.locator('.pin').first().waitFor();
