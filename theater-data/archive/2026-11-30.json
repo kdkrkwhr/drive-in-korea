@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updatedAt": "2026-11-30T11:09:00+09:00",
+  "updatedAt": "2026-11-30T02:28:34.461Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -26,7 +26,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://gwangjudit.co.kr/movies",
-        "checkedAt": "2026-11-30T11:09:00+09:00",
+        "checkedAt": "2026-11-30T02:28:34.461Z",
         "shows": [
           {
             "title": "폭설",
@@ -42,7 +42,49 @@
           }
         ]
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 12.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 11,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.9,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "jayuro",
@@ -64,10 +106,53 @@
       "schedule": {
         "date": "2026-11-30",
         "status": "unavailable",
-        "shows": [],
-        "checkedAt": null
+        "source": "https://www.carmovie.co.kr/screening-information",
+        "checkedAt": "2026-11-30T02:28:34.461Z",
+        "shows": []
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 11.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 10.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 10.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.1,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "yongbongsan",
@@ -91,10 +176,53 @@
       "schedule": {
         "date": "2026-11-30",
         "status": "unavailable",
-        "shows": [],
-        "checkedAt": null
+        "source": "https://cinecar.com/now-showing",
+        "checkedAt": "2026-11-30T02:28:34.461Z",
+        "shows": []
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 11.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 11.5,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "yongin",
@@ -119,7 +247,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 11.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 10.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 10.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.4,
+            "pop": null,
+            "precip": 0.1
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.7,
+            "pop": null,
+            "precip": 0.2
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.2,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "yeongdo",
@@ -143,7 +313,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 15.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 15.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 15.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 15.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 15,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 15,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "jangheung",
@@ -164,10 +376,53 @@
       "schedule": {
         "date": "2026-11-30",
         "status": "unavailable",
-        "shows": [],
-        "checkedAt": null
+        "source": "http://www.driveinmovie.co.kr/",
+        "checkedAt": "2026-11-30T02:28:34.461Z",
+        "shows": []
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 10.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 10.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 10.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.2,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "hampyeong",
@@ -189,7 +444,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 12.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 12.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 12.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 12.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 12.2,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "starlight",
@@ -211,7 +508,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 11.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.4,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "blumacine",
@@ -233,7 +572,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 13.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 13.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 13.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 12.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 12.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 12.6,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "jeju",
@@ -255,7 +636,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 15.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 15.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 15.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 14.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 14.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 14.9,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "gangneung",
@@ -277,7 +700,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 13.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 12.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 12.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 12.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 12.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 12.8,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "yeosu",
@@ -299,7 +764,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 14.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 14.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 14.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 14.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 14.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 14.4,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "dogok",
@@ -321,7 +828,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 12.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 11.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 11.5,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "osiria",
@@ -343,7 +892,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 15.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 15.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 15.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 15.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 15,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 14.9,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "cinevalley",
@@ -365,7 +956,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:28Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 12.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 11.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.6,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "choi",
@@ -387,7 +1020,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 11.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.2,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "pyeongtaek",
@@ -409,7 +1084,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 12,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 11.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 11.5,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "applestar",
@@ -431,7 +1148,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:28Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 10.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 10.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0.1
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.3,
+            "pop": null,
+            "precip": 0.2
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 9.9,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "gwangneung",
@@ -453,7 +1212,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:28Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 10.2,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 9.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 9.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 9.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "pocheon",
@@ -475,7 +1276,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:24Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 10.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 9.9,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "cheongpyeong",
@@ -497,7 +1340,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:28Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 11,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 10.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 10.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.7,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "osong",
@@ -519,7 +1404,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:28Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.4,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 10.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 10.4,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "cube",
@@ -541,7 +1468,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 11.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 11.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 11.6,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 11.4,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "mcinema",
@@ -563,7 +1532,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 14,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 13.8,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 13.5,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 13,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 12.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 12.5,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "jirisan",
@@ -585,7 +1596,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 12.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 11.7,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 11.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 10.3,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 9.9,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 9.3,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     },
     {
       "id": "cinemed",
@@ -607,8 +1660,49 @@
         "shows": [],
         "checkedAt": null
       },
-      "weather": null
+      "weather": {
+        "date": "2026-11-30",
+        "provider": "MET Norway",
+        "issuedAt": "2026-11-30T01:16:54Z",
+        "hours": [
+          {
+            "at": "2026-11-30T19:00",
+            "temp": 18.1,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T20:00",
+            "temp": 18,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T21:00",
+            "temp": 18,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T22:00",
+            "temp": 18,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-11-30T23:00",
+            "temp": 18,
+            "pop": null,
+            "precip": 0
+          },
+          {
+            "at": "2026-12-01T00:00",
+            "temp": 18,
+            "pop": null,
+            "precip": 0
+          }
+        ]
+      }
     }
   ]
 }
-
