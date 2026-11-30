@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=1b50aa35bd3d';
-import {facetCount} from './project-search.mjs?v=1b50aa35bd3d';
-import {details} from './detail-view.mjs?v=1b50aa35bd3d';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=1b50aa35bd3d';
-import {observeMinute} from './minute-clock.mjs?v=1b50aa35bd3d';
-import {setupMap} from './map-engine.mjs?v=1b50aa35bd3d';
-import {comparisonRows} from './table-view.mjs?v=1b50aa35bd3d';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=348204eb29d1';
+import {facetCount} from './project-search.mjs?v=348204eb29d1';
+import {details} from './detail-view.mjs?v=348204eb29d1';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=348204eb29d1';
+import {observeMinute} from './minute-clock.mjs?v=348204eb29d1';
+import {setupMap} from './map-engine.mjs?v=348204eb29d1';
+import {comparisonRows} from './table-view.mjs?v=348204eb29d1';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -93,6 +93,11 @@ function sheetGesture(expand) {
   else if(expand)setSheet(mode==='peek'?'detail':'expanded');
   else setSheet(mode==='expanded'?'detail':'peek');
   if(selected)map.focusVenue(selected);
+}
+function collapseMapSheet() {
+  if(!mobile.matches || !['expanded','detail'].includes(panel.dataset.sheet))return;
+  setSheet(selected?'peek':'compact');
+  $('#list-toggle').focus({preventScroll:true});
 }
 function updateFilter(key,value) {
   if(value)values[key]=value;else delete values[key];
@@ -326,15 +331,17 @@ $('#view-table').onclick=$('#sheet-table').onclick=()=>switchView(true);
 function focusSearch(event){
   event?.preventDefault();
   if(selected){
-    const url=new URL(location.href);url.searchParams.delete('venue');
+    const camera=map.capture(),url=new URL(location.href);url.searchParams.delete('venue');
     history.replaceState(null,'',url);leave();
+    map.restore({...camera,reframe:null},null);
   }
   if(mobile.matches&&!comparison.open)setSheet('expanded');
   form.q.focus({preventScroll:true});
 }
 $('#sheet-search').onclick=$('.skip').onclick=focusSearch;
 $('#minimize-detail').onclick=()=>{setSheet('peek');map.focusVenue(selected);$('#list-toggle').focus({preventScroll:true});};
-$('#view-map').onclick=$('#close-table').onclick=()=>switchView(false);
+$('#view-map').onclick=()=>comparison.open?switchView(false):collapseMapSheet();
+$('#close-table').onclick=()=>switchView(false);
 $('#compare-sort').onchange=()=>{results.scrollTop=0;render({clockOnly:true});};
 comparison.addEventListener('cancel',event=>{event.preventDefault();switchView(false);});
 tableRows.addEventListener('click',event=>{
@@ -369,7 +376,8 @@ handle.onclick=()=>{
 };
 let swipe=null;
 panel.addEventListener('touchstart',event=>{
-  if(!mobile.matches||event.target.closest('button,a,input')||event.touches.length!==1){swipe=null;return;}
+  const control=event.target.closest('button,a,input,select,textarea,summary,[contenteditable=true]');
+  if(!mobile.matches||event.touches.length!==1||(control&&!control.matches('#list .card'))){swipe=null;return;}
   const browseScroll=event.target.closest('#browse')?listScroller():null;
   const scroll=event.target.closest('.detail-scroll,#filter-options')||browseScroll;
   if(scroll?.scrollTop>0 || browseScroll?.scrollTop>0){swipe=null;return;}
@@ -385,8 +393,9 @@ $('.close').onclick=closeDetail;
 $('#guide-open').onclick=()=>guide.showModal();$('#guide-close').onclick=()=>guide.close();
 guide.addEventListener('click',event=>{if(event.target===guide)guide.close();});
 document.addEventListener('keydown',event=>{
-  if(event.key!=='Escape'||guide.open||comparison.open)return;
-  if(!$('#cluster-panel').hidden)map.closeGroup(true);else if(dialog.open)closeDetail();else if(!$('#filter-options').hidden){more(false);$('#more').focus();}
+  if(event.key!=='Escape'||event.isComposing||event.defaultPrevented||guide.open||comparison.open||dateRecovery.open)return;
+  if(!$('#cluster-panel').hidden)map.closeGroup(true);else if(dialog.open)closeDetail();else if(!$('#filter-options').hidden){event.preventDefault();more(false);$('#more').focus();}
+  else if(mobile.matches&&panel.dataset.sheet==='expanded'){event.preventDefault();collapseMapSheet();}
 });
 new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px')).observe(panel);
 window.addEventListener('popstate',()=>{if(map&&catalogBody!==null)readLocation();});
@@ -440,7 +449,7 @@ $('#date-map').onclick=()=>resolveViewingDay(true);
 dateRecovery.addEventListener('cancel',event=>{event.preventDefault();resolveViewingDay(true);});
 $('#retry-catalog').onclick=refreshCatalog;
 apply(Object.fromEntries(new URL(location.href).searchParams));
-setupMap(show,mobile).then(engine=>{map=engine;refreshCatalog();});
+setupMap(show,mobile,collapseMapSheet).then(engine=>{map=engine;refreshCatalog();});
 observeMinute(()=>{
   if(catalogBody!==null && Math.floor(Date.now()/60000)!==lastMinute)render({clockOnly:true});
   if(!document.hidden && map && Date.now()-lastCheck>=5*60000)refreshCatalog();

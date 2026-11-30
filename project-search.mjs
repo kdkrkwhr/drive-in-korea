@@ -1,4 +1,4 @@
-import {matches} from './model.mjs?v=1b50aa35bd3d';
+import {matches} from './model.mjs?v=348204eb29d1';
 
 // Each facet shows its result count with the other active filters applied.
 export function facetCount(theaters,filters,key,value,day) {
