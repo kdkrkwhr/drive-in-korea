@@ -1,4 +1,4 @@
-import {naverKey} from './runtime-config.mjs?v=ef0489c0e8c7';
+import {naverKey} from './runtime-config.mjs?v=bcdc6f4bd85c';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 export async function setupMap(select){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
@@ -86,8 +86,8 @@ export async function setupMap(select){
       label.textContent='전국 위치도'; credit.hidden=false; paint();
     };
     window.navermap_authFailure=fallback;
-    window.initCinemaNaverMap=()=>{
-      if(denied || native) return;
+    function mountNaverMap(){
+      if(denied || native || !window.naver?.maps?.Map) return;
       try{
         const n=window.naver.maps;
         host.hidden=false;
@@ -95,10 +95,12 @@ export async function setupMap(select){
         el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
         focusResults();renderNative();
       }catch{fallback();}
-    };
+    }
+    // The SDK can call its callback before its script has published window.naver.
+    window.initCinemaNaverMap=()=>queueMicrotask(mountNaverMap);
     const url=new URL('https://oapi.map.naver.com/openapi/v3/maps.js');
     url.search=new URLSearchParams({ncpKeyId:naverKey,callback:'initCinemaNaverMap'});
-    script.src=url.href;script.onerror=fallback;
+    script.src=url.href;script.onload=mountNaverMap;script.onerror=fallback;
     document.head.append(script);
   }
   return {focusVenue(t){
