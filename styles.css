@@ -109,6 +109,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .map-legend ul { list-style:none; padding:0 13px 10px; font-size:12px; }.map-legend li::before { margin-right:6px; }.map-legend .confirmed { color:#087351; }.map-legend .open { color:#2357a1; }
 .map-pop { top:50%; left:calc(50% + 185px); transform:translate(-50%,-50%); width:min(300px,calc(100% - 30px)); padding:12px; max-height:55%; overflow:auto; }
 .cluster-heading { display:flex;align-items:center;justify-content:space-between; }.cluster-heading button { min-height:40px; }.cluster-venue { width:100%; text-align:left; }
+.map-legend #map-background { display:block; width:100%; min-height:44px; border-top:1px solid var(--line); color:var(--green); font-size:13px; font-weight:700; }
+.map-legend #map-background[hidden] { display:none; }
 .credit:has(#map-credit[hidden]) { clip-path:inset(50%); }.credit { bottom:3px;right:16px; font-size:11px; color:#425561; background:#ffffffdb; pointer-events:none; }
 .pin { --marker:#566777; position:absolute; pointer-events:auto; transform:translate(var(--pin-x,-50%),var(--pin-y,-100%)); width:max-content; display:inline-flex; align-items:center; justify-content:center; white-space:nowrap; max-width:135px; min-height:44px; background:transparent; align-items:flex-end; padding:0 0 4px; z-index:1; font-size:11px; font-weight:720; }
 .pin-name,.group-bubble { position:relative; display:flex; align-items:center; gap:4px; max-width:100%; min-height:28px; padding:3px 8px; border:1px solid var(--marker); border-radius:9px; color:var(--marker); background:white; box-shadow:0 2px 6px #21343d25; }

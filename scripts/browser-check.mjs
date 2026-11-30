@@ -67,7 +67,13 @@ try {
       class LatLng {constructor(y,x){this.y=y;this.x=x;} lat(){return this.y;} lng(){return this.x;}}
       class Point {constructor(x,y){this.x=x;this.y=y;}}
       class TestMap {
-        constructor(host,options){this.updateBy(options.center,options.zoom);}
+        constructor(host,options){
+          this.updateBy(options.center,options.zoom);
+          window.releaseTile=()=>{
+            const image=new Image(256,256);host.append(image);
+            image.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="green"/></svg>');
+          };
+        }
         updateBy(center,zoom){this.center=center;this.zoom=zoom;window.cameraTarget=[center.lat(),center.lng(),zoom];}
         getCenter(){return this.center;} getZoom(){return this.zoom;} getMinZoom(){return 5;}
         panTo(center){this.setCenter(center);window.panned=true;} setCenter(center){this.center=center;} setSize() {} setMapTypeId(type){window.lastMapType=type;}
@@ -77,7 +83,14 @@ try {
         Marker:class {setMap() {}},Event:{addListener(target,type,listener){(window.mapEvents??={})[type]=listener;}}}};`
   }));
   await sdkPage.goto(addr);
+  await sdkPage.waitForFunction(()=>typeof window.releaseTile==='function');
+  assert(await sdkPage.locator('#atlasmap').isVisible());
+  await sdkPage.evaluate(()=>window.releaseTile());
   await sdkPage.waitForFunction(() => document.querySelector('#map-label').textContent === '네이버 지도');
+  await sdkPage.locator('.map-legend summary').click();
+  await sdkPage.locator('#map-background').click();assert(await sdkPage.locator('#atlasmap').isVisible());
+  await sdkPage.locator('#map-background').click();assert.equal(await sdkPage.locator('#map-label').textContent(),'네이버 지도');
+  await sdkPage.locator('.map-legend summary').click();
   assert(await sdkPage.locator('#navermap').isVisible());
   await sdkPage.locator('.card').first().waitFor();
   assert.deepEqual(await sdkPage.evaluate(()=>window.cameraTarget),[37.5665,126.978,10]);
