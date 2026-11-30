@@ -144,7 +144,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .showtimes { display:grid; gap:6px; list-style:none; padding:9px 0 0; }
 .showtimes li { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:7px 9px; border:1.5px solid #e2e8f0; border-radius:10px; background:#fff; }
 .showtimes .upcoming { border-color:#0f766e; background:#f0fdfa; }
-.showtimes .past { opacity:.45; }
+.showtimes .past { background:#f2f5f6; }
+.showtimes .past .film-poster { opacity:.45; }
+.showtimes .past .film-title strong,.showtimes .past .show-start time { color:#475569; }
 .showtimes .session-state { display:inline-block; border-radius:5px; padding:1px 5px; background:#e5eaf0; color:#263440; font-weight:650; }
 .basis-date { margin-left:auto; white-space:nowrap; color:#52685f; font-variant-numeric:tabular-nums; }
 .venue-meta { flex-wrap:wrap; }

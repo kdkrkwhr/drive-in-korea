@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=3cf196aca5fe';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=5584633e42b3';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -125,7 +125,15 @@ let toastTimer;
 export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDay=false) {
   const currentHero=currentHeroFor(button);
   const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
-  const url=new URL(theaterPath(button.dataset.share,day,koreaDay(),film?.title,film?.time,pinnedDay),base).href;
+  const id=currentHero().querySelector('[data-share]').dataset.share;
+  const url=new URL(theaterPath(id,day,koreaDay(),film?.title,film?.time,pinnedDay),base).href;
+  function focusTrigger(){
+    const hero=currentHero();
+    if(!hero)return;
+    const row=button.dataset.shareStart&&[...hero.closest('#detail-content').querySelectorAll('[data-share-start]')].find(other=>
+      other.dataset.shareStart===button.dataset.shareStart && other.dataset.shareFilm===button.dataset.shareFilm);
+    (row||hero.querySelector('[data-share]')).focus();
+  }
   const payload={title:name+' | 드라이브인 코리아',url};
   if(film){
     const ended=film.row&&film.status&&!film.hasLater?'남은 회차 없음':'';
@@ -144,10 +152,10 @@ export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDa
     field.readOnly=true;field.value=url;field.setAttribute('aria-label','공유할 극장 링크');
     const dismiss=document.createElement('button');
     dismiss.type='button';dismiss.textContent='닫기';dismiss.setAttribute('aria-label','링크 복사 안내 닫기');
-    dismiss.onclick=()=>{status.replaceChildren();status.closest('.venue-hero')?.querySelector('[data-share]')?.focus({preventScroll:true});};
+    dismiss.onclick=()=>{status.replaceChildren();focusTrigger();};
     status.replaceChildren('이 링크를 선택해 복사하세요. ',field,dismiss);field.focus();field.select();
     try {if(!document.execCommand('copy'))return;} catch {return;}
-    status.replaceChildren();currentHero()?.querySelector('[data-share]')?.focus({preventScroll:true});
+    status.replaceChildren();focusTrigger();
   }
   const toast=document.querySelector('#share-toast');
   clearTimeout(toastTimer);
