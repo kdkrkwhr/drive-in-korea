@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=eca130da88f0';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath} from './detail-format.mjs?v=eca130da88f0';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=f9cf22860db8';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath} from './detail-format.mjs?v=f9cf22860db8';
 export {dateLabel};
 
 const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
@@ -15,9 +15,9 @@ function actionBar(t,verifyStart=false) {
 function weatherCard(t,day,dated) {
   const hours=activeWeather(t,day);
   const weatherLink=link('https://www.weather.go.kr/w/index.do#dong/'+t.lon+'/'+t.lat+'/','기상청 ↗');
+  const conditions={cloud:['cloud','흐림·구름'],clear:['moon','맑음'],snow:['snow','눈'],rain:['rain','강수']};
   const cells=hours.map(h=>{
-    const symbol={cloud:'cloud',clear:'moon',snow:'snow',rain:'rain'}[h.condition] || (h.precip>0?'rain':'thermo');
-    const description={rain:'강수',cloud:'흐림·구름',clear:'맑음',snow:'눈',thermo:'기온'}[symbol];
+    const [symbol,description]=conditions[h.condition]||(h.precip>0?conditions.rain:['thermo','기온']);
     const precipitation=h.pop!=null?h.pop+'%':h.precip!=null?h.precip+'㎜':'—';
     const precipName=h.pop!=null?'강수 확률':h.precip!=null?'강수량':'강수 정보 없음';
     return `<li><time>${h.at.slice(11,13)==='00'?'24':h.at.slice(11,13)}시</time><span class="weather-icon" role="img" aria-label="${description}">${icon(symbol)}</span><b>${e(h.temp)}°</b><small title="${precipName}" aria-label="${precipName} ${e(precipitation)}">${e(precipitation)}</small></li>`;
@@ -96,7 +96,10 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const concurrent=nextIndex>=0&&preview[nextIndex+1]?.time===preview[nextIndex].time;
   const includeNext=concurrent||selection?.shared&&matched!==program.next;
   const following=nextIndex<0?[]:preview.slice(nextIndex+(includeNext?0:1),nextIndex+(includeNext?2:3));
-  const teaser=following.length&&!staticPage?'<ul class="compact-program" aria-label="'+(concurrent?'동시 상영작':'이후 상영 회차')+'">'+following.map(row=>'<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>').join('')+'</ul>':'';
+  const teaser=following.length&&!staticPage?'<ul class="compact-program" aria-label="'+(concurrent?'동시 상영작':'이후 상영 회차')+'">'+following.map(row=>{
+    const note=screeningSource(s,row);
+    return '<li><time>'+e(row.time)+'</time><span class="teaser-film"><span>'+e(row.title)+'</span>'+(note?'<small class="screening-source">'+e(note)+'</small>':'')+'</span></li>';
+  }).join('')+'</ul>':'';
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
   return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span>${dated?'<time class="basis-date" datetime="'+e(day)+'">'+e(dateBasis(day))+'</time>':''}</p>
@@ -117,5 +120,5 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${admission(t)}
     ${!isStopped(t)?visitorGuide(t):''}
     ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+'공식 주차장 · '+e(t.arrival.name)+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
-    <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),selection?.title,selection?.time,pinnedDay))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t,selection?.shared&&screeningSource(s,matched)&&s.operator?.status==='confirmed')}`;
+    <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),selection?.title,selection?.time,pinnedDay))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t,screeningSource(s,program?matched:info.next)&&s.operator?.status==='confirmed')}`;
 }

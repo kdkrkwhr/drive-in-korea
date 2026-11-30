@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=eca130da88f0';
-import {facetCount} from './project-search.mjs?v=eca130da88f0';
-import {details} from './detail-view.mjs?v=eca130da88f0';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=eca130da88f0';
-import {observeMinute} from './minute-clock.mjs?v=eca130da88f0';
-import {setupMap} from './map-engine.mjs?v=eca130da88f0';
-import {comparisonRows} from './table-view.mjs?v=eca130da88f0';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=f9cf22860db8';
+import {facetCount} from './project-search.mjs?v=f9cf22860db8';
+import {details} from './detail-view.mjs?v=f9cf22860db8';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=f9cf22860db8';
+import {observeMinute} from './minute-clock.mjs?v=f9cf22860db8';
+import {setupMap} from './map-engine.mjs?v=f9cf22860db8';
+import {comparisonRows} from './table-view.mjs?v=f9cf22860db8';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -177,10 +177,9 @@ function paintDetails() {
     next?prefix+next.time+' '+(simultaneous>1?simultaneous+'편 동시 상영':next.title):program?program.title+(program.missing?' · 확인된 회차 없음':' · 남은 회차 없음'):info.summary;
   const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
   const origin=screeningSource(currentSchedule(selected,day),shared?shared.row:next);
-  panel.toggleAttribute('data-invitation',Boolean(shared));
-  const source=$('#dock-source');source.textContent=shared?origin:'';source.hidden=!source.textContent;
-  const attributed=origin&&!shared&&next?summary.replace(prefix,'영진위 편성 '):summary;
-  $('#dock-session').textContent=dayPrefix+attributed;
+  panel.toggleAttribute('data-full-summary',Boolean(shared||origin));
+  const source=$('#dock-source');source.textContent=origin;source.hidden=!origin;
+  $('#dock-session').textContent=dayPrefix+summary;
   $('#dock-session').title=[dayPrefix+summary,origin].filter(Boolean).join(' · ');
   if(['detail','peek'].includes(panel.dataset.sheet))labelSheet(panel.dataset.sheet);
   dialog.setAttribute('aria-label',selected.name);
