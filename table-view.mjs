@@ -1,19 +1,27 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage} from './model.mjs';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows} from './model.mjs';
 import {icon,statusBadge,venueLinks} from './detail-format.mjs';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
 
-function program(t,info,day) {
+function showList(rows) {
+  return '<ol class="compare-program">'+[...rows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
+    '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>'
+  ).join('')+'</ol>';
+}
+function program(t,info,day,params,now) {
   const schedule=currentSchedule(t,day);
   const dated=schedule.shows.length>0;
   const posted=schedule.reason==='undatedProgram'?schedule.listedShows:[];
   const rows=dated?schedule.shows:posted;
   const note=dated?'':'<span class="compare-muted">'+e(info.kind==='stopped'?info.status:scheduleMessage(schedule))+'</span>';
   if(!rows?.length)return note;
-  return note+'<ol class="compare-program">'+[...rows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
-    '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>'
-  ).join('')+'</ol>';
+  if(!dated)return note+showList(rows);
+  const film=matchingProgram(t,params.get('q'),schedule,now,day);
+  const matching=film?film.shows:rows;
+  const primary=params.get('remaining')==='on'?remainingShows(matching,now,day):matching;
+  const full=primary.length===rows.length?'':'<details class="all-shows"><summary>전체 '+rows.length+'회 보기</summary>'+showList(rows)+'</details>';
+  return (primary.length?showList(primary):'<span class="compare-muted">남은 회차 없음</span>')+full;
 }
 
 function forecast(t,day) {
@@ -41,7 +49,7 @@ function priceText(price) {
   return '<b>'+e(base)+'</b>'+(notes.length?'<details class="price-notes"><summary>요금 상세</summary>'+e(notes.join(' · '))+'</details>':'');
 }
 
-export function comparisonRows(visible,info,day,sort,search='') {
+export function comparisonRows(visible,info,day,sort,search='',now=new Date()) {
   const sorted=[...visible].sort((a,b)=>{
     const group=sort==='region'?korean.compare(a.region,b.region):sort==='name'?0:rank[info.get(a.id).kind]-rank[info.get(b.id).kind];
     return group||korean.compare(a.name,b.name);
@@ -55,7 +63,7 @@ export function comparisonRows(visible,info,day,sort,search='') {
     return '<tr role="row" data-venue="'+e(t.id)+'">'+
       '<th role="rowheader" scope="row" class="compare-venue"><a data-open-venue href="?'+e(params.toString())+'">'+e(t.name)+'</a><small>'+e(location)+'</small></th>'+
       '<td role="cell" class="compare-state">'+statusBadge(t,state)+'</td>'+
-      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(t,state,day)+'</td>'+
+      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(t,state,day,params,now)+'</td>'+
       '<td role="cell" class="compare-price"><span class="mobile-label">관람 요금</span>'+priceText(t.price)+'</td>'+
       '<td role="cell" class="compare-entry"><span class="mobile-label">입장 조건</span><div>'+entryValues(t)+'</div></td>'+
       '<td role="cell" class="compare-weather"><span class="mobile-label">저녁 날씨 <span class="compare-period">19–24시</span></span>'+forecast(t,day)+'</td>'+

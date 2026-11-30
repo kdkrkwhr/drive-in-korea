@@ -75,6 +75,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const radio=radioLabel(t);
   const ordered=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time));
   const matched=program?.next||program?.shows.at(-1);
+  const missingFilm=program?.missing?'<p class="missing-film">'+e(program.title)+' · 이 날짜에 확인된 회차 없음</p>':'';
   const matchingFilms=new Set(program?.shows);
   const rows=ordered.map((row,index)=>showtimeRow(row,index,day,info.next,now,matched,matchingFilms.has(row))).join('');
   const preview=program?.shows||ordered;
@@ -84,7 +85,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
   return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span>${dated?'<time class="basis-date" datetime="'+e(day)+'">'+e(dateBasis(day))+'</time>':''}</p>
-    <h2>${e(t.name)}</h2>${teaser}${matched?'<button class="query-session" type="button" data-jump-show>검색한 영화 · '+e(matched.time)+' '+e(matched.title)+' '+icon('next')+'</button>':''}<p class="address"><span class="street">${e(t.address)}</span></p>
+    <h2>${e(t.name)}</h2>${teaser}${missingFilm}${matched?'<button class="query-session" type="button" data-jump-show>검색한 영화 · '+e(matched.time)+' '+e(matched.title)+' '+icon('next')+'</button>':''}<p class="address"><span class="street">${e(t.address)}</span></p>
     <div class="hero-links">${t.phone?'<a class="hero-chip" href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}
       ${staticPage?'':`<button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
       <button class="hero-chip" type="button" data-share="${e(t.id)}">${icon('share')}공유하기</button>`}
@@ -101,5 +102,5 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${admission(t)}
     ${!isStopped(t)?visitorGuide(t):''}
     ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+'공식 주차장 · '+e(t.arrival.name)+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
-    <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now)))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t)}`;
+    <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),matched?.title||program?.title))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t)}`;
 }

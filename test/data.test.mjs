@@ -83,11 +83,15 @@ test('movie search cards and remaining-start filters follow the queried movie',(
   assert(!matches(theater,{q:'폭설',remaining:'on'},day,now));
   assert(matches(theater,{q:'슬픈열대',remaining:'on'},day,now));
   assert.equal(matchingProgram(theater,'광주',schedule,now,day),null);
-  const repeated={...theater,schedule:{...schedule,shows:[row,{...row,time:'21:00'}]}};
+  const repeated={...theater,schedule:{...schedule,shows:[...schedule.shows,{...row,time:'21:00'}]}};
   const allMatches=matchingProgram(repeated,'폭설',repeated.schedule,now,day);
   const panel=details(repeated,day,{now,program:allMatches});
   assert.equal((panel.match(/class="query-film"/g)||[]).length,2);
   assert.equal((panel.match(/data-matched-show/g)||[]).length,1);
+  const filtered=comparisonRows([repeated],new Map([[repeated.id,visitInfo(repeated,now,day)]]),day,'status','?q=폭설&remaining=on',now);
+  const [primary,full]=filtered.split('<details class="all-shows">');
+  assert.match(primary,/21:00/);assert.doesNotMatch(primary,/19:20|20:00|슬픈 열대/);
+  assert.match(full,/전체 3회 보기/);assert.match(full,/19:20/);assert.match(full,/슬픈 열대/);
 });
 test('weekly schedules use only the requested KST date across month and year boundaries',async()=>{
   assert.deepEqual(weekDays('2026-12-29'),['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04']);

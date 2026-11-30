@@ -24,6 +24,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 #choose-region { text-decoration:underline; }
 #close-location { width:44px; font-size:20px; }
 .query-session { display:inline-flex; align-items:center; gap:5px; min-height:44px; padding:0 8px; background:#edf7f2; color:var(--deep); border-radius:8px; font-size:13px; font-weight:700; }
+.missing-film { margin:6px 0; color:var(--deep); font-size:14px; font-weight:700; }
+.all-shows summary { color:var(--green); cursor:pointer; }
+@media(pointer:coarse) {
+  .cinema-table details summary { min-height:44px; align-content:center; }
+}
 .query-session .ico { flex:none; width:14px; }
 .query-film { color:var(--green); white-space:nowrap; }
 .catalog-status { grid-column:1/-1; display:flex; align-items:center; justify-content:space-between; gap:8px; margin:4px 12px; padding:0 8px; border-radius:8px; background:#fff4df; color:#674820; font-size:13px; flex:none; }

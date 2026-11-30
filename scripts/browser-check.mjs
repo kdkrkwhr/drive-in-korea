@@ -167,6 +167,7 @@ try {
   const fare=offlinePage.locator('[data-venue="gwangju"] .price-notes');
   await fare.locator('summary').click();await fare.locator('summary').focus();await offlinePage.clock.fastForward(61000);
   assert(await fare.evaluate(el=>el.open&&el.querySelector('summary')===document.activeElement));
+  assert((await fare.locator('summary').boundingBox()).height>=44);
   await offlinePage.goto(addr+'/?venue=gwangju&date=2026-11-29');await offlinePage.locator('#date-recovery[open]').waitFor();
   assert.equal(new URL(offlinePage.url()).searchParams.get('date'),'2026-11-29');
   assert.match(await offlinePage.locator('#date-recovery-title').innerText(),/2026\.11\.29/);
@@ -217,8 +218,20 @@ try {
   await journey.locator('#list-toggle').click();
   const match=journey.locator('[data-matched-show]');assert.match(await match.innerText(),/22:00/);
   assert(await match.evaluate(el=>el.getBoundingClientRect().top<el.closest('.detail-scroll').getBoundingClientRect().bottom));
+  await journey.evaluate(()=>Object.defineProperty(navigator,'share',{configurable:true,value:async item=>{window.filmShare=item;}}));
+  await journey.getByRole('button',{name:'공유하기'}).click();
+  const sharedFilm=await journey.evaluate(()=>window.filmShare);
+  assert.match(sharedFilm.text,/22:00 · 마지막 회차/);
+  const filmUrl=new URL(sharedFilm.url);
+  assert.equal(filmUrl.searchParams.get('film'),'마지막 회차');assert.equal(filmUrl.searchParams.get('date'),'2026-11-30');
+  const receiver=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+  await receiver.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
+  await receiver.route('**/theater-data/latest.json',r=>r.fulfill({json:source}));
+  await receiver.goto(addr+'/theaters/gwangju/week/'+filmUrl.search);await receiver.locator('#detail[open]').waitFor();
+  assert.equal(await receiver.locator('#dock-session').innerText(),'검색한 영화 22:00 마지막 회차');
+  await receiver.close();
   await journey.locator('#detail-day').selectOption('2026-12-01');
-  await journey.locator('#minimize-detail').click();assert.match(await journey.locator('#dock-session').innerText(),/^12\/1 · /);
+  await journey.locator('#minimize-detail').click();assert.equal(await journey.locator('#dock-session').innerText(),'12/1 · 마지막 회차 · 확인된 회차 없음');
   await journey.locator('#list-toggle').click();await journey.locator('#detail .close').click();
   await journey.locator('#browse-day').waitFor();
   assert.equal(await journey.locator('#browse-day').inputValue(),'2026-12-01');
@@ -298,6 +311,7 @@ try {
   await journey.getByRole('button',{name:'공유하기'}).click();
   await journey.waitForFunction(()=>!!window.futureShare);
   const futureUrl=new URL(await journey.evaluate(()=>window.futureShare));
+  assert.equal(futureUrl.searchParams.get('film'),'화요일 검증 영화');
   assert(futureUrl.pathname.endsWith('/theaters/gwangju/week/'));
   assert.equal(futureUrl.searchParams.get('date'),'2026-12-02');
   const footerHref=await journey.getByRole('link',{name:'극장 고유 주소'}).getAttribute('href');
