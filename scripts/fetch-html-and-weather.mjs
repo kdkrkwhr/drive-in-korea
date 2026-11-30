@@ -4,7 +4,7 @@ import {fileURLToPath} from 'node:url';
 import path from 'node:path';
 import {koreaDay} from '../model.mjs';
 import {getWeather} from './weather.mjs';
-import {kobisLookup,kobisSchedule,kobisSchedulePage} from './kobis.mjs';
+import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from './kobis.mjs';
 import {feedUrl,operatorProgram} from './operator-schedules.mjs';
 import {plainText,extractEvents,gwangjuShows,yongbongsanShows,uniqueRows,acceptsEvidence,evidencedFields,jangheungShows,movieDetail,yongbongsanMetadata} from './schedules.mjs';
 import {validate} from './validate.mjs';
@@ -44,13 +44,11 @@ function fetchFilm(url) {
   })());
   return filmPages.get(url);
 }
-async function collect(t){
-  const old=previous.theaters.find(v=>v.id===t.id);
-  const sameDay=old?.schedule?.date===day&&old.schedule.source===t.scheduleUrl?old.schedule:null;
+async function operatorSchedule(t,previousSchedule){
+  const sameDay=previousSchedule?.source===t.scheduleUrl?previousSchedule:null;
   const lastKnown=sameDay?.status==='confirmed'||sameDay?.listedShows?.length
     ?{...sameDay,shows:uniqueRows(sameDay.shows),lastAttemptFailedAt:checkedAt}:null;
   let schedule={date:day,status:'unavailable',shows:[],checkedAt:null};
-  let weather=old?.weather?.date===day?old.weather:null;
   if(t.scheduleUrl&&!['paused','closed'].includes(t.operation)){
     try{const feed=feedUrl(t,day);
       const {html,receivedAt,program:publicProgram}=feed.startsWith(kobisSchedulePage+'?')
@@ -92,6 +90,53 @@ async function collect(t){
       schedule.reason='sourceError';
       if(lastKnown)schedule=lastKnown;}
   }else if(!t.scheduleUrl)schedule.reason='noSource';
+  return schedule;
+}
+
+async function checkKobis(t,previousCheck) {
+  const directory=t.kobisUrl;
+  try {
+    const url=new URL(directory).searchParams.has('theaCd')?directory:
+      await districtTheater(directory,[t.name,...t.licenseRecords.map(r=>r.name),...(t.kobisAliases||[])],fetchHtml);
+    if(!url)return {directory,url:directory,status:'unlisted',checkedAt,shows:[]};
+    const {program,html}=await kobisSchedule(url,day,fetchHtml);
+    await writeFile(dir+'/'+t.id+'-kobis.json',html);
+    return {directory,url,status:program.shows.length?'listed':'empty',checkedAt,shows:program.shows};
+  } catch {
+    console.warn('KOBIS schedule unavailable:',t.id);
+    if(previousCheck?.directory===directory&&previousCheck.checkedAt)return {...previousCheck,lastAttemptFailedAt:checkedAt};
+    return {directory,url:directory,status:'error',checkedAt:null,lastAttemptFailedAt:checkedAt,shows:[]};
+  }
+}
+
+async function collect(t){
+  const old=previous.theaters.find(v=>v.id===t.id);
+  const prior=old?.schedule?.date===day?old.schedule:null;
+  const operator=await operatorSchedule(t,prior?.operator??prior);
+  let schedule=operator;
+  if(t.kobisUrl&&!['paused','closed'].includes(t.operation)){
+    const kobis=await checkKobis(t,prior?.kobis);
+    const additions=operator.status==='none'?[]:additionalShows(operator.shows,kobis.shows);
+    if(additions.length){
+      const rows=await Promise.all(additions.map(enrichMovie));
+      const hasOperator=operator.shows.length>0;
+      schedule={date:day,status:'confirmed',source:hasOperator?operator.source:kobis.url,
+        checkedAt:hasOperator?operator.checkedAt:kobis.checkedAt,
+        shows:uniqueRows([...operator.shows,...rows],prior?.shows),
+        ...(hasOperator?{evidenceUrl:kobis.url}:{}),
+        ...(hasOperator&&operator.noticeUrl?{noticeUrl:operator.noticeUrl}:{}),
+        ...(kobis.lastAttemptFailedAt||operator.lastAttemptFailedAt?{lastAttemptFailedAt:checkedAt}:{})};
+    }else if(!operator.shows.length&&!operator.listedShows?.length&&!['none','unpublished'].includes(operator.status)
+      &&(!t.scheduleUrl||operator.reason==='sourceError')&&kobis.checkedAt){
+      schedule={date:day,status:'unavailable',source:kobis.url,checkedAt:kobis.checkedAt,shows:[],
+        reason:kobis.status==='unlisted'?'noDirectoryMatch':'noDatedProgram',
+        ...(kobis.lastAttemptFailedAt?{lastAttemptFailedAt:checkedAt}:{})};
+    }else if(!t.scheduleUrl&&kobis.status==='error'){
+      schedule={...operator,source:kobis.url,reason:'sourceError'};
+    }
+    schedule={...schedule,operator,kobis};
+  }
+  let weather=old?.weather?.date===day?old.weather:null;
   try{const latest=await getWeather(t,now,process.env.KMA_SERVICE_KEY);weather=latest||weather;}catch{console.warn('Forecast unavailable:',t.id);}
   return {...t,schedule,weather};
 }
@@ -113,7 +158,16 @@ const summary = [
   '',
   '상영 확인 '+countStatus('confirmed')+'곳 · 상영 없음 '+countStatus('none')+'곳 · 미공지 '+countStatus('unpublished')+'곳 · 확인 필요 '+countStatus('unavailable')+'곳',
   '저녁 예보 '+theaters.filter(t=>t.weather?.date===day).length+'곳 / 등록 '+theaters.length+'곳',
-  '직전 상영 확인 후 재확인 필요: '+(lost.map(t=>t.name).join(', ') || '없음')
+  '직전 상영 확인 후 재확인 필요: '+(lost.map(t=>t.name).join(', ') || '없음'),
+  '', '| 극장 | 오늘 회차 | 조회 결과 |', '| --- | ---: | --- |',
+  ...theaters.map(t=>{
+    const s=t.schedule;
+    const outcome=s.status==='confirmed'?'편성 확인':s.listedShows?.length?'게시 회차의 날짜 미표기':
+      s.reason==='noDirectoryMatch'?'해당 지역 통합전산망에 지점 미등록':
+      s.reason==='sourceError'?'출처 연결 실패':'날짜별 회차 미확인';
+    const url=s.noticeUrl||s.source||t.scheduleUrl;
+    return '| '+t.name+' | '+s.shows.length+' | '+(url?'['+outcome+']('+url+')':outcome)+' |';
+  })
 ].join('\n');
 console.log(summary);
 if(process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY,summary+'\n',{flag:'a'});

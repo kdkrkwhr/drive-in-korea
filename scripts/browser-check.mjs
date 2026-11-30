@@ -132,7 +132,7 @@ try {
     await page.locator('#view-table').click();
     await page.locator('#table-view[open]').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('view'),'table');
-    assert(await page.locator('#exclude-stopped').isChecked());
+    assert.equal(await page.locator('#compare-rows .stopped').count(),0);
     assert.equal(await page.locator('#compare-rows tr').count(),await page.locator('.card').count());
     const layout=await page.locator('.cinema-table').evaluate(t=>({
       row:getComputedStyle(t.tBodies[0].rows[0]).display,head:getComputedStyle(t.tHead.rows[0].cells[0]).position,
@@ -141,9 +141,6 @@ try {
     assert(layout.width<=layout.available+1);
     if(name==='mobile')assert.equal(layout.row,'flex');else assert.equal(layout.head,'sticky');
     await page.screenshot({path:out+'/'+name+'-table.png'});
-    await page.locator('#exclude-stopped').uncheck();
-    assert(await page.locator('#compare-rows .stopped').count()>0);
-    await page.locator('#exclude-stopped').check();
     await page.locator('#compare-sort').selectOption('name');
     await page.locator('#compare-filters [data-value="호남·제주"]').click();
     await page.locator('#query').fill('광주자동차');

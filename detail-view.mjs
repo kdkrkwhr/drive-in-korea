@@ -63,8 +63,8 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
   const unavailable={noSource:'공개 시간표 주소를 확인하지 못했습니다.',sourceError:'극장 시간표에 연결하지 못했습니다.',
     noDatedProgram:'공식 안내에서 이 날짜의 회차를 확인하지 못했습니다.',imageNotice:'극장이 이미지로 게시한 시간표입니다.',
-    undatedProgram:'극장 게시 시간표 · 적용 날짜 미표기'};
-  const scheduleLink=s.noticeUrl||t.scheduleUrl;
+    undatedProgram:'극장 게시 시간표 · 적용 날짜 미표기',noDirectoryMatch:'영화진흥위원회의 해당 지역 목록에서 이 극장의 편성을 찾지 못했습니다.'};
+  const scheduleLink=s.noticeUrl||s.source||t.scheduleUrl||t.kobisUrl;
   const radio=radioLabel(t);
   const rows=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time))
     .map((row,index)=>showtimeRow(row,index,day,info.next,now)).join('');

@@ -5,6 +5,40 @@ const origin = 'https://www.kobis.or.kr';
 export const kobisSchedulePage = origin+'/kobis/business/mast/thea/findTheaterSchedule.do';
 const titleKey = title => title.normalize('NFKC').toLowerCase().replace(/\s+/g, '');
 
+async function formRequest(page, action, fields, load) {
+  const cookie=page.headers.getSetCookie().map(line=>line.split(';')[0]).filter(pair=>pair.startsWith('JSESSIONID=')).join('; ');
+  return load(origin+action,{method:'POST',redirect:'error',
+    headers:cookie?{Cookie:cookie}:{},body:new URLSearchParams(fields)});
+}
+
+// A district selection has no theater code until the public directory lists this exact venue.
+export async function districtTheater(url, names, load) {
+  const selected=new URL(url),wide=selected.searchParams.get('wideareaCd'),base=selected.searchParams.get('basareaCd');
+  if(!url.startsWith(kobisSchedulePage+'?')||!/^\d{7}$/.test(wide)||!/^\d{9}$/.test(base))throw Error('Invalid KOBIS district');
+  const page=await load(url);
+  const action=page.html.match(/\$\.post\("(\/kobis\/business\/mast\/thea\/findTheaCdList\.do\?CSRFToken=[^"\s]+)"/)?.[1];
+  if(!action)throw Error('Missing KOBIS directory form');
+  const reply=await formRequest(page,action,{sWideareaCd:wide,sBasareaCd:base},load);
+  const {theaCdList}=JSON.parse(reply.html);
+  if(!Array.isArray(theaCdList)||theaCdList.some(v=>!/^\d{6}$/.test(v.cd)||typeof v.cdNm!=='string'))throw Error('Invalid KOBIS directory');
+  const keys=new Set(names.map(titleKey));
+  const found=theaCdList.filter(v=>keys.has(titleKey(v.cdNm)));
+  if(found.length!==1)return null;
+  selected.searchParams.set('theaCd',found[0].cd);
+  return selected.href;
+}
+
+// Keep operator times on a disagreement. Add new films and extra sessions of a film
+// only if KOBIS also lists every operator time for that film.
+export function additionalShows(operator, official) {
+  const key=title=>titleKey(title).replace(/[,，:：·]/g,'');
+  return official.filter(row=>{
+    const matches=operator.filter(r=>key(r.title)===key(row.title));
+    return !matches.some(r=>r.time===row.time)&&matches.every(r=>
+      official.some(k=>key(k.title)===key(r.title)&&k.time===r.time));
+  }).map(row=>({...row,title:operator.find(r=>key(r.title)===key(row.title))?.title??row.title}));
+}
+
 // The public form selects the venue on GET, then requests its schedule for one KST business date.
 export async function kobisSchedule(url, day, load) {
   const theaterCode=new URL(url).searchParams.get('theaCd');
@@ -13,10 +47,8 @@ export async function kobisSchedule(url, day, load) {
   const selection=page.html.match(/\bvar\s+theaCd\s*=\s*"(\d{6})"/)?.[1];
   const action=page.html.match(/\$\.post\("(\/kobis\/business\/mast\/thea\/findSchedule\.do\?CSRFToken=[^"\s]+)"/)?.[1];
   if(selection!==theaterCode||!action)throw Error('Missing KOBIS theater form');
-  const cookie=page.headers.getSetCookie().map(line=>line.split(';')[0]).filter(pair=>pair.startsWith('JSESSIONID=')).join('; ');
   const showDt=day.replaceAll('-','');
-  const response=await load(origin+action,{method:'POST',redirect:'error',
-    headers:cookie?{Cookie:cookie}:{},body:new URLSearchParams({theaCd:theaterCode,showDt})});
+  const response=await formRequest(page,action,{theaCd:theaterCode,showDt},load);
   const data=JSON.parse(response.html);
   if(!Array.isArray(data.schedule)||!data.theater?.length)throw Error('Missing KOBIS schedule response');
   const shows=[];

@@ -7,10 +7,32 @@ import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../sc
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
-import {kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
+import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('KOBIS district lookup requires one exact name, and keeps unrelated cinemas separate',async()=>{
+  const url=kobisSchedulePage+'?wideareaCd=0105011&basareaCd=010601116';
+  const form={html:'$.post("/kobis/business/mast/thea/findTheaCdList.do?CSRFToken=sample")',headers:new Headers()};
+  async function lookup(list) {
+    return districtTheater(url,['오시리아 자동차야외극장'],async(href,request)=>{
+      if(!request){assert.equal(href,url);return form;}
+      assert.deepEqual(Object.fromEntries(request.body),{sWideareaCd:'0105011',sBasareaCd:'010601116'});
+      return {html:JSON.stringify({theaCdList:list})};
+    });
+  }
+  const name={cd:'123456',cdNm:'오시리아자동차야외극장'};
+  assert.equal(await lookup([{cd:'999999',cdNm:'롯데시네마 동부산(아울렛)'}]),null);
+  assert.equal(await lookup([name]),url+'&theaCd=123456');
+  assert.equal(await lookup([name,{...name,cd:'654321'}]),null);
+  await assert.rejects(lookup([{cd:'123',cdNm:'오시리아'}]));
+});
+test('KOBIS adds missing movies and consistent sessions, while operator changes take priority',()=>{
+  const operator=[{title:'슬픈열대',time:'19:30'},{title:'폭설',time:'20:00'}];
+  const reported=[{title:'슬픈 열대',time:'19:30'},{title:'슬픈 열대',time:'22:20'},
+    {title:'폭설',time:'19:45'},{title:'완벽한 집',time:'22:00'}];
+  assert.deepEqual(additionalShows(operator,reported),[{title:'슬픈열대',time:'22:20'},reported[3]]);
+});
 test('KOBIS drive-in schedule binds the selected venue and business day, and uses the listed film code',async()=>{
   const url=kobisSchedulePage+'?theaCd=002294';
   const form={html:'var theaCd = "002294"; $.post("/kobis/business/mast/thea/findSchedule.do?CSRFToken=sample",',
@@ -151,6 +173,9 @@ test('catalog and latest agree on every permanent record; stored input validates
   const load=async name=>JSON.parse(await readFile('theater-data/'+name+'.json','utf8'));
   const data=validate(await load('latest'));const catalog=await load('theaters-master');
   assert.deepEqual(data.theaters.map(({schedule,weather,...fixed})=>fixed),catalog);
+    assert(catalog.every(t=>t.operationStatus!=='closed'&&(t.kobisUrl||t.scheduleUrl?.startsWith(kobisSchedulePage+'?'))));
+    const archive=await load('archive/'+koreaDay(new Date(data.updatedAt)));
+    assert.deepEqual(archive,data);
   assert.throws(()=>validate({...data,theaters:[data.theaters[0],data.theaters[0]]}));
 });
 

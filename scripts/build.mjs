@@ -4,6 +4,11 @@ import {validate} from './validate.mjs';
 import {details} from '../detail-view.mjs';
 import {escapeHtml as e} from '../model.mjs';
 const data=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')));
+const catalog=JSON.parse(await readFile('theater-data/theaters-master.json','utf8'));
+const currentIds=new Set(catalog.map(t=>t.id));
+if(catalog.some(t=>t.operationStatus==='closed')||data.theaters.some(t=>!currentIds.has(t.id)||t.operationStatus==='closed')){
+  throw Error('Remove retired venues from the public catalog and refresh the snapshot before publishing');
+}
 const base=new URL(process.env.SITE_URL || 'https://kdkrkwhr.github.io/drive-in-korea/');
 if(base.protocol!=='https:')throw Error('SITE_URL must use HTTPS');
 base.pathname=base.pathname.replace(/\/?$/,'/');base.search='';base.hash='';

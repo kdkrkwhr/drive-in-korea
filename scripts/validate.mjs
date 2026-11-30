@@ -6,6 +6,7 @@ const stamp = v=>typeof v==='string' && /(?:Z|[+-]\d\d:\d\d)$/.test(v) && !isNaN
 const optionalText=v=>v===null || (typeof v==='string' && v.trim().length>0);
 function validateMaster(t) {
   assert.equal(t.operationStatus,t.closureType==='longTermSuspension'?'closed':t.operation,'operationStatus');
+  if(t.kobisUrl)assert(/^https:\/\/www\.kobis\.or\.kr\/kobis\/business\/mast\/thea\/findTheaterSchedule\.do\?wideareaCd=\d{7}&basareaCd=\d{9}(?:&theaCd=\d{6})?$/.test(t.kobisUrl),'kobisUrl');
   assert(t.fmFrequency===null || /^\d{2,3}\.\dMHz$/.test(t.fmFrequency) && parseFloat(t.fmFrequency)>=76 && parseFloat(t.fmFrequency)<=108,'fmFrequency');
   assert(t.capacity===null || Number.isInteger(t.capacity) && t.capacity>0,'capacity');
   for(const k of ['price','seatTip'])assert(optionalText(t[k]),k);
@@ -38,7 +39,13 @@ export function validate(data){
       assert(Number.isFinite(a.lat) && a.lat>=32 && a.lat<=39 && Number.isFinite(a.lon) && a.lon>=124 && a.lon<=132);
     }
     const s=t.schedule;assert(date(s.date)&&Object.hasOwn(labels.schedule,s.status));assert(Array.isArray(s.shows));
-    if(s.reason)assert(['noSource','sourceError','imageNotice','undatedProgram','noDatedProgram'].includes(s.reason));
+    if(s.reason)assert(['noSource','sourceError','imageNotice','undatedProgram','noDatedProgram','noDirectoryMatch'].includes(s.reason));
+    if(s.kobis){
+      const k=s.kobis;
+      assert(k.directory===t.kobisUrl&&url(k.url)&&['listed','empty','unlisted','error'].includes(k.status));
+      assert(k.checkedAt===null?k.status==='error':stamp(k.checkedAt));
+      assert(Array.isArray(k.shows)&&k.shows.every(validRow)&&(k.shows.length>0)===(k.status==='listed'));
+    }
     for(const k of ['noticeUrl','evidenceUrl'])if(s[k])assert(url(s[k]));
     if(s.listedShows)assert(s.status==='unavailable'&&stamp(s.checkedAt)&&url(s.source)&&Array.isArray(s.listedShows)&&s.listedShows.every(validRow));
     assert(s.checkedAt==null||stamp(s.checkedAt));assert(s.source==null||url(s.source));

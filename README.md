@@ -6,7 +6,7 @@
 
 ‘전체 표 보기’에서 시간표·요금·입장 조건·저녁 날씨를 비교하고, 극장명을 누르면 지도에서 해당 극장이 열립니다. 한글 UI에는 사이트가 직접 제공하는 Pretendard 1.3.9의 공식 웹 서브셋을 사용합니다. [서체 라이선스](assets/fonts/Pretendard-LICENSE.txt)
 
-기본 지도는 휴업·폐업을 제외합니다. 상세 필터에서 다시 포함할 수 있습니다. 오늘 회차가 확인된 극장을 포함하는 숫자 핀에는 녹색 표시가 붙고 접근성 이름에는 확인 수가 포함됩니다. 숫자 핀을 열면 같은 위치의 극장도 이름으로 고를 수 있습니다. 상세를 닫거나 뒤로가기를 누르면 원래 지도 범위와 목록으로 복귀합니다.
+오늘 회차가 확인된 극장을 포함하는 숫자 핀에는 녹색 표시가 붙고 접근성 이름에는 확인 수가 포함됩니다. 숫자 핀을 열면 같은 위치의 극장도 이름으로 고를 수 있습니다. 상세를 닫거나 뒤로가기를 누르면 원래 지도 범위와 목록으로 복귀합니다.
 
 회차는 한국 시각을 기준으로 이미 시작한 회차를 건너뜁니다. 좌석이나 입장 가능 여부는 운영사에서 확인합니다. 상세의 고정 버튼은 네이버지도 웹과 극장별 예매·홈페이지로 연결합니다. 광주는 운영사가 확인한 주차장 이름, 나머지 극장은 등록 주소로 네이버지도를 엽니다.
 
@@ -19,13 +19,13 @@ Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 
 ## 출처와 갱신
 
 - 영구 데이터 원본은 [theaters-master.json](theater-data/theaters-master.json)입니다. 각 극장의 `licenseRecords`에는 지자체 코드와 관리번호, 사업장명, 주소, 인허가 상태와 수정일이 있습니다. 운영사의 최근 편성·영업 안내를 별도로 확인하고 `checked`, `statusNote`, `source`, `references`에 검수 근거를 남깁니다. 인허가만 확인된 극장은 지도에서 ‘확인 필요’로 표시합니다. [영화상영관 원자료](https://file.localdata.go.kr/file/movie_theaters/info) · [영화상영업 원자료](https://file.localdata.go.kr/file/film_screenings/info)
-- `operationStatus`는 영업 확인(open), 운영 확인 필요(unknown), 휴업(paused), 폐업·장기휴업(closed)입니다. 장기휴관은 `closureType: longTermSuspension`으로 구분하며 기존 지도 필드 `operation`에는 paused를 써서 방문자에게 ‘휴업’으로 표시합니다.
+- 공개 목록에는 운영 중이거나 운영 여부 확인이 필요한 극장을 싣습니다. 영업 종료·폐관·장기휴관이 확인되면 마스터, 공개 스냅숏과 극장 페이지에서 삭제합니다.
 - `fmFrequency`는 공지된 고정 MHz, `radio`는 입장권·당일 안내 등 청취 방법입니다. `capacity`는 차량 대수, `seatTip`은 입장·주차 안내, `facilities`는 매점(snacks)·배달 수령(delivery)·화장실(restrooms)입니다. 확인할 수 없는 값은 null입니다. `bookingUrl`에는 실제 예매처 또는 운영사 홈페이지가 들어갑니다.
 - 스냅숏 v2의 각 회차는 `rating`(국내 관람등급), `runtime`(분), `posterUrl`(HTTPS 주소)을 가집니다. 매일 극장 편성표를 읽은 뒤 영화진흥위원회의 공개 영화 목록에서 제목을 대조합니다. 동명작은 극장 자료에 나온 개봉일이 한 작품과 일치할 때만 연결합니다. KOBIS 상세를 확인한 회차에는 영화별 출처를 `metadataSource`에 저장합니다. 조회 실패 시 극장 자료와 당일 같은 회차에서 이미 확인한 정보를 사용하며, 확인할 수 없는 항목은 null로 둡니다. [KOBIS 영화정보검색](https://www.kobis.or.kr/kobis/business/mast/mvie/searchMovieList.do)
 - 운영사가 연도를 생략한 장흥 주간표와 외부 영화 상세의 작품 동일성은 [기간이 지정된 검수 기록](theater-data/verified-notices.json)으로 확인합니다. 과거 v1 아카이브도 읽을 수 있습니다.
-- 개장·휴업 상태는 운영사 공지로 별도 확인합니다. [광주자동차극장](https://gwangjudit.co.kr/movies), [자유로자동차극장](https://www.carmovie.co.kr/screening-information), [용봉산자동차극장](https://cinecar.com/info), [CGV 영도](https://cgv.co.kr/cnm/bzplcCgv/0367001), [함평군 엑스포공원](https://www.hampyeong.go.kr/expopark/)
-- `npm run refresh`는 극장의 원문 HTML 또는 시간표 JSON을 `work/YYYY-MM-DD/`에 보관합니다. CGV 드라이브 인 용인크랙사이드는 영화진흥위원회 상영스케줄의 극장 코드 `002294`와 한국시간 관람일로 조회하며, 회차에 실린 영화 코드로 작품 정보를 연결합니다. 오송·울산은 예매처의 극장 코드와 상영일, 평택호·자유로는 현재 편성과 요일, 강릉은 주간표의 날짜 범위와 작품 개봉일을 대조합니다. 광주·용봉산·장흥의 날짜별 공지와 구조화된 상영 이벤트도 수집합니다. 자유 형식 공지는 로컬 Codex가 반환한 날짜·영화명·시간을 원문과 대조합니다.
-- 제주의 이미지 공지는 날짜·요일, 회차 행, 운영사가 게시한 상영작명이 일치할 때 표시합니다. 변경된 이미지를 자동으로 읽으려면 self-hosted 러너의 PATH에 Tesseract와 한국어·영어 언어 파일이 필요합니다. 판독할 수 없으면 날짜별 공지를 연결합니다. 포천·대전처럼 적용일이 없는 공식 시간표는 상세 화면에 참고용으로 표시합니다. 오늘 상영 필터와 전체 비교표는 한국시간 관람일이 확인된 회차만 집계합니다. 비교표는 `?view=table`로 열 수 있으며 지도와 검색 조건을 공유합니다.
+- 개장·휴업 상태는 운영사 공지로 별도 확인합니다. [광주자동차극장](https://gwangjudit.co.kr/movies), [자유로자동차극장](https://www.carmovie.co.kr/screening-information), [용봉산자동차극장](https://cinecar.com/info), [CGV 영도](https://cgv.co.kr/cnm/bzplcCgv/0367001)
+- `npm run refresh`는 극장의 원문 HTML 또는 시간표 JSON을 `work/YYYY-MM-DD/`에 보관합니다. 등록 극장마다 한국시간 관람일의 영화진흥위원회 지점 편성을 조회합니다. 지점 코드가 없는 곳은 매일 시군구 목록에서 극장명과 등록 상호를 대조합니다. 운영사와 통합전산망 회차가 충돌하면 해당 작품의 운영사 시간을 우선합니다. 통합전산망에만 있는 영화와 일치하는 편성의 추가 회차를 보완하고 회차에 실린 영화 코드로 작품 정보를 연결합니다. 오송·울산은 예매처의 극장 코드와 상영일, 평택호·자유로는 현재 편성과 요일, 강릉은 주간표의 날짜 범위와 작품 개봉일을 대조합니다. 광주·용봉산·장흥의 날짜별 공지와 구조화된 상영 이벤트도 수집합니다. 자유 형식 공지는 로컬 Codex가 반환한 날짜·영화명·시간을 원문과 대조합니다.
+- 제주의 이미지 공지는 날짜·요일, 회차 행, 운영사가 게시한 상영작명이 일치할 때 표시합니다. 변경된 이미지를 자동으로 읽으려면 self-hosted 러너의 PATH에 Tesseract와 한국어·영어 언어 파일이 필요합니다. 판독할 수 없으면 날짜별 공지를 연결합니다. 포천처럼 적용일이 없는 공식 시간표는 상세 화면에 참고용으로 표시합니다. 오늘 상영 필터와 전체 비교표는 한국시간 관람일이 확인된 회차만 집계합니다. 비교표는 `?view=table`로 열 수 있으며 지도와 검색 조건을 공유합니다.
 - 표시 가능한 일일 상태는 상영 확인, 상영 없음, 미공지, 확인 필요입니다. KST 날짜가 달라지면 현재 목록에서 회차가 만료됩니다. 자바스크립트가 꺼진 정적 HTML에서는 주소·입장 조건과 공식 확인 링크를 제공합니다. 날짜별 정보는 관람일 확인 후 표시합니다. 같은 날 재수집 실패 시 기존 확인 시각과 재확인 실패를 표시합니다. 검증된 결과는 `latest.json`과 날짜별 `archive/`에 함께 커밋합니다.
 - 기상청 단기예보를 극장 격자에서 수집합니다. 발표 시각과 당일 19시부터 다음 날 0시까지의 기온·강수확률을 저장합니다. 기상청 키 또는 응답이 없으면 MET Norway의 공개 Locationforecast로 당일 기온과 향후 한 시간 강수량을 보완합니다. 각 자료에 제공기관과 발표 시각을 표시하며 두 공급원이 모두 실패하면 날씨누리 링크를 제공합니다. [MET Norway Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation) · [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) [기상청 단기예보](https://www.data.go.kr/data/15084084/openapi.do)
 - 네이버 지도를 불러올 수 없을 때 사용하는 전국 위치도의 해안선은 Natural Earth 1:50m 공공 도메인 자료입니다. [Natural Earth](https://www.naturalearthdata.com/about/terms-of-use/)
