@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-11-30T06:44:13.480Z",
+  "updatedAt": "2026-11-30T06:48:14.445Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -54,7 +54,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://gwangjudit.co.kr/movies",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "폭설",
@@ -94,7 +94,7 @@
           "date": "2026-11-30",
           "status": "confirmed",
           "source": "https://gwangjudit.co.kr/movies",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -126,7 +126,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
           "status": "listed",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -256,7 +256,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://carmovie.co.kr/screening-information",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "폭설",
@@ -279,7 +279,7 @@
           "date": "2026-11-30",
           "status": "confirmed",
           "source": "https://carmovie.co.kr/screening-information",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -303,7 +303,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600222&theaCd=002149",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600222&theaCd=002149",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -402,7 +402,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://cinecar.com/now-showing",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "슬픈 열대",
@@ -425,7 +425,7 @@
           "date": "2026-11-30",
           "status": "confirmed",
           "source": "https://cinecar.com/now-showing",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "슬픈 열대",
@@ -449,7 +449,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600515&theaCd=005034",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600515&theaCd=005034",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -545,7 +545,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600218&theaCd=002294",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "폭설",
@@ -654,7 +654,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601113&theaCd=011077",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "폭설",
@@ -676,7 +676,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601113&theaCd=011077",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601113&theaCd=011077",
           "status": "listed",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -792,7 +792,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "슬픈열대",
@@ -847,7 +847,7 @@
           "date": "2026-11-30",
           "status": "confirmed",
           "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "슬픈열대",
@@ -903,7 +903,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
           "status": "listed",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "슬픈 열대",
@@ -1038,7 +1038,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "스틸레이",
@@ -1081,6 +1081,7 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20257409"
           }
         ],
+        "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z",
         "operator": {
           "date": "2026-11-30",
           "status": "unavailable",
@@ -1117,13 +1118,14 @@
               "posterUrl": null
             }
           ],
-          "reason": "undatedProgram"
+          "reason": "undatedProgram",
+          "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z"
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
           "status": "listed",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -1270,6 +1272,7 @@
           }
         ],
         "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130",
+        "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z",
         "operator": {
           "date": "2026-11-30",
           "status": "confirmed",
@@ -1291,13 +1294,14 @@
               "posterUrl": "https://images.bigbrothers.co.kr/dev/movie/poster/x000661_12_p1.jpg"
             }
           ],
-          "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130"
+          "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00034&searchDate=20261130",
+          "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z"
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105014&basareaCd=010601403&theaCd=014012",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105014&basareaCd=010601403&theaCd=014012",
           "status": "listed",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -1434,6 +1438,7 @@
           }
         ],
         "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083",
+        "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z",
         "operator": {
           "date": "2026-11-30",
           "status": "confirmed",
@@ -1465,13 +1470,14 @@
               "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
             }
           ],
-          "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083"
+          "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3083",
+          "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z"
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -1572,7 +1578,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "폭설",
@@ -1627,7 +1633,7 @@
           "date": "2026-11-30",
           "status": "confirmed",
           "source": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -1683,7 +1689,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105003&basareaCd=010600301&theaCd=003209",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105003&basareaCd=010600301&theaCd=003209",
           "status": "listed",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -1809,7 +1815,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105009&basareaCd=010600922",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -1823,7 +1829,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105009&basareaCd=010600922",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105009&basareaCd=010600922",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -1922,7 +1928,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601116",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -1936,7 +1942,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601116",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601116",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2031,7 +2037,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105012&basareaCd=010601208",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -2045,7 +2051,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105012&basareaCd=010601208",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105012&basareaCd=010601208",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2147,14 +2153,14 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://choicinema.kr/",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDatedProgram",
         "operator": {
           "date": "2026-11-30",
           "status": "unavailable",
           "source": "https://choicinema.kr/",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [],
           "reason": "noDatedProgram"
         },
@@ -2162,7 +2168,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105017&basareaCd=010600511&theaCd=017042",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105017&basareaCd=010600511&theaCd=017042",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2263,7 +2269,7 @@
         "date": "2026-11-30",
         "status": "confirmed",
         "source": "https://www.pyeongtaekdrivein.com/now-showing.html",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [
           {
             "title": "폭설",
@@ -2287,7 +2293,7 @@
           "date": "2026-11-30",
           "status": "confirmed",
           "source": "https://www.pyeongtaekdrivein.com/now-showing.html",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [
             {
               "title": "폭설",
@@ -2312,7 +2318,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600223&theaCd=002140",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600223&theaCd=002140",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2407,7 +2413,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600218&theaCd=002241",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDatedProgram",
         "operator": {
@@ -2421,7 +2427,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600218&theaCd=002241",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600218&theaCd=002241",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2516,7 +2522,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600231&theaCd=002154",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDatedProgram",
         "operator": {
@@ -2530,7 +2536,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600231&theaCd=002154",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600231&theaCd=002154",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2650,6 +2656,7 @@
           }
         ],
         "reason": "undatedProgram",
+        "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z",
         "operator": {
           "date": "2026-11-30",
           "status": "unavailable",
@@ -2672,13 +2679,14 @@
               "posterUrl": null
             }
           ],
-          "reason": "undatedProgram"
+          "reason": "undatedProgram",
+          "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z"
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600231&theaCd=002248",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600231&theaCd=002248",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2773,7 +2781,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600226",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -2787,7 +2795,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600226",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600226",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -2908,6 +2916,7 @@
           }
         ],
         "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130",
+        "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z",
         "operator": {
           "date": "2026-11-30",
           "status": "confirmed",
@@ -2929,13 +2938,14 @@
               "posterUrl": "https://images.bigbrothers.co.kr/dev/movie/poster/x000662_14_p1.jpg"
             }
           ],
-          "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130"
+          "evidenceUrl": "https://frontapi.bigbrothers.co.kr/api/cinema/booking/showtime-dates?cinemaCode=00033&searchDate=20261130",
+          "lastAttemptFailedAt": "2026-11-30T06:48:14.445Z"
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600402",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600402",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -3030,7 +3040,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600505",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -3044,7 +3054,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600505",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600505",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -3139,7 +3149,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105007&basareaCd=010600714",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -3153,7 +3163,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105007&basareaCd=010600714",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105007&basareaCd=010600714",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -3248,7 +3258,7 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601001",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDirectoryMatch",
         "operator": {
@@ -3262,7 +3272,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601001",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601001",
           "status": "unlisted",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
@@ -3363,14 +3373,14 @@
         "date": "2026-11-30",
         "status": "unavailable",
         "source": "https://jucc.moonhwain.net/reservation/01.html",
-        "checkedAt": "2026-11-30T06:44:13.480Z",
+        "checkedAt": "2026-11-30T06:48:14.445Z",
         "shows": [],
         "reason": "noDatedProgram",
         "operator": {
           "date": "2026-11-30",
           "status": "unavailable",
           "source": "https://jucc.moonhwain.net/reservation/01.html",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": [],
           "reason": "noDatedProgram"
         },
@@ -3378,7 +3388,7 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600401&theaCd=004052",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600401&theaCd=004052",
           "status": "empty",
-          "checkedAt": "2026-11-30T06:44:13.480Z",
+          "checkedAt": "2026-11-30T06:48:14.445Z",
           "shows": []
         }
       },
