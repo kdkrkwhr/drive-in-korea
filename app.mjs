@@ -242,7 +242,7 @@ function render({clockOnly=false}={}){
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
   const scroll=listScroller().scrollTop,focus=list.contains(document.activeElement)?document.activeElement.closest('[data-id]')?.dataset.id:null;
-  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date?'week/?date='+day:'',values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
+  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date,values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
   if(focus)list.querySelector('[data-id="'+CSS.escape(focus)+'"]')?.focus({preventScroll:true});
   $('#count').textContent=visible.length+'곳';$('#dock-count').textContent=visible.length+'곳';
   if(comparison.open){

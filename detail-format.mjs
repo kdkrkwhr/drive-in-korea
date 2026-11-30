@@ -71,7 +71,11 @@ export function miniTags(t) {
     {yes:'외부음식OK',conditional:'반입조건부',no:'음식반입불가'}[t.food]].filter(Boolean);
   return tags.map(text=>'<span>#'+e(text)+'</span>').join('');
 }
-export function card(t,info,dateQuery='',program=null) {
+export function theaterPath(id,day,today=koreaDay()) {
+  const path='./theaters/'+encodeURIComponent(id)+'/';
+  return day && day!==today && weekDays(today).includes(day) ? path+'week/?date='+encodeURIComponent(day) : path;
+}
+export function card(t,info,day='',program=null) {
   const street=t.address.split(/\s+/).slice(2).join(' ')||t.address;
   const channel=t.fmFrequency?'FM '+t.fmFrequency:(t.radio?.includes('입장권')?'FM 입장권 안내':null);
   const meta=[street,channel].filter(Boolean).join(' · ');
@@ -79,7 +83,7 @@ export function card(t,info,dateQuery='',program=null) {
   const next=program?program.next:info.next;
   const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
   const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(program?'검색한 영화':info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(next.title)+'</span></p>':'<p class="card-meta">'+e(program?program.title+' · 남은 회차 없음':info.summary)+'</p>';
-  return `<a class="card" href="./theaters/${e(t.id)}/${e(dateQuery)}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
+  return `<a class="card" href="${e(theaterPath(t.id,day))}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
     ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }
@@ -99,10 +103,7 @@ export async function copyAddress(button) {
 let toastTimer;
 export async function shareTheater(button,name,day=koreaDay()) {
   const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
-  const dated=day!==koreaDay() && weekDays().includes(day);
-  const target=new URL('theaters/'+encodeURIComponent(button.dataset.share)+(dated?'/week/':'/'),base);
-  if(dated)target.searchParams.set('date',day);
-  const url=target.href;
+  const url=new URL(theaterPath(button.dataset.share,day),base).href;
   if(typeof navigator.share==='function' && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0)){
     try {await navigator.share({title:name+' | 드라이브인 코리아',url});return;} catch { /* If the sheet closes without sharing, copy the link. */ }
   }

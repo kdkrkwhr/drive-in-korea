@@ -274,6 +274,9 @@ try {
   const futureUrl=new URL(await journey.evaluate(()=>window.futureShare));
   assert(futureUrl.pathname.endsWith('/theaters/gwangju/week/'));
   assert.equal(futureUrl.searchParams.get('date'),'2026-12-02');
+  const footerHref=await journey.getByRole('link',{name:'극장 고유 주소'}).getAttribute('href');
+  const canonical=await journey.locator('link[rel="canonical"]').getAttribute('href');
+  assert.equal(new URL(footerHref,canonical).href,futureUrl.href);
   await journey.goto(addr+'/theaters/gwangju/week/'+futureUrl.search);
   await journey.locator('#detail[open]').waitFor();
   assert.equal(await journey.locator('#detail-day').inputValue(),'2026-12-02');
