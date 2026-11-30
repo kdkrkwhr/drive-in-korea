@@ -1,5 +1,5 @@
-import {koreaDay, visitInfo} from './model.mjs?v=f6eaa929a69e';
-import {naverKey} from './runtime-config.mjs?v=f6eaa929a69e';
+import {koreaDay, visitInfo} from './model.mjs?v=1c4c41ac6a3a';
+import {naverKey} from './runtime-config.mjs?v=1c4c41ac6a3a';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap){
@@ -22,10 +22,13 @@ export async function setupMap(select,sheetLayout,onMapTap){
   const layer=document.querySelector('#layer');
   function viewport(){
     const w=pins.clientWidth,h=pins.clientHeight,mobile=sheetLayout.matches;
-    const left=mobile?16:sheet.getBoundingClientRect().right+20;
+    const insets=mobile?getComputedStyle(sheet):null;
+    const safeLeft=parseFloat(insets?.getPropertyValue('--safe-left'))||0;
+    const safeRight=parseFloat(insets?.getPropertyValue('--safe-right'))||0;
+    const left=mobile?16+safeLeft:sheet.getBoundingClientRect().right+20;
     const small=mobile && w<=370 && h<=650;
     const expanded=mobile && sheet.dataset.sheet==='expanded';
-    const right=expanded?16:small?105:mobile?61:72,top=expanded?12:mobile?(h<=460?80:56):38;
+    const right=(expanded?16:small?105:mobile?61:72)+safeRight,top=expanded?12:mobile?(h<=460?80:56):38;
     const bottom=mobile?Math.min(sheet.offsetHeight+(expanded?8:22),h-top-40):36;
     return {left,right,top,bottom,w:Math.max(40,w-left-right),h:Math.max(40,h-top-bottom)};
   }
@@ -268,7 +271,14 @@ export async function setupMap(select,sheetLayout,onMapTap){
         layer.disabled=!native.setMapTypeId;
         el.hidden=true;label.textContent='네이버 지도';credit.hidden=true;
         for(const event of ['bounds_changed','idle','zoom_changed'])n.Event.addListener(native,event,drawSoon);
-        for(const event of ['tap','click'])n.Event.addListener(native,event,tapMap);
+        // One touch can generate both SDK events. Each physical tap may move the sheet just once.
+        let lastGesture=null;
+        host.addEventListener('pointerdown',()=>{lastGesture=null;},{capture:true,passive:true});
+        for(const type of ['tap','click'])n.Event.addListener(native,type,()=>{
+          const now=performance.now();
+          if(lastGesture&&type!==lastGesture.type&&now-lastGesture.time<500)return;
+          lastGesture={type,time:now};tapMap();
+        });
         reframe();drawSoon();
       }catch{fallback();}
     }
