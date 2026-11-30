@@ -69,8 +69,10 @@ try {
       class TestMap {
         constructor(host,options){
           this.updateBy(options.center,options.zoom);
-          window.releaseTile=()=>{
-            const image=new Image(256,256);host.append(image);
+          window.releaseTile=partial=>{
+            const image=new Image(256,256);image.dataset.tile=partial?'edge':'full';
+            image.style.cssText=partial?'position:absolute;left:calc(100% - 20px);top:0':'position:absolute;inset:0;width:100%;height:100%';
+            host.append(image);
             image.src='data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256"><rect width="256" height="256" fill="green"/></svg>');
           };
         }
@@ -85,10 +87,16 @@ try {
   await sdkPage.goto(addr);
   await sdkPage.waitForFunction(()=>typeof window.releaseTile==='function');
   assert(await sdkPage.locator('#atlasmap').isVisible());
+  assert.equal(await sdkPage.locator('#navermap').evaluate(el=>getComputedStyle(el).opacity),'0');
+  await sdkPage.evaluate(()=>window.releaseTile(true));
+  await sdkPage.waitForFunction(()=>document.querySelector('[data-tile=edge]')?.naturalWidth===256);
+  await sdkPage.evaluate(()=>window.mapEvents.tilesloaded());
+  assert(await sdkPage.locator('#atlasmap').isVisible());
   await sdkPage.evaluate(()=>window.releaseTile());
   await sdkPage.waitForFunction(() => document.querySelector('#map-label').textContent === '네이버 지도');
   await sdkPage.locator('.map-legend summary').click();
   await sdkPage.locator('#map-background').click();assert(await sdkPage.locator('#atlasmap').isVisible());
+  assert.equal(await sdkPage.locator('#navermap').evaluate(el=>getComputedStyle(el).opacity),'0');
   await sdkPage.locator('#map-background').click();assert.equal(await sdkPage.locator('#map-label').textContent(),'네이버 지도');
   await sdkPage.locator('.map-legend summary').click();
   assert(await sdkPage.locator('#navermap').isVisible());
@@ -131,6 +139,10 @@ try {
   await sdkPage.locator('#dismiss-peek').click();
   assert.equal(await sdkPage.locator('#panel').getAttribute('data-sheet'),'compact');
   assert(!new URL(sdkPage.url()).searchParams.has('venue'));
+  await sdkPage.evaluate(()=>{document.querySelector('[data-tile=full]').remove();window.mapEvents.idle();});
+  await sdkPage.locator('#atlasmap').waitFor({state:'visible',timeout:8000});
+  await sdkPage.evaluate(()=>window.releaseTile());
+  await sdkPage.waitForFunction(()=>document.querySelector('#map-label').textContent==='네이버 지도');
   await sdkPage.evaluate(() => window.navermap_authFailure());
   await sdkPage.locator('.pin').first().waitFor();
   assert(await sdkPage.locator('#atlasmap').isVisible());

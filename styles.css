@@ -17,6 +17,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 #map { position:fixed; inset:0; width:100vw; height:100vh; height:100dvh; z-index:1; overflow:hidden; background:#deebee; }
 #map-frame { position:absolute; inset:0; }
 #navermap,#atlasmap,#pins,#atlasmap canvas { position:absolute; inset:0; width:100%; height:100%; }
+#navermap[inert] { opacity:0; pointer-events:none; }
 #atlasmap { touch-action:none; } #pins { pointer-events:none; overflow:hidden; z-index:2; }
 .panel { position:fixed; z-index:4; top:16px;left:16px; width:clamp(352px,32vw,420px);height:calc(100dvh - 32px); max-height:calc(100vh - 32px); display:flex; flex-direction:column; overflow:hidden; background:white; border-radius:16px; border:1px solid rgba(216,227,233,.9); box-shadow:0 8px 30px rgba(15,23,42,.12); }
 .map-note { grid-column:1/-1; flex:none; display:flex; align-items:center; gap:6px; margin:4px 12px; padding:0 6px 0 10px; border-radius:8px; color:#234c47; background:#e9f4ef; font-size:13px; }

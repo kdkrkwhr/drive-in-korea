@@ -333,13 +333,21 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const credit=document.querySelector('#map-credit');
     const background=document.querySelector('#map-background');
     let denied=false,provider=null,preferRegional=false,coverageTimer;
-    function visibleTiles(){
-      const viewport=host.getBoundingClientRect();
-      return [...host.querySelectorAll('img')].filter(image=>{
-        if(!image.complete||image.naturalWidth<128||image.naturalHeight<128)return false;
-        const tile=image.getBoundingClientRect();
-        return tile.right>viewport.left&&tile.left<viewport.right&&tile.bottom>viewport.top&&tile.top<viewport.bottom;
-      });
+    function tilesCoverMap(){
+      const hostBox=host.getBoundingClientRect(),area=viewport();
+      const left=hostBox.left+area.left,top=hostBox.top+area.top;
+      const width=Math.min(area.w,hostBox.right-left),height=Math.min(area.h,hostBox.bottom-top);
+      if(width<=0||height<=0)return false;
+      const tiles=[...host.querySelectorAll('img')].filter(image=>image.complete&&image.naturalWidth>=128&&image.naturalHeight>=128)
+        .map(image=>image.getBoundingClientRect());
+      const covered=(x,y)=>tiles.some(tile=>x>=tile.left&&x<tile.right&&y>=tile.top&&y<tile.bottom);
+      if(!covered(left+width/2,top+height/2))return false;
+      // Sample the exposed map, so duplicate label layers and offscreen edge tiles cannot inflate coverage.
+      let count=0;
+      for(let row=0;row<5;row++)for(let col=0;col<5;col++){
+        if(covered(left+(col+.5)*width/5,top+(row+.5)*height/5))count++;
+      }
+      return count>=15;
     }
     function showRegional(){
       const center=native&&visibleNativeCenter();
@@ -354,7 +362,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }else drawSoon();
     }
     function showTiles(){
-      if(denied||preferRegional||native||!provider||!visibleTiles().length)return;
+      if(denied||preferRegional||native||!provider||!tilesCoverMap())return;
       const scale=geometry().scale;
       native=provider;host.inert=false;el.hidden=true;credit.hidden=true;label.textContent='네이버 지도';
       background.textContent='기본 위치도 보기';layer.disabled=!native.setMapTypeId;
@@ -369,7 +377,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     }
     function checkCoverage(){
       clearTimeout(coverageTimer);
-      if(native)coverageTimer=setTimeout(()=>{if(native&&!visibleTiles().length)showRegional();},4000);
+      if(native)coverageTimer=setTimeout(()=>{if(native&&!tilesCoverMap())showRegional();},4000);
     }
     background.onclick=()=>{
       if(native){preferRegional=true;showRegional();}
