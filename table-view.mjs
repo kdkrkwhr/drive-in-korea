@@ -1,0 +1,64 @@
+import {activeWeather,currentSchedule,escapeHtml as e,labels} from './model.mjs?v=29b72f0301ee';
+import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=29b72f0301ee';
+
+const rank={confirmed:0,open:1,unknown:2,stopped:3};
+const korean=new Intl.Collator('ko',{numeric:true});
+
+function program(t,info,day) {
+  const {shows,status}=currentSchedule(t,day);
+  if(!shows.length) {
+    const text=info.kind==='stopped'?info.status:status==='none'?'오늘 상영 없음':'극장 문의';
+    return '<span class="compare-muted">'+e(text)+'</span>';
+  }
+  return '<ol class="compare-program">'+[...shows].sort((a,b)=>a.time.localeCompare(b.time)).map(row=>
+    '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+'</span></li>'
+  ).join('')+'</ol>';
+}
+
+function forecast(t,day) {
+  const hours=activeWeather(t,day);
+  const temps=hours.map(h=>h.temp).filter(Number.isFinite);
+  if(!temps.length)return '<span class="compare-muted">예보 미확인</span>';
+  const min=Math.min(...temps),max=Math.max(...temps);
+  const temperature=(min===max?min:min+'–'+max)+'°C';
+  const probability=hours.map(h=>h.pop).filter(Number.isFinite);
+  const rain=hours.map(h=>h.precip).filter(Number.isFinite);
+  let precipitation='강수 정보 미확인';
+  if(probability.length)precipitation='강수확률 최대 '+Math.max(...probability)+'%';
+  else if(rain.length)precipitation='시간당 최대 '+Math.max(...rain)+'㎜';
+  return '<b>'+e(temperature)+'</b><small>'+e(precipitation)+'</small>';
+}
+
+function entryValues(t) {
+  return [['car',labels.suv[t.suv]],['ticket',labels.booking[t.booking]],['cup',labels.food[t.food]]]
+    .map(([symbol,label])=>'<span>'+icon(symbol)+e(label)+'</span>').join('');
+}
+
+function priceText(price) {
+  if(!price)return '<span class="compare-muted">요금 문의</span>';
+  const [base,...notes]=price.split(/ · |\.\s+/);
+  return '<b>'+e(base)+'</b>'+(notes.length?'<small>'+e(notes.join(' · '))+'</small>':'');
+}
+
+export function comparisonRows(visible,info,day,sort,search='') {
+  const sorted=[...visible].sort((a,b)=>{
+    const group=sort==='region'?korean.compare(a.region,b.region):sort==='name'?0:rank[info.get(a.id).kind]-rank[info.get(b.id).kind];
+    return group||korean.compare(a.name,b.name);
+  });
+  const params=new URLSearchParams(search);
+  params.delete('view');
+  return sorted.map(t=>{
+    const state=info.get(t.id),{map,url,label}=venueLinks(t);
+    const location=t.city.startsWith(t.region+' ')?t.city:t.region+' · '+t.city;
+    params.set('venue',t.id);
+    return '<tr role="row" data-venue="'+e(t.id)+'">'+
+      '<th role="rowheader" scope="row" class="compare-venue"><a data-open-venue href="?'+e(params.toString())+'">'+e(t.name)+'</a><small>'+e(location)+'</small></th>'+
+      '<td role="cell" class="compare-state">'+statusBadge(t,state)+'</td>'+
+      '<td role="cell" class="compare-shows"><span class="mobile-label">오늘의 상영시간표</span>'+program(t,state,day)+'</td>'+
+      '<td role="cell" class="compare-price"><span class="mobile-label">관람 요금</span>'+priceText(t.price)+'</td>'+
+      '<td role="cell" class="compare-entry"><span class="mobile-label">입장 조건</span><div>'+entryValues(t)+'</div></td>'+
+      '<td role="cell" class="compare-weather"><span class="mobile-label">저녁 날씨 <span class="compare-period">19–24시</span></span>'+forecast(t,day)+'</td>'+
+      '<td role="cell" class="compare-actions"><a href="'+e(map)+'" target="_blank" rel="noreferrer">네이버지도'+icon('external')+'</a>'+
+      (url?'<a class="'+(label==='예매하기'?'book':'')+'" href="'+e(url)+'"'+(url.startsWith('tel:')?'':' target="_blank" rel="noreferrer"')+'>'+e(label)+'</a>':'')+'</td></tr>';
+  }).join('');
+}
