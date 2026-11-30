@@ -137,6 +137,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 #share-toast { position:fixed; z-index:20; bottom:calc(22px + env(safe-area-inset-bottom)); left:50%; transform:translateX(-50%); max-width:calc(100vw - 32px); width:max-content; pointer-events:none; background:#153d33; color:white; box-shadow:0 4px 18px #142b3338; border-radius:12px; font-size:14px; text-align:center; }
 #share-toast:not(:empty) { padding:12px 18px; }
 .copy-status input { width:100%; padding:6px; font:inherit; }
+.copy-status button { min-height:44px; min-width:44px; font-weight:700; text-decoration:underline; }
 .copy-status { display:block; color:var(--green); }.copy-status:not(:empty) { margin-top:4px; }
 .meta { margin-top:6px; }
 .info-box { background:var(--soft); border-radius:12px; border:1px solid var(--line); padding:13px; margin:0 0 12px; }.section-title { justify-content:space-between; }.section-title h3,.policies h3 { font-size:17px; letter-spacing:var(--title-track); }.section-title>span { color:var(--muted); font-size:12px; }
@@ -177,7 +178,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 #date-recovery button { min-height:44px; padding:0 12px; border:1px solid var(--line); border-radius:8px; font-weight:700; }
 #date-recovery #date-today { background:var(--deep); color:white; }
 #date-recovery::backdrop,#guide::backdrop { background:#0f283b55; } #guide header { display:flex; align-items:center; justify-content:space-between; } #guide h2 { font-size:19px; } #guide-close { width:44px;height:44px;font-size:25px; } #sources a { display:block; padding:6px 0; color:var(--green); }.static-index summary { padding:12px 0; font-weight:bold; } .static-index ul { padding-left:18px; }
-#map-shortcuts,#minimize-detail,#dock-session,.compact-program { display:none; }
+#map-shortcuts,#minimize-detail,#dock-session,#dock-remaining,.compact-program { display:none; }
 .no-js { position:fixed; inset:10%; z-index:9; overflow:auto; padding:20px; background:white; }
 .not-found { margin:14vh auto; max-width:400px; padding:24px; }
 .not-found img { border-radius:12px; }
@@ -207,6 +208,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   .panel[data-sheet=compact] { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:8px; padding:12px 12px calc(8px + env(safe-area-inset-bottom)); }
   .panel[data-sheet=compact]::before { content:""; position:absolute; top:5px; left:50%; width:32px; height:4px; border-radius:999px; transform:translateX(-50%); background:#bfcec9; }
   .panel[data-sheet=compact] .handle { min-width:0; height:46px; justify-content:flex-start; padding:0 8px; font-size:16px; }
+  .panel[data-sheet=compact] .handle-copy { gap:1px; text-align:left; }
+  .panel[data-sheet=compact] #dock-remaining { display:block; font-size:12px; line-height:1.25; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .panel[data-sheet=compact]:has(#next-viewing-day:not([hidden])) :is(#dock-count,#sheet-search span) { display:none; }
   .panel[data-sheet=compact] .handle-bar { display:none; }
   .panel[data-sheet=compact] #dock-count { display:inline; font-size:13px; font-variant-numeric:tabular-nums; color:var(--green); }
   .panel[data-sheet=compact] #browse,.panel[data-sheet=peek] #detail[open] { display:none!important; }
@@ -216,7 +220,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
   #map-shortcuts .ico { width:16px; height:16px; }
   .panel[data-sheet=peek] { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:6px; padding:4px 12px env(safe-area-inset-bottom); }
   .panel[data-sheet=peek] #map-shortcuts { display:flex; }
-  .panel[data-sheet=peek] :is(#sheet-search span,#sheet-table) { display:none; }
+  .panel[data-sheet=peek] :is(#sheet-search span,#sheet-table,#next-viewing-day) { display:none; }
   .panel[data-sheet=peek] .handle { min-height:52px; }
   .handle-copy { display:grid; min-width:0; }
   .panel[data-sheet=peek] .handle-copy { text-align:left; }

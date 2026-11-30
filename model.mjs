@@ -50,6 +50,18 @@ export function scheduleMessage(schedule) {
   return schedule.reason === 'noSource' ? '공개 시간표 출처 미확인' : '극장 문의';
 }
 
+export function startedLabel(row,day,now) {
+  const elapsed=now.getTime()-Date.parse(day+'T'+row.time+':00+09:00');
+  if(elapsed<0)return '';
+  return !row.runtime?'시작됨':elapsed<row.runtime*60000?'상영 중':'상영 종료';
+}
+export function filmSelection(program,day,now) {
+  if(!program)return null;
+  const invitation=program.invitation;
+  const row=invitation?invitation.show:program.next||program.shows.at(-1);
+  return {row,title:invitation?.title||row?.title||program.title,time:invitation?.time||row?.time,
+    status:row?startedLabel(row,day,now):'확인된 회차 없음',shared:Boolean(invitation),hasLater:Boolean(program.next)};
+}
 export function remainingShows(shows,now,day) {
   const koreaTime=new Date(now.getTime()+9*3600000).toISOString();
   const today=koreaTime.slice(0,10),minute=koreaTime.slice(11,16);
@@ -69,7 +81,8 @@ export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   const future=day>koreaDay(now),next=nextShow(schedule.shows,now,day);
   if (isStopped(theater)) return {kind:'stopped', status:labels.operation[theater.operation], summary:'운영 공지를 확인해 주세요.'};
   if (schedule.status === 'confirmed') {
-    return {kind:'confirmed',status:future?'상영 예정':'오늘 상영 확인',future,next,summary:next ? next.time + ' ' + next.title : '오늘 남은 회차 없음'};
+    const simultaneous=next?schedule.shows.filter(row=>row.time===next.time).length:0;
+    return {kind:'confirmed',status:future?'상영 예정':'오늘 상영 확인',future,next,simultaneous,summary:next ? next.time + ' ' + (simultaneous>1?simultaneous+'편 동시 상영':next.title) : '오늘 남은 회차 없음'};
   }
   let summary=scheduleMessage(schedule);
   if(schedule.reason==='undatedProgram' && schedule.listedShows?.length) {
