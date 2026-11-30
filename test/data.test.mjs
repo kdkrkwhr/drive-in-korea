@@ -1,4 +1,6 @@
 import {test} from 'node:test';
+import {createServer} from 'node:http';
+import {publicImageType} from '../scripts/build-sitemap.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays} from '../model.mjs';
@@ -11,6 +13,18 @@ import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisScheduleP
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('social preview accepts a JPEG served as jpg and rejects an HTML error served as an image',async()=>{
+  const server=createServer((req,res)=>{
+    if(req.url==='/poster'){res.writeHead(200,{'content-type':'jpg'});res.end(Buffer.from('ffd8ffe000104a4649460001010000010001','hex'));}
+    else {res.writeHead(200,{'content-type':'image/jpeg'});res.end('<html>not an image</html>');}
+  });
+  await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));
+  try {
+    const origin='http://127.0.0.1:'+server.address().port;
+    assert.equal(await publicImageType(origin+'/poster'),'image/jpeg');
+    assert.equal(await publicImageType(origin+'/error'),null);
+  } finally {await new Promise(resolve=>server.close(resolve));}
+});
 test('KOBIS district lookup requires one exact name, and keeps unrelated cinemas separate',async()=>{
   const url=kobisSchedulePage+'?wideareaCd=0105011&basareaCd=010601116';
   const form={html:'$.post("/kobis/business/mast/thea/findTheaCdList.do?CSRFToken=sample")',headers:new Headers()};

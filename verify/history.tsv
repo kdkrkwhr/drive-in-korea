@@ -295,3 +295,5 @@ ts	id	event	commit	hash	note	result
 2026-11-30T07:56:35Z	comparison	run	ba63f77	55436216e9acf92f	exit 0, 0.3 s	holds
 2026-11-30T07:57:07Z	visit	sync	ba63f77	39ee7c3484250701	Reviewed static share previews, map navigation, time states and comparison layout against the browser and data checks.	holds
 2026-11-30T07:57:07Z	comparison	sync	ba63f77	55436216e9acf92f	Reviewed static share previews, map navigation, time states and comparison layout against the browser and data checks.	holds
+2026-11-30T07:58:26Z	journey	run	c2eb27f	c98e471bb48ac1c0	exit 0, 18 s	holds
+2026-11-30T07:58:52Z	journey	sync	c2eb27f	c98e471bb48ac1c0	Verified that ticket-host JPEG bytes produce poster previews even when the server labels them jpg.	holds
