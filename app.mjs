@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=f9cf22860db8';
-import {facetCount} from './project-search.mjs?v=f9cf22860db8';
-import {details} from './detail-view.mjs?v=f9cf22860db8';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=f9cf22860db8';
-import {observeMinute} from './minute-clock.mjs?v=f9cf22860db8';
-import {setupMap} from './map-engine.mjs?v=f9cf22860db8';
-import {comparisonRows} from './table-view.mjs?v=f9cf22860db8';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=590b50f8904f';
+import {facetCount} from './project-search.mjs?v=590b50f8904f';
+import {details} from './detail-view.mjs?v=590b50f8904f';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=590b50f8904f';
+import {observeMinute} from './minute-clock.mjs?v=590b50f8904f';
+import {setupMap} from './map-engine.mjs?v=590b50f8904f';
+import {comparisonRows} from './table-view.mjs?v=590b50f8904f';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -593,6 +593,7 @@ new ResizeObserver(()=>document.documentElement.style.setProperty('--sheet-size'
 window.addEventListener('popstate',()=>{if(map&&catalogBody!==null)readLocation();});
 async function refreshCatalog(){
   if(!map||catalogBusy)return;
+  if(lastCheck)map.recoverResources();
   catalogBusy=true;lastCheck=Date.now();
   const retry=$('#retry-catalog'),wasRetry=document.activeElement===retry;
   retry.disabled=true;
@@ -654,4 +655,5 @@ observeMinute(()=>{
   if(!document.hidden && map && Date.now()-lastCheck>=5*60000)refreshCatalog();
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden && Date.now()-lastCheck>=30000)refreshCatalog();});
+window.addEventListener('online',refreshCatalog);
 window.addEventListener('pageshow',event=>{if(event.persisted)refreshCatalog();});

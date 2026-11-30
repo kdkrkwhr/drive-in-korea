@@ -77,7 +77,13 @@ export function screeningPath(id,day,time,title){
   return './theaters/'+encodeURIComponent(id)+'/sessions/'+day+'-'+time.replace(':','')+'-'+hash.toString(36)+'/';
 }
 export function screeningSource(schedule,row){
-  if(!row||schedule?.kobis?.status!=='listed')return '';
+  if(!row||!schedule)return '';
+  if(!schedule.kobis){
+    // Older daily snapshots retain the theater timetable URL without per-provider records.
+    const legacy=/^https:\/\/(?:www\.)?kobis\.or\.kr\/kobis\/business\/mast\/thea\/findTheaterSchedule\.do(?:\?|$)/.test(schedule.source||'');
+    return legacy?'영진위 편성':'';
+  }
+  if(schedule.kobis.status!=='listed')return '';
   const same=item=>item.time===row.time&&sameFilm(item.title,row.title);
   if(!schedule.kobis.shows?.some(same)||schedule.operator?.shows?.some(same))return '';
   return schedule.operator?.status==='confirmed'?'영진위 편성 · 극장 공지 미기재':'영진위 편성';
