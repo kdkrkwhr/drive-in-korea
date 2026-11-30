@@ -1,4 +1,4 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource} from './model.mjs';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs';
 import {icon,statusBadge,venueLinks} from './detail-format.mjs';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
@@ -10,15 +10,13 @@ function showList(rows,schedule) {
     return '<li><time>'+e(row.time)+'</time><span>'+e(row.title)+(source?'<small class="compare-source">'+e(source)+'</small>':'')+'</span></li>';
   }).join('')+'</ol>';
 }
-function program(t,info,day,params,now) {
-  const schedule=currentSchedule(t,day);
+function program(schedule,info,film,day,params,now) {
   const dated=schedule.shows.length>0;
   const posted=schedule.reason==='undatedProgram'?schedule.listedShows:[];
   const rows=dated?schedule.shows:posted;
   const note=dated?'':'<span class="compare-muted">'+e(info.kind==='stopped'?info.status:scheduleMessage(schedule))+'</span>';
   if(!rows?.length)return note;
   if(!dated)return note+showList(rows);
-  const film=matchingProgram(t,params.get('q'),schedule,now,day);
   const matching=film?film.shows:rows;
   const primary=params.get('remaining')==='on'?remainingShows(matching,now,day):matching;
   const full=primary.length===rows.length?'':'<details class="all-shows"><summary>전체 '+rows.length+'회 보기</summary>'+showList(rows,schedule)+'</details>';
@@ -56,15 +54,18 @@ export function comparisonRows(visible,info,day,sort,search='',now=new Date()) {
     return group||korean.compare(a.name,b.name);
   });
   const params=new URLSearchParams(search);
-  params.delete('view');
+  for(const key of ['view','venue','time','film'])params.delete(key);
   return sorted.map(t=>{
     const state=info.get(t.id),{map,url,label}=venueLinks(t);
     const location=t.city.startsWith(t.region+' ')?t.city:t.region+' · '+t.city;
-    params.set('venue',t.id);
+    const schedule=currentSchedule(t,day),film=matchingProgram(t,params.get('q'),schedule,now,day);
+    const destination=new URLSearchParams(params);
+    destination.set('venue',t.id);
+    if(film)destination.set('film',filmSelection(film,day,now).title);
     return '<tr role="row" data-venue="'+e(t.id)+'">'+
-      '<th role="rowheader" scope="row" class="compare-venue"><a data-open-venue href="?'+e(params.toString())+'">'+e(t.name)+'</a><small>'+e(location)+'</small></th>'+
+      '<th role="rowheader" scope="row" class="compare-venue"><a data-open-venue href="?'+e(destination.toString())+'">'+e(t.name)+'</a><small>'+e(location)+'</small></th>'+
       '<td role="cell" class="compare-state">'+statusBadge(t,state)+'</td>'+
-      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(t,state,day,params,now)+'</td>'+
+      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(schedule,state,film,day,params,now)+'</td>'+
       '<td role="cell" class="compare-price"><span class="mobile-label">관람 요금</span>'+priceText(t.price)+'</td>'+
       '<td role="cell" class="compare-entry"><span class="mobile-label">입장 조건</span><div>'+entryValues(t)+'</div></td>'+
       '<td role="cell" class="compare-weather"><span class="mobile-label">저녁 날씨 <span class="compare-period">19–24시</span></span>'+forecast(t,day)+'</td>'+

@@ -797,3 +797,33 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:46:48Z	published-program	run	d0761e2	b28d54d83b8fb39f	exit 0, 0.3 s	holds
 2026-11-30T10:46:49Z	comparison	run	d0761e2	c5fc4148679bce91	exit 0, 0.3 s	holds
 2026-11-30T10:46:49Z	journey	sync	d0761e2	cbf14adedfc64102	Mobile map gestures preserve the touched place when zooming by a factor of two, keep the compact strip, and restore the source marker after visiting details.	holds
+2026-11-30T10:50:29Z	state	run	2c1e090	56c61aac96c15e2e	exit 0, 0.2 s	holds
+2026-11-30T10:50:29Z	transitions	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:50:30Z	preconditions	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:50:30Z	postconditions	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:50:30Z	invariants	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:50:30Z	liveness	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:50:30Z	system	run	2c1e090	1df186496e9184b5	exit 0, 0.1 s	holds
+2026-11-30T10:50:30Z	visit	run	2c1e090	6d2343e2fc881a07	exit 0, 0.2 s	holds
+2026-11-30T10:50:30Z	journey	run	2c1e090	d1e0f2af3589daa6	exit 1, 27 s	broken
+2026-11-30T10:50:57Z	refresh	run	2c1e090	c62589a69718182a	exit 0, 0.8 s	holds
+2026-11-30T10:50:58Z	forecast	run	2c1e090	ed47584dff4fe228	exit 0, 0.5 s	holds
+2026-11-30T10:50:59Z	movie-metadata	run	2c1e090	7f4ef09ff9fdb2e0	exit 0, 0.5 s	holds
+2026-11-30T10:50:59Z	published-program	run	2c1e090	b28d54d83b8fb39f	exit 0, 0.4 s	holds
+2026-11-30T10:51:00Z	comparison	run	2c1e090	7f6090f2da6b3b18	exit 0, 0.5 s	holds
+2026-11-30T10:53:41Z	state	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:53:41Z	transitions	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:53:41Z	preconditions	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:53:41Z	postconditions	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:53:41Z	invariants	run	2c1e090	56c61aac96c15e2e	exit 0, 0.2 s	holds
+2026-11-30T10:53:41Z	liveness	run	2c1e090	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:53:41Z	system	run	2c1e090	1df186496e9184b5	exit 0, 0.1 s	holds
+2026-11-30T10:53:42Z	visit	run	2c1e090	6d2343e2fc881a07	exit 0, 0.2 s	holds
+2026-11-30T10:53:42Z	journey	run	2c1e090	31c8ac73b329aa0c	exit 0, 35.1 s	holds
+2026-11-30T10:54:17Z	refresh	run	2c1e090	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:54:17Z	forecast	run	2c1e090	ed47584dff4fe228	exit 0, 0.3 s	holds
+2026-11-30T10:54:18Z	movie-metadata	run	2c1e090	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T10:54:18Z	published-program	run	2c1e090	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:54:18Z	comparison	run	2c1e090	7f6090f2da6b3b18	exit 0, 0.3 s	holds
+2026-11-30T10:54:19Z	journey	sync	2c1e090	31c8ac73b329aa0c	Verified shared films, address and share cancellation after repaint; map history and the originating pin survive a new search; an unrelated cinema starting leaves its open group and focus intact.	holds
+2026-11-30T10:54:19Z	comparison	sync	2c1e090	7f6090f2da6b3b18	Verified shared films, address and share cancellation after repaint; map history and the originating pin survive a new search; an unrelated cinema starting leaves its open group and focus intact.	holds

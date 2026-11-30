@@ -95,7 +95,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const center=projection.fromCoordToOffset(native.getCenter());
     return [surface.clientWidth/2+p.x-center.x,surface.clientHeight/2+p.y-center.y];
   }
-  function clusterMenu(items,key){
+  function clusterMenu(items,key,focusMember=items[0].id){
     closeGroup();groupKey=key;popup.hidden=false;
     const header=document.createElement('div');header.className='cluster-heading';
     const caption=document.createElement('strong');caption.textContent='이 위치의 극장 '+items.length+'곳';
@@ -103,10 +103,32 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     header.append(caption,close);popup.append(header);
     for(const t of items){
       const btn=document.createElement('button');btn.type='button';btn.className='cluster-venue';
+      btn.dataset.member=t.id;
       btn.textContent=t.name+' · '+visitInfo(t,new Date(),day).status;
-      btn.onclick=()=>{closeGroup();select(t,true,key);};popup.append(btn);
+      btn.onclick=()=>{const venue=venues.find(item=>item.id===t.id);closeGroup();if(venue)select(venue,true,key);};popup.append(btn);
     }
-    popup.querySelector('.cluster-venue')?.focus({preventScroll:true});
+    if(focusMember!==false)(focusMember===null?close:popup.querySelector('[data-member="'+CSS.escape(focusMember)+'"]')||popup.querySelector('.cluster-venue')).focus({preventScroll:true});
+  }
+  function syncGroup(groups){
+    if(!groupKey)return;
+    const buttons=[...popup.querySelectorAll('[data-member]')],members=new Set(buttons.map(button=>button.dataset.member));
+    const focused=popup.contains(document.activeElement),member=document.activeElement?.dataset.member;
+    const group=groups.find(g=>g.items.some(t=>t.id===member))||groups.find(g=>g.items.some(t=>members.has(t.id)));
+    const nextKey=group?.items.map(t=>t.id).join('-');
+    if(nextKey===groupKey){
+      group.items.forEach((t,index)=>{
+        const label=t.name+' · '+visitInfo(t,new Date(),day).status;
+        if(buttons[index].textContent!==label)buttons[index].textContent=label;
+      });
+    }else if(group?.items.length>1){
+      clusterMenu(group.items,nextKey,focused?(member||null):false);
+    }else{
+      closeGroup();
+      if(focused){
+        const pin=nextKey?pins.querySelector('[data-key="'+CSS.escape(nextKey)+'"]'):pins.querySelector('.pin');
+        if(pin)pin.focus({preventScroll:true});else onEmptyFocus?.();
+      }
+    }
   }
   function drawPins(){
     const groups=[], width=pins.clientWidth,height=pins.clientHeight;
@@ -167,6 +189,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       fragment.append(btn);
     }
     pins.replaceChildren(fragment);
+    syncGroup(groups);
     const targetKey=focusKey||active;
     if(targetKey){
       const target=pins.querySelector('[data-key="'+CSS.escape(targetKey)+'"]');
@@ -376,13 +399,14 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }
     },
     capture(){
-      if(!native)return {lon,lat,scale:zoom,native:false,reframe};
-      const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true,reframe};
+      const country=reframe===fit;
+      if(!native)return {lon,lat,scale:zoom,native:false,reframe,country};
+      const p=native.getCenter();return {lon:p.lng(),lat:p.lat(),scale:native.getZoom(),native:true,reframe,country};
     },
     restore(view,key){
       focusKey=key||null;
       selectedVenue=null;closeGroup();
-      reframe=view?.reframe||focusResults;
+      reframe=view?.reframe||(view?.country?fit:focusResults);
       sheet.toggleAttribute('data-country',reframe===fit);
       if(view && view.native===Boolean(native))centerOn(view.lon,view.lat,view.scale);
       else {reframe();drawSoon();}
@@ -397,13 +421,17 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
         native.fitBounds(bounds,{...nativePadding(),maxZoom:13});drawSoon();
       });
     },
-    focusVenue(t,{keepVisible=false}={}){
+    focusVenue(t,{keepVisible=false,position}={}){
       selectedVenue=t;closeGroup();
       const centerVenue=()=>{
         const view=viewport(),base=Math.min(view.w/3.85,view.h/5.8);
         const atlasLimit=Math.min(view.w,view.h)/(1.2*base);
         centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.min(Math.max(zoom,2.2),atlasLimit),true,true);
       };
+      if(position&&position.native===Boolean(native)){
+        reframe=centerVenue;sheet.toggleAttribute('data-country',Boolean(position.country));
+        centerOn(position.lon,position.lat,position.scale);return;
+      }
       if(keepVisible){
         paint();
         if(pins.querySelector('.pin.chosen')){reframe=centerVenue;return;}
@@ -413,7 +441,10 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     update(items,isFiltered,newDay,clockOnly){
       venues=items;filtered=isFiltered;day=newDay;
       const key=items.map(t=>t.id).join('|');
-      if(key!==selectionKey){selectionKey=key;closeGroup();if(!clockOnly&&!selectedVenue)useView(focusResults);}
+      if(key!==selectionKey){
+        selectionKey=key;
+        if(!clockOnly){closeGroup();if(!selectedVenue)useView(focusResults);}
+      }
       drawSoon();
     }
   };

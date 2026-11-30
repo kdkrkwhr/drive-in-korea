@@ -134,9 +134,8 @@ function updateFilter(key,value) {
 function selectedProgram(now,day) {
   const schedule=currentSchedule(selected,day);
   const params=new URL(location.href).searchParams,film=params.get('film'),time=params.get('time');
-  const searched=matchingProgram(selected,values.q,schedule,now,day);
-  if(!film||film.length>120)return searched;
-  const program=searched||matchingProgram(selected,film,schedule,now,day,true)||{title:film,shows:[],next:null,missing:true};
+  if(!film||film.length>120)return matchingProgram(selected,values.q,schedule,now,day);
+  const program=matchingProgram(selected,film,schedule,now,day,true)||{title:film,shows:[],next:null,missing:true};
   if(params.get('date')===day&&/^([01]\d|2[0-3]):[0-5]\d$/.test(time)){
     program.invitation={time,title:film,show:schedule.shows.find(row=>row.time===time&&sameFilm(row.title,film))};
   }
@@ -184,13 +183,14 @@ function paintDetails() {
   if(panel.dataset.sheet==='detail')labelSheet('detail');
   dialog.setAttribute('aria-label',selected.name);
 }
-function show(t,push=true,pinKey=null) {
+function show(t,push=true,pinKey=null,visit=null) {
   const mapTap=pinKey && mobile.matches;
+  const switchingPin=mapTap&&dialog.open&&selected?.id!==t.id;
   const previousView=mapTap?map.captureVisibleView():null;
   const fromTable=comparison.open;
   if(fromTable)setComparison(false);
-  if(!dialog.open){
-    saved={camera:map.capture(),pinKey,scroll:listScroller().scrollTop,sheet:panel.dataset.sheet,more:!$('#filter-options').hidden};
+  if(!dialog.open||switchingPin){
+    saved=visit?.before||{camera:map.capture(),pinKey,scroll:listScroller().scrollTop,sheet:switchingPin?'compact':panel.dataset.sheet,more:!$('#filter-options').hidden};
     returnFocus=document.activeElement;
     saved.cardId=returnFocus?.closest('.card')?.dataset.id;
     const toMap=Boolean(pinKey)||(mobile.matches&&saved.sheet==='compact');
@@ -200,16 +200,16 @@ function show(t,push=true,pinKey=null) {
     const now=new Date(),day=values.date||koreaDay(now);
     const film=matchingProgram(t,values.q,currentSchedule(t,day),now,day);
     const url=new URL(location.href);url.searchParams.delete('view');url.searchParams.delete('time');url.searchParams.set('venue',t.id);
-    if(film)url.searchParams.set('film',(film.next||film.shows.at(-1)).title);else url.searchParams.delete('film');
-    if(dialog.open)history.replaceState(history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
+    if(film)url.searchParams.set('film',filmSelection(film,day,now).title);else url.searchParams.delete('film');
+    if(dialog.open)history.replaceState(switchingPin?null:history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
   $('#location-note').hidden=true;$('#missing-venue').hidden=true;
   resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails();
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
-  setSheet(mapTap?'peek':'detail',previousView);
+  setSheet(visit?.sheet||(mapTap?'peek':'detail'),previousView);
   if(mapTap)resumeDetail=null;
-  map.focusVenue(t,{keepVisible:mapTap&&pinKey===t.id});
+  map.focusVenue(t,{keepVisible:mapTap&&pinKey===t.id,position:visit?.position});
   $(mapTap?'#list-toggle':'.close').focus({preventScroll:true});
 }
 function leave() {
@@ -251,8 +251,12 @@ function readLocation() {
   if(keepDay){if(chosenDay)values.date=chosenDay;else delete values.date;writeURL();}
   render();
   if(dateRecovery.open)return;
-  if(venue)show(venue,false);
-  else if(params.has('venue'))missingVenue();
+  if(venue){
+    const visit=history.state?.pinVisit;
+    if(visit?.id===venue.id&&mobile.matches)show(venue,false,visit.before.pinKey,visit);
+    else show(venue,false);
+  }else if(params.has('venue'))missingVenue();
+  else if(history.state?.cinemaSearch&&mobile.matches&&!comparison.open){setSheet('expanded');form.q.focus({preventScroll:true});}
   else if(comparison.open&&previousVenue)tableRows.querySelector('[data-venue="'+CSS.escape(previousVenue)+'"] [data-open-venue]')?.focus({preventScroll:true});
   else if(returningToMap)(mobile.matches&&panel.dataset.sheet==='compact'?$('#sheet-table'):$('#view-table')).focus({preventScroll:true});
 }
@@ -475,7 +479,7 @@ function handleControls(event){
     }
     const film=filmSelection(program,day,now);
     if(film)film.source=screeningSource(schedule,film.row);
-    shareTheater(dialog.querySelector('[data-share]'),selected.name,day,film,Boolean(values.date));return;
+    shareTheater(share,selected.name,day,film,Boolean(values.date));return;
   }
   const copy=event.target.closest('[data-copy]');if(copy)copyAddress(copy);
 }
@@ -498,7 +502,15 @@ function dismissPin(){
 $('#dismiss-peek').onclick=dismissPin;
 function focusSearch(event){
   event?.preventDefault();
-  clearSelectionHere();
+  if(selected&&mobile.matches&&saved?.pinKey){
+    const url=new URL(location.href);clearVenue(url);
+    const portable=({reframe,...coordinates})=>coordinates;
+    const position=portable(map.capture()),before={...saved,camera:portable(saved.camera)};
+    const pinVisit={id:selected.id,sheet:panel.dataset.sheet,position,before};
+    history.replaceState({...history.state,pinVisit},'');
+    history.pushState({cinemaSearch:true},'',url);
+    leave();map.restore(position);
+  }else clearSelectionHere();
   if(mobile.matches&&!comparison.open)setSheet('expanded');
   form.q.focus({preventScroll:true});
 }
