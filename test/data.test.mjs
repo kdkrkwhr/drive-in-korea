@@ -9,7 +9,7 @@ import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../sc
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
-import {card} from '../detail-format.mjs';
+import {card,theaterPath} from '../detail-format.mjs';
 import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
@@ -93,6 +93,37 @@ test('movie search cards and remaining-start filters follow the queried movie',(
   assert.match(primary,/21:00/);assert.doesNotMatch(primary,/19:20|20:00|슬픈 열대/);
   assert.match(full,/전체 3회 보기/);assert.match(full,/19:20/);assert.match(full,/슬픈 열대/);
 });
+test('an explicitly shared movie can have the same name as the city without including its sequel',()=>{
+  const now=new Date(day+'T18:00:00+09:00');
+  const schedule={...venue.schedule,shows:[{title:'광주',time:'20:10'},{title:'광주 이야기',time:'20:20'}]};
+  assert.equal(matchingProgram(venue,'광주',schedule,now,day),null);
+  assert.deepEqual(matchingProgram(venue,'광주',schedule,now,day,true).shows,[schedule.shows[0]]);
+});
+
+test('shared movie titles retain URL punctuation through the final valid calendar day',()=>{
+  const title='폭설 & 파도 + ? #2/후편';
+  const path=theaterPath(venue.id,'2027-01-04','2026-12-29',title),url=new URL(path,'https://example.org/map/');
+  assert.equal(url.pathname,'/map/theaters/one/week/');
+  assert.equal(url.searchParams.get('date'),'2027-01-04');assert.equal(url.searchParams.get('film'),title);
+  assert.equal(theaterPath(venue.id,'2026-12-29','2026-12-29'),'./theaters/one/');
+  assert.equal(theaterPath(venue.id,'2027-01-05','2026-12-29',title),'./theaters/one/');
+});
+
+test('a started film with no runtime keeps an unknown end time beside a finished screening',()=>{
+  const t={...venue,schedule:{...venue.schedule,shows:[{title:'단편',time:'19:20',runtime:5},{title:'장편',time:'19:22'}]}};
+  const html=details(t,day,{now:new Date(day+'T19:25:00+09:00')});
+  assert.equal((html.match(/class="session-state">상영 종료/g)||[]).length,1);
+  assert.equal((html.match(/class="session-state">시작됨/g)||[]).length,1);
+});
+
+test('a place search keeps all remaining titles in chronological order even when a film shares its name',()=>{
+  const t={...venue,schedule:{...venue.schedule,shows:[{title:'야간',time:'21:00'},{title:'광주',time:'19:20'},{title:'다른 영화',time:'20:00'}]}};
+  const now=new Date(day+'T19:20:00+09:00');
+  const html=comparisonRows([t],new Map([[t.id,visitInfo(t,now,day)]]),day,'status','?q=광주&remaining=on',now);
+  const primary=html.split('<details class="all-shows">')[0].split('<ol class="compare-program">')[1];
+  assert.match(primary,/20:00[\s\S]*다른 영화[\s\S]*21:00[\s\S]*야간/);assert.doesNotMatch(primary,/19:20/);
+});
+
 test('weekly schedules use only the requested KST date across month and year boundaries',async()=>{
   assert.deepEqual(weekDays('2026-12-29'),['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04']);
   const date='2026-12-01',future={...venue,upcomingSchedules:[{...venue.schedule,date,shows:[{time:'19:05',title:'화요일 영화'}]}]};

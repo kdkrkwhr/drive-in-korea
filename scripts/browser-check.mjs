@@ -365,6 +365,21 @@ try {
   await journey.reload();await journey.locator('#detail[open]').waitFor();
   assert.equal(await journey.locator('#detail-day').inputValue(),'2026-12-02');
   await journey.close();console.log('PASS viewport return, keyboard focus, mobile recovery and shared page minute rollover');
+  for(const table of [false,true]){
+    const expiring=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+    await expiring.clock.install({time:new Date('2026-11-30T21:59:58+09:00')});
+    await expiring.clock.pauseAt(new Date('2026-11-30T21:59:59+09:00'));
+    await expiring.route('**/theater-data/latest.json',r=>r.fulfill({json:{...source,theaters:[gwangju]}}));
+    await expiring.goto(addr+'/?remaining=on&q='+encodeURIComponent('마지막 회차')+(table?'&view=table':''));
+    if(!table)await expiring.locator('#list-toggle').click();
+    await expiring.locator(table?'[data-open-venue]':'.card').first().focus();
+    await expiring.clock.fastForward(1500);await expiring.locator('#recovery').waitFor();
+    const reset=expiring.locator('#recovery [data-reset]');
+    assert(await reset.evaluate(el=>el===document.activeElement));
+    await expiring.clock.fastForward(60000);assert(await reset.evaluate(el=>el===document.activeElement));
+    await expiring.keyboard.press('Enter');assert.equal(await expiring.locator('#query').inputValue(),'');
+    await expiring.close();
+  }
   for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
     const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
     await page.goto(addr);const first=page.locator('.card').first();await page.locator('.pin').first().waitFor();
