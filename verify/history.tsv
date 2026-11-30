@@ -297,3 +297,19 @@ ts	id	event	commit	hash	note	result
 2026-11-30T07:57:07Z	comparison	sync	ba63f77	55436216e9acf92f	Reviewed static share previews, map navigation, time states and comparison layout against the browser and data checks.	holds
 2026-11-30T07:58:26Z	journey	run	c2eb27f	c98e471bb48ac1c0	exit 0, 18 s	holds
 2026-11-30T07:58:52Z	journey	sync	c2eb27f	c98e471bb48ac1c0	Verified that ticket-host JPEG bytes produce poster previews even when the server labels them jpg.	holds
+2026-11-30T08:14:06Z	state	run	d2bf523	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T08:14:06Z	transitions	run	d2bf523	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T08:14:06Z	preconditions	run	d2bf523	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T08:14:06Z	postconditions	run	d2bf523	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T08:14:06Z	invariants	run	d2bf523	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T08:14:06Z	liveness	run	d2bf523	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T08:14:07Z	system	run	d2bf523	ac72d34f83acf279	exit 0, 0.1 s	holds
+2026-11-30T08:14:07Z	visit	run	d2bf523	1f262388d3ba4757	exit 0, 0.2 s	holds
+2026-11-30T08:14:07Z	journey	run	d2bf523	918e7de5e7a03b13	exit 0, 18.8 s	holds
+2026-11-30T08:14:26Z	refresh	run	d2bf523	c62589a69718182a	exit 0, 0.7 s	holds
+2026-11-30T08:14:26Z	forecast	run	d2bf523	86619c9e3f38ec50	exit 0, 0.4 s	holds
+2026-11-30T08:14:27Z	movie-metadata	run	d2bf523	7f4ef09ff9fdb2e0	exit 0, 0.4 s	holds
+2026-11-30T08:14:27Z	published-program	run	d2bf523	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T08:14:28Z	comparison	run	d2bf523	55436216e9acf92f	exit 0, 0.3 s	holds
+2026-11-30T08:14:48Z	visit	sync	d2bf523	1f262388d3ba4757	Reviewed selected venue summary shown in the smaller mobile detail panel.	holds
+2026-11-30T08:14:48Z	journey	sync	d2bf523	918e7de5e7a03b13	Tested 67px mobile map dock, compact selected state and date-preserving shared links.	holds

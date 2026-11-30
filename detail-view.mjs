@@ -78,7 +78,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
   const report=new URL('https://github.com/kdkrkwhr/drive-in-korea/issues/new');
   report.search=new URLSearchParams({title:'[극장 정보 수정] '+t.name,body:'극장: '+t.name+' ('+t.id+')\n수정할 항목(운영 상태 / 요금 / 차량 조건 / 진입구):\n확인일 및 공식 출처:\n변경 내용:\n'});
   return `<div class="detail-scroll"><div class="venue-hero"><p class="venue-meta">${statusBadge(t,info)} <span>${e(t.region)} · ${e(t.city)}</span>${dated?'<time class="basis-date" datetime="'+e(day)+'">'+e(dateBasis(day))+'</time>':''}</p>
-    <h2>${e(t.name)}</h2><p class="address"><span class="street">${e(t.address)}</span></p>
+    <h2>${e(t.name)}</h2>${dated?'<p class="mobile-session">'+(info.next?'<small>'+(info.future?'첫 회차':'다음 회차')+'</small><b>'+e(info.next.time)+'</b> '+e(info.next.title):e(info.summary))+'</p>':''}<p class="address"><span class="street">${e(t.address)}</span></p>
     <div class="hero-links">${t.phone?'<a class="hero-chip" href="tel:'+e(t.phone)+'">'+icon('phone')+'전화걸기</a>':''}
       ${staticPage?'':`<button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
       <button class="hero-chip" type="button" data-share="${e(t.id)}">${icon('share')}공유하기</button>`}

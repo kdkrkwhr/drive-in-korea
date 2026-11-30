@@ -82,7 +82,9 @@ try {
   await sdkPage.close();
   const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await journey.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
-  await journey.goto(addr);await journey.locator('.card').first().waitFor();
+  await journey.goto(addr);await journey.waitForFunction(()=>!document.querySelector('#view-table').disabled);
+  assert((await journey.locator('#panel').boundingBox()).height<=100);
+  await journey.locator('#sheet-table').click();await journey.locator('#close-table').click();
   assert.equal(await journey.locator('#pins [data-key*=jeju]').count(),0);
   await journey.locator('#fit').click();await journey.locator('.pin.group').first().waitFor();
   assert.equal(await journey.locator('.chip-row [aria-pressed=true]').count(),0);
@@ -90,6 +92,7 @@ try {
   const key=await group.getAttribute('data-key');
   await group.click();await journey.locator('.cluster-venue').first().click();await journey.goBack();
   await journey.waitForFunction(k=>document.activeElement?.dataset.key===k,key);
+  await journey.locator('#sheet-search').click();assert(await journey.locator('#query').evaluate(el=>el===document.activeElement));
   await journey.locator('#more').click();await journey.locator('[data-value="제주"]').click();
   await journey.locator('#more').click();await journey.locator('#tonight').click();
   // Force a genuine empty combination even on a future day with a confirmed Jeju program.
@@ -124,6 +127,10 @@ try {
   assert.equal(await journey.locator('.film-poster svg').count(),4);
   assert.deepEqual(await journey.locator('.age').allTextContents(),['15','전체','12','청불']);
   assert.match(await journey.locator('.showtimes .upcoming').innerText(),/112분/);
+  assert((await journey.locator('#panel').boundingBox()).height<844*.50);
+  await journey.locator('#minimize-detail').click();assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'peek');
+  assert((await journey.locator('#panel').boundingBox()).height<84);assert.equal(new URL(journey.url()).searchParams.get('venue'),'gwangju');
+  await journey.locator('#list-toggle').click();await journey.locator('#detail[open]').waitFor();
   const simulateSwipe=top=>journey.locator('#detail .detail-scroll').evaluate((scroll,top)=>{
     scroll.scrollTop=top;
     for(const [type,y] of [['touchstart',180],['touchend',80]]){
@@ -167,6 +174,13 @@ try {
   assert.equal(await journey.locator('#compare-rows tr').count(),1);
   await journey.locator('[data-open-venue]').click();
   await journey.locator('#detail-day').selectOption('2026-12-02');
+  await journey.evaluate(()=>{
+    Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
+    Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>{window.futureShare=text;}}});
+  });
+  await journey.getByRole('button',{name:'공유하기'}).click();
+  await journey.waitForFunction(()=>!!window.futureShare);
+  assert.equal(new URL(await journey.evaluate(()=>window.futureShare)).searchParams.get('date'),'2026-12-02');
   assert.equal(await journey.locator('.showtimes li').count(),0);
   await journey.locator('.week-program summary').click();
   assert.equal(await journey.locator('.week-program dt').count(),7);
@@ -188,7 +202,7 @@ try {
     assert(mapBox.y + mapBox.height <= height + 1, 'Map fits in the viewport');
     if (name === 'mobile') {
       assert.equal(await page.locator('#panel').getAttribute('data-sheet'),'compact');
-      assert(await first.isVisible());
+      assert.equal(await first.isVisible(),false);assert(panelBox.height<=100);
       const grip=await page.locator('#list-toggle').boundingBox();
       await page.mouse.move(grip.x+grip.width/2,grip.y+10);await page.mouse.down();await page.mouse.move(grip.x+grip.width/2,grip.y-100,{steps:6});await page.mouse.up();
       assert.equal(await page.locator('#panel').getAttribute('data-sheet'),'expanded');
@@ -209,7 +223,7 @@ try {
       }), 'Cinema list must not cover source links');
     }
     await page.keyboard.press('Escape');
-    await page.locator('#view-table').click();
+    await page.locator('#sheet-table:visible,#view-table:visible').click();
     await page.locator('#table-view[open]').waitFor();
     assert.equal(new URL(page.url()).searchParams.get('view'),'table');
     assert.equal(await page.locator('#compare-rows .stopped').count(),0);
@@ -238,10 +252,11 @@ try {
     await page.locator('#compare-filters [data-filter="region"][data-value=""]').click();
     await page.locator('#close-table').click();await page.locator('#table-view').waitFor({state:'hidden'});
     assert.equal(await page.locator('#query').inputValue(),'');
-    await page.locator('#view-table').click();await page.locator('#query').fill('광주자동차');
+    await page.locator('#sheet-table:visible,#view-table:visible').click();await page.locator('#query').fill('광주자동차');
     await page.goBack();await page.locator('#table-view').waitFor({state:'hidden'});
     assert.equal(await page.locator('#query').inputValue(),'광주자동차');
     assert.equal(new URL(page.url()).searchParams.get('q'),'광주자동차');
+    if(await page.locator('#sheet-search').isVisible())await page.locator('#sheet-search').click();
     await page.locator('#query-clear').click();
     await page.locator('#tonight').click();assert(new URL(page.url()).searchParams.has('tonight'));await page.locator('#tonight').click();
     await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();

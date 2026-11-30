@@ -1,4 +1,4 @@
-import './build.mjs';
+if(!process.argv.includes('--built'))await import('./build.mjs');
 import http from 'node:http';
 import {readFile} from 'node:fs/promises';
 import path from 'node:path';
