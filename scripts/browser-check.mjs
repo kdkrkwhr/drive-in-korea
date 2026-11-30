@@ -1,0 +1,27 @@
+import assert from 'node:assert/strict';
+import {mkdir} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {spawn} from 'node:child_process';
+import {setTimeout as pause} from 'node:timers/promises';
+const require=createRequire(import.meta.url);
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
+const port=process.env.QA_PORT||'4184',addr='http://127.0.0.1:'+port;
+const server=spawn(process.execPath,['scripts/serve.mjs'],{env:{...process.env,PORT:port},stdio:'inherit',windowsHide:true});
+let browser;
+try {
+  for(let i=0;i<60;i++){try{if((await fetch(addr)).ok)break;}catch{}await pause(250);}
+  browser=await chromium.launch({args:['--mute-audio'],...(process.env.CHROME_BIN?{executablePath:process.env.CHROME_BIN}:{})});
+  const out=process.env.SCREENSHOTS_DIR||'.100x/shots';await mkdir(out,{recursive:true});
+  for(const [name,width,height] of [['desktop',1440,1000],['mobile',390,844]]){
+    const page=await browser.newPage({viewport:{width,height}});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+    await page.goto(addr);const first=page.locator('.card').first();await first.waitFor();await page.locator('.pin').first().waitFor();
+    await page.screenshot({path:out+'/'+name+'.png',fullPage:true});
+    await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();
+    await page.locator('dialog[open] h2').waitFor();assert((await page.locator('dialog h2').innerText()).includes('광주'));await page.screenshot({path:out+'/'+name+'-detail.png'});
+    await page.keyboard.press('Escape');await page.locator('[name=q]').fill('xxxx');await page.locator('#clear').click();assert(await page.locator('.card').count()>1);
+    await page.locator('[name=region]').selectOption('제주');assert((await page.locator('.card').allInnerTexts()).every(v=>v.includes('제주')));
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));assert.deepEqual(errors,[]);
+    await page.goto(addr+'/theaters/gwangju/');assert.equal(await page.locator('h1').count(),1);await page.close();console.log(name+' search, filters, dialog, static page and viewport passed');
+  }
+} finally {await browser?.close();server.kill();}
+

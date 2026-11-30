@@ -1,0 +1,51 @@
+name: Refresh schedules and evening forecasts
+on:
+  schedule:
+    - cron: '0 22 * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: cinema-data-update
+  cancel-in-progress: false
+jobs:
+  collect:
+    runs-on: ${{ vars.DAILY_RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Fetch operator notices and KMA forecast
+        env:
+          USE_CODEX: ${{ vars.DAILY_RUNNER && '1' || '0' }}
+          CODEX_BIN: ${{ vars.CODEX_BIN }}
+          KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
+        run: npm run refresh
+      - run: npm test
+      - run: npm run build
+      - name: Publish validated archive and latest snapshot
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- theater-data/latest.json theater-data/archive
+          if ! git diff --cached --quiet; then
+            git commit -m "Update verified cinema data"
+            git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main
+          fi
+  pages:
+    needs: collect
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+

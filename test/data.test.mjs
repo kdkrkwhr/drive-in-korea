@@ -1,0 +1,51 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {readFile} from 'node:fs/promises';
+import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather} from '../model.mjs';
+import {gwangjuShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
+import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
+import {validate} from '../scripts/validate.mjs';
+import {details} from '../detail-view.mjs';
+const day='2026-11-30', row={title:'폭설',time:'19:20'};
+const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('midnight KST expires confirmed rows, on the same open page and the static renderer',()=>{
+  const before=koreaDay(new Date('2026-11-30T14:59:59Z')),after=koreaDay(new Date('2026-11-30T15:00:00Z'));
+  assert.equal(before,day);assert.equal(after,'2026-12-01');assert.equal(currentSchedule(venue,before).shows.length,1);
+  assert.deepEqual(currentSchedule(venue,after).shows,[]);assert(!details(venue,after).includes('19:20'));
+});
+test('unconfirmed, closed and unsubstantiated states cannot publish rows',()=>{
+  for(const status of ['none','unavailable','unpublished','junk'])assert.equal(currentSchedule({...venue,schedule:{...venue.schedule,status}},day).shows.length,0);
+  for(const operation of ['paused','closed'])assert.equal(currentSchedule({...venue,operation},day).shows.length,0);
+  for(const change of [{checkedAt:null},{source:null},{shows:[{title:'영화',time:'25:00'}]}])assert.equal(currentSchedule({...venue,schedule:{...venue.schedule,...change}},day).shows.length,0);
+});
+test('search and vehicle restrictions compose with booking and dated filter',()=>{
+  assert(matches(venue,{q:'광주극장',region:'호남',suv:'admit',booking:'online',food:'yes',tonight:true},day));
+  assert(!matches(venue,{tonight:true},'2026-12-01'));assert(!matches(venue,{suv:'no'},day));
+});
+test('operator-specific date ranges and matching weekdays bind the correct notice and showtimes',()=>{
+  const sample="11월 30일~12월1일(월화) 시간표* 1회 '폭설'(미스터리)☞pm7:202회 '슬픈열대'(액션)☞pm8:003회 '폭설'(미스터리)☞pm9:00#오시는당일";
+  assert.deepEqual(gwangjuShows(sample,day),[row,{title:'슬픈열대',time:'20:00'},{title:'폭설',time:'21:00'}]);
+  assert.equal(gwangjuShows(sample,'2026-12-02').length,0);assert.equal(gwangjuShows(sample,'2025-11-30').length,0);
+  assert.equal(gwangjuShows(sample.replace('pm9:00','불명'),day).length,0);
+});
+test('generic extraction requires exact date title and time and ignores event cancellations',()=>{
+  const evidence='2026.11.30 폭설 19:20';assert(acceptsEvidence({...row,evidence},day,evidence));
+  for(const bad of ['2026.11.29 폭설 19:20','폭설 19:20','2026.11.30 폭설 19:20 22:00'])assert(!acceptsEvidence({...row,evidence:bad},day,bad));
+  const event={'@type':'ScreeningEvent',workPresented:{name:'폭설'},startDate:'2026-11-30T10:20:00Z'};
+  const html=x=>'<script type="application/ld+json">'+JSON.stringify(x)+'</script>';
+  assert.deepEqual(extractEvents(html(event),day),[row]);assert.deepEqual(extractEvents(html({...event,eventStatus:'https://schema.org/EventCancelled'}),day),[]);
+});
+test('forecast spans exactly six KST slots including next year midnight; no stale weather',()=>{
+  assert.deepEqual(grid(37.5665,126.978),{nx:60,ny:127});
+  assert.equal(cycle(new Date('2026-11-30T07:00:00+09:00')).base_time,'0500');
+  assert.equal(cycle(new Date('2026-01-01T01:00:00+09:00')).base_date,'20251231');
+  const d='2026-12-31',slots=eveningSlots(d);assert.equal(slots.at(-1),'2027-01-01T00:00');
+  const items=slots.map(at=>({fcstDate:at.slice(0,10).replaceAll('-',''),fcstTime:at.slice(11).replace(':',''),category:'TMP',fcstValue:'0'}));
+  const weather=weatherFrom(items,d,d+'T05:00:00+09:00');assert.equal(activeWeather({weather},d).length,6);assert.deepEqual(activeWeather({weather},'2027-01-01'),[]);
+});
+test('catalog and latest agree on every permanent record; stored input validates',async()=>{
+  const load=async name=>JSON.parse(await readFile('theater-data/'+name+'.json','utf8'));
+  const data=validate(await load('latest'));const catalog=await load('catalog');
+  assert.deepEqual(data.theaters.map(({schedule,weather,...fixed})=>fixed),catalog);
+  assert.throws(()=>validate({...data,theaters:[data.theaters[0],data.theaters[0]]}));
+});

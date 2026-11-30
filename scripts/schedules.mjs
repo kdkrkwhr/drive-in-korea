@@ -1,0 +1,44 @@
+import {validRow} from '../model.mjs';
+export function plainText(html){
+  return html.replace(/<(script|style|noscript)\b[^>]*>[\s\S]*?<\/\1\s*>/gi,' ').replace(/<(?:br\b[^>]*|\/(?:p|div|li|tr|h[1-6]))\s*\/?>/gi,'\n').replace(/<[^>]+>/g,' ').replace(/&(?:nbsp|#160);/gi,' ').replace(/&(?:quot|#34);/gi,'"').replace(/&#(?:39|x27);|&apos;/gi,"'").replace(/&amp;/g,'&').replace(/[ \t\r]+/g,' ').replace(/\n\s*\n/g,'\n').trim();
+}
+// An evidence span must bind one full calendar date, one showtime and the exact movie.
+export function acceptsEvidence(row,day,sourceText){
+  if(!validRow(row)||typeof row.evidence!=='string'||row.evidence.length>240||!sourceText.includes(row.evidence)||!row.evidence.includes(row.title))return false;
+  const dates=row.evidence.match(/\d{4}[-./]\d{1,2}[-./]\d{1,2}/g)||[];
+  const times=row.evidence.match(/(?<!\d)(?:[01]\d|2[0-3]):[0-5]\d(?!\d)/g)||[];
+  if(dates.length!==1||times.length!==1||times[0]!==row.time)return false;
+  const [y,m,d]=dates[0].split(/[-./]/);return [y,m.padStart(2,'0'),d.padStart(2,'0')].join('-')===day;
+}
+const weekdays='일월화수목금토';
+function announcedDay(year,month,date){const d=new Date(Date.UTC(year,month-1,date));return d.getUTCDate()===date&&d.getUTCMonth()===month-1?d:null;}
+export function gwangjuShows(text,day){
+  // The operator dates each notice and prints the matching Korean weekdays.
+  const headers=[...text.matchAll(/(\d{1,2})월\s*(\d{1,2})일\s*(?:[~～-]\s*(?:(\d{1,2})월\s*)?(\d{1,2})일)?\s*\(([일월화수목금토]+)\)\s*시간표/g)];
+  for(let i=0;i<headers.length;i++){
+    const h=headers[i],year=Number(day.slice(0,4));
+    for(const y of [year-1,year]){
+      const m1=+h[1],m2=+(h[3]||m1),a=announcedDay(y,m1,+h[2]),b=announcedDay(y+Number(m2<m1),m2,+(h[4]||h[2]));
+      if(!a||!b)continue;const days=Math.round((b-a)/86400000)+1;if(days<1||days>7)continue;
+      const dates=Array.from({length:days},(_,n)=>new Date(+a+n*86400000));
+      if(dates.map(d=>weekdays[d.getUTCDay()]).join('')!==h[5]||!dates.some(d=>d.toISOString().startsWith(day)))continue;
+      const block=text.slice(h.index+h[0].length,headers[i+1]?.index??text.length).split(/#|오시는\s*당일|상호\s*:/)[0].slice(0,1100);
+      const shows=[...block.matchAll(/\d+회\s*['‘“"]([^'’”"\n]{1,100})['’”"]\s*(?:\([^)]*\))?\s*[☞→:]?\s*(am|pm)\s*(\d{1,2})\s*(?::\s*(\d{2})|시(?:\s*(\d{1,2})분)?)/gi)]
+        .filter(r=>+r[3]>=1&&+r[3]<=12).map(r=>({title:r[1].trim(),time:String(+r[3]%12+(r[2].toLowerCase()==='pm'?12:0)).padStart(2,'0')+':'+(r[4]||r[5]||'00').padStart(2,'0')}));
+      if(shows.length && shows.every(validRow) && shows.length===(block.match(/\d+회/g)||[]).length)return shows;
+    }
+  }return [];
+}
+export function extractEvents(html,day){
+  const rows=[];
+  function visit(v){if(!v||typeof v!=='object')return;if(Array.isArray(v)){v.forEach(visit);return;}
+    if(v['@graph'])visit(v['@graph']);
+    if(v['@type']!=='ScreeningEvent'||!v.workPresented?.name||typeof v.startDate!=='string'||!/(?:Z|[+-]\d\d:\d\d)$/.test(v.startDate)||v.eventStatus?.includes('Cancelled'))return;
+    const ts=Date.parse(v.startDate);if(!Number.isFinite(ts))return;
+    const kst=new Date(ts+9*3600000).toISOString();const row={title:v.workPresented.name,time:kst.slice(11,16)};if(kst.startsWith(day)&&validRow(row))rows.push(row);
+  }
+  for(const m of html.matchAll(/<script\b[^>]*type\s*=\s*["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi))try{visit(JSON.parse(m[1]));}catch{}
+  return rows;
+}
+export function uniqueRows(rows){return [...new Map(rows.map(r=>[r.time+'|'+r.title,{title:r.title,time:r.time}])).values()].sort((a,b)=>a.time.localeCompare(b.time));}
+

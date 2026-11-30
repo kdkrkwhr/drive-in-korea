@@ -1,0 +1,29 @@
+name: Browser verification
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['theater-data/archive/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  responsive:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up browser checks
+        run: npm install --prefix "$RUNNER_TEMP/cinema-qa" --no-save playwright@1.58.2
+      - name: Walk through desktop and mobile
+        run: PLAYWRIGHT_MODULE="$RUNNER_TEMP/cinema-qa/node_modules/playwright" CHROME_BIN="$(which google-chrome)" npm run test:browser
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: cinema-desktop-and-mobile
+          path: .100x/shots/*.png
+          include-hidden-files: true
+

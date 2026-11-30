@@ -1,0 +1,15 @@
+{
+  "name": "drive-in-korea",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node test/data.test.mjs",
+    "build": "node scripts/build.mjs",
+    "dev": "node scripts/serve.mjs",
+    "refresh": "node scripts/fetch-html-and-weather.mjs",
+    "test:browser": "node scripts/browser-check.mjs"
+  }
+}

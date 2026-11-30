@@ -1,0 +1,52 @@
+import {naverKey} from './runtime-config.mjs';
+const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
+export async function setupMap(select){
+  const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
+  let coast=[],venues=[],zoom=1,lon=127.6,lat=36.0,native=null,markers=[],drag=null;
+  const ctx=canvas.getContext('2d');
+  function geometry(){
+    const w=el.clientWidth,h=el.clientHeight, scale=Math.min(w/5.8,h/5.85)*zoom;
+    return {w,h,scale,point:(x,y)=>[w/2+(x-lon)*scale*.82,h/2-(y-lat)*scale]};
+  }
+  function paint(){
+    if(native)return;
+    const {w,h,point}=geometry();if(!w||!h)return;
+    const d=Math.min(devicePixelRatio||1,2);canvas.width=w*d;canvas.height=h*d;ctx.scale(d,d);
+    ctx.fillStyle='#d8e6e7';ctx.fillRect(0,0,w,h);
+    ctx.lineWidth=1;ctx.strokeStyle='#c6d9dc';
+    for(let x=117;x<141;x++){let [px]=point(x,lat);ctx.beginPath();ctx.moveTo(px,0);ctx.lineTo(px,h);ctx.stroke();}
+    for(let y=26;y<47;y++){let [,py]=point(lon,y);ctx.beginPath();ctx.moveTo(0,py);ctx.lineTo(w,py);ctx.stroke();}
+    ctx.fillStyle='#f5f1e3';ctx.strokeStyle='#a8b9ab';
+    for(const ring of coast){ctx.beginPath();ring.forEach(([x,y],i)=>{const p=point(x,y);if(i)ctx.lineTo(...p);else ctx.moveTo(...p);});ctx.closePath();ctx.fill();ctx.stroke();}
+    ctx.font='12px system-ui';ctx.fillStyle='#506360';
+    for(const [name,x,y] of cities){const p=point(x,y);ctx.fillText(name,p[0]+12,p[1]+12);}
+    ctx.fillStyle='#628187';ctx.font='italic 14px Georgia';for(const [name,x,y] of [['황해',124.8,36.4],['동해',130.4,37.25],['남해',128.15,34.05]])ctx.fillText(name,...point(x,y));
+    const groups=[];for(const t of venues){const [x,y]=point(t.lon,t.lat);if(x<0||y<0||x>w||y>h)continue;
+      const near=groups.find(g=>Math.hypot(g.x-x,g.y-y)<(matchMedia('(pointer: coarse)').matches?45:29));
+      if(near)near.items.push(t);else groups.push({x,y,items:[t]});}
+    const fragment=document.createDocumentFragment();
+    for(const {x,y,items} of groups){const btn=document.createElement('button');btn.type='button';btn.className='pin'+(items.length>1?' group':'');
+      btn.style.left=x+'px';btn.style.top=y+'px';btn.textContent=items.length>1?items.length:'•';
+      btn.title=items.length>1?items[0].city+' 인근 '+items.length+'곳 확대':items[0].name;btn.setAttribute('aria-label',btn.title);
+      btn.onclick=()=>{if(items.length===1){select(items[0]);return;}lon=items.reduce((n,t)=>n+t.lon,0)/items.length;lat=items.reduce((n,t)=>n+t.lat,0)/items.length;zoom=Math.min(512,zoom*2.4);paint();};fragment.append(btn);
+    }pins.replaceChildren(fragment);
+  }
+  function renderNative(){
+    const n=window.naver.maps;markers.forEach(m=>m.setMap(null));markers=[];
+    venues.forEach(t=>{const marker=new n.Marker({map:native,title:t.name,position:new n.LatLng(t.lat,t.lon)});n.Event.addListener(marker,'click',()=>select(t));markers.push(marker);});
+  }
+  function fit(){lon=127.6;lat=36;zoom=1;if(native){native.setCenter(new window.naver.maps.LatLng(lat,lon));native.setZoom(6);}else paint();}
+  document.querySelector('#fit').onclick=fit;
+  function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
+  document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
+  el.onpointerdown=e=>{if(e.target.closest('button'))return;drag=[e.clientX,e.clientY,lon,lat];el.setPointerCapture(e.pointerId);};
+  el.onpointermove=e=>{if(!drag)return;const {scale}=geometry();lon=Math.max(123,Math.min(133,drag[2]-(e.clientX-drag[0])/(scale*.82)));lat=Math.max(32,Math.min(40,drag[3]+(e.clientY-drag[1])/scale));paint();};
+  el.onpointerup=el.onpointercancel=()=>{drag=null;};
+  new ResizeObserver(paint).observe(el);
+  fetch('./assets/coast.json').then(r=>r.json()).then(data=>{coast=data;paint();}).catch(()=>{document.querySelector('#map-label').textContent='극장 위치 · 해안선 로드 실패';});
+  if(naverKey){const script=document.createElement('script');script.src='https://oapi.map.naver.com/openapi/v3/maps.js?ncpKeyId='+encodeURIComponent(naverKey);
+    const fallback=()=>{native=null;el.hidden=false;document.querySelector('#navermap').hidden=true;document.querySelector('#map-label').textContent='전국 위치도';document.querySelector('#map-credit').hidden=false;paint();};
+    let denied=false;window.navermap_authFailure=()=>{denied=true;fallback();};
+    script.onload=()=>{if(denied||!window.naver?.maps?.Map)return;try{const host=document.querySelector('#navermap');host.hidden=false;native=new window.naver.maps.Map(host,{center:new window.naver.maps.LatLng(36,127.6),zoom:6});el.hidden=true;document.querySelector('#map-label').textContent='네이버 지도';document.querySelector('#map-credit').hidden=true;renderNative();}catch{fallback();}};document.head.append(script);}
+  return {update(items){venues=items;if(native)renderNative();else paint();}};
+}
