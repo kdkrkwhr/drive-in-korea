@@ -278,3 +278,20 @@ ts	id	event	commit	hash	note	result
 2026-11-30T07:35:37Z	forecast	sync	3e84491	86619c9e3f38ec50	Reviewed operating evidence, date-linked listings and default map visibility against the updated implementation	holds
 2026-11-30T07:35:37Z	published-program	sync	3e84491	b28d54d83b8fb39f	Reviewed operating evidence, date-linked listings and default map visibility against the updated implementation	holds
 2026-11-30T07:35:37Z	comparison	sync	3e84491	c0089a0616ddafbd	Reviewed operating evidence, date-linked listings and default map visibility against the updated implementation	holds
+2026-11-30T07:56:16Z	journey	amend	ba63f77	7f405209b3dc6c99	was {"property":"A visitor can restore cluster keyboard focus and recover from empty results; shared sessions expire at the clock boundary","covers":"app.mjs,map-engine.mjs,theater-page.mjs,minute-clock.mjs,scripts/build.mjs,scripts/serve.mjs,scripts/browser-check.mjs,detail-format.mjs","command":"node scripts/browser-check.mjs","level":"sampled"} evidence: The release adds date-based static previews, canonical sharing, facet counts, visible map center and a mobile table layout checked in the browser journey.	unchecked
+2026-11-30T07:56:16Z	state	run	ba63f77	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T07:56:16Z	transitions	run	ba63f77	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T07:56:17Z	preconditions	run	ba63f77	ab9b6f62fd402a87	exit 0, 0.2 s	holds
+2026-11-30T07:56:17Z	postconditions	run	ba63f77	ab9b6f62fd402a87	exit 0, 0.2 s	holds
+2026-11-30T07:56:17Z	invariants	run	ba63f77	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T07:56:17Z	liveness	run	ba63f77	ab9b6f62fd402a87	exit 0, 0.1 s	holds
+2026-11-30T07:56:17Z	system	run	ba63f77	ac72d34f83acf279	exit 0, 0.1 s	holds
+2026-11-30T07:56:17Z	visit	run	ba63f77	39ee7c3484250701	exit 0, 0.2 s	holds
+2026-11-30T07:56:17Z	journey	run	ba63f77	7f405209b3dc6c99	exit 0, 16.2 s	holds
+2026-11-30T07:56:34Z	refresh	run	ba63f77	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T07:56:34Z	forecast	run	ba63f77	86619c9e3f38ec50	exit 0, 0.3 s	holds
+2026-11-30T07:56:34Z	movie-metadata	run	ba63f77	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T07:56:35Z	published-program	run	ba63f77	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T07:56:35Z	comparison	run	ba63f77	55436216e9acf92f	exit 0, 0.3 s	holds
+2026-11-30T07:57:07Z	visit	sync	ba63f77	39ee7c3484250701	Reviewed static share previews, map navigation, time states and comparison layout against the browser and data checks.	holds
+2026-11-30T07:57:07Z	comparison	sync	ba63f77	55436216e9acf92f	Reviewed static share previews, map navigation, time states and comparison layout against the browser and data checks.	holds

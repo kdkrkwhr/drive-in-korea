@@ -1,6 +1,7 @@
 import {koreaDay,weekDays,matches,visitInfo,escapeHtml as e} from './model.mjs';
+import {facetCount} from './project-search.mjs';
 import {details} from './detail-view.mjs';
-import {icon,card,dateLabel,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs';
 import {observeMinute} from './minute-clock.mjs';
 import {setupMap} from './map-engine.mjs';
 import {comparisonRows} from './table-view.mjs';
@@ -52,12 +53,12 @@ function more(open) {
 function setComparison(open) {
   if(open===comparison.open)return;
   if(open){
-    $('#table-mode-slot').append(modeSwitch);
+    modeSwitch.hidden=true;
     $('#compare-filters').append(form,extraOptions);
     results.prepend(recoveryBox);
     comparison.showModal();
   }else{
-    comparison.close();
+    comparison.close();modeSwitch.hidden=false;
     dockSwitch();
     $('.result-head').before(form,extraOptions);
     list.before(recoveryBox);
@@ -72,7 +73,7 @@ function switchView(open) {
   if(open)url.searchParams.set('view','table');else url.searchParams.delete('view');
   if(open)history.pushState({cinemaTable:true},'',url);else history.replaceState(null,'',url);
   setComparison(open);render({clockOnly:true});
-  (open?$('#view-map'):$('#view-table')).focus({preventScroll:true});
+  (open?$('#close-table'):$('#view-table')).focus({preventScroll:true});
 }
 function sheetGesture(expand) {
   setSheet(expand?'expanded':selected?'detail':'compact');
@@ -93,6 +94,7 @@ function paintDetails() {
   box.querySelector('.detail-scroll').scrollTop=scroll;
   if(target)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target)?.focus({preventScroll:true});
   else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
+  else if(active?.hasAttribute('data-share'))box.querySelector('[data-share]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
   dialog.setAttribute('aria-label',selected.name);
 }
@@ -140,30 +142,39 @@ function readLocation() {
   else if(comparison.open&&previousVenue)tableRows.querySelector('[data-venue="'+CSS.escape(previousVenue)+'"] [data-open-venue]')?.focus({preventScroll:true});
   else if(returningToMap)$('#view-table').focus({preventScroll:true});
 }
-function controls(){
+function controls(day){
   $('#query-clear').hidden=!values.q;
-  document.querySelectorAll('[data-filter]').forEach(button=>{
+  document.querySelectorAll('#filters [data-filter],#filter-options [data-filter]').forEach(button=>{
     const {filter,value}=button.dataset;
     const active=(values[filter]||'')===value || (value==='호남·제주'&&['호남','제주'].includes(values.region));
     button.setAttribute('aria-pressed',String(active));
+    let badge=button.querySelector('.facet-count');
+    if(!badge){badge=document.createElement('span');badge.className='facet-count';button.append(badge);}
+    const matched=facetCount(theaters,values,filter,value,day);
+    badge.textContent=String(matched);
+    if(button.hasAttribute('aria-label')) {
+      button.dataset.label??=button.getAttribute('aria-label');
+      button.setAttribute('aria-label',button.dataset.label+' '+matched+'곳');
+    }
   });
   const count=Object.keys(options).filter(k=>options[k].some(([v])=>v===values[k])).length;
   $('#filter-count').textContent=count?' '+count:'';
 }
 function recovery(visible,day){
   const box=$('#recovery');box.hidden=visible.length>0;if(box.hidden)return;
+  const reset='<button type="button" data-reset>필터 초기화</button>';
   if(values.unverified!=='on' && theaters.some(t=>matches(t,{...values,unverified:'on'},day))){
-    box.innerHTML='<p role="status">현재 조건에 맞는 영업 미확인 기록이 있습니다.</p><div><button data-filter="unverified" data-value="on">영업 미확인 극장 포함</button></div>';
+    box.innerHTML='<p role="status">조건에 맞는 극장이 없습니다</p><div>'+reset+'<button data-filter="unverified" data-value="on">영업 미확인 극장 포함</button></div>';
     return;
   }
   const priority=['q','tonight','suv','booking','food','region'].filter(k=>values[k]);
   const key=priority.find(k=>theaters.some(t=>matches(t,{...values,[k]:''},day)))||priority[0];
   const region=values.region||'전국';
-  let message='현재 조건에 맞는 극장이 없습니다.',action='전체 조건 해제';
-  if(key==='q'){message='검색어에 맞는 극장이 없습니다.';action='검색어 지우기';}
-  else if(key==='tonight'){message=region+'에서 '+dateLabel(day)+' 회차가 확인된 극장이 없습니다.';action=priority.every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'상영 조건 해제';}
+  let action='전체 조건 해제';
+  if(key==='q'){action='검색어 지우기';}
+  else if(key==='tonight'){action=priority.every(k=>['tonight','region'].includes(k))?region+' 전체 극장 보기':'상영 조건 해제';}
   else if(key)action=names[key]+' 조건 해제';
-  box.innerHTML='<p role="status">'+e(message)+'</p><div><button id="clear" data-remove="'+e(key||'')+'">'+e(action)+'</button>'+(priority.length>1?'<button data-reset>모두 해제</button>':'')+'</div>';
+  box.innerHTML='<p role="status">조건에 맞는 극장이 없습니다</p><div>'+reset+'<button id="clear" data-remove="'+e(key||'')+'">'+e(action)+'</button></div>';
 }
 function distance(t){
   const rad=Math.PI/180;
@@ -174,13 +185,14 @@ function render({clockOnly=false}={}){
   if(values.date&&(!weekDays(today).includes(values.date)||values.date===today)){delete values.date;writeURL();}
   const day=values.date||today,when=day===today?'오늘':dateLabel(day);
   for(const select of [$('#browse-day'),$('#detail-day')])updateDaySelect(select,day,today);
-  $('#tonight').lastChild.textContent=day===today?'오늘 상영중':'상영 예정';
+  $('#tonight .chip-label').textContent=day===today?'오늘 상영중':'상영 예정';
   $('#tonight').title=when+' 회차가 확인된 극장';
   $('.map-legend .confirmed').textContent=day===today?'오늘 상영':'상영 예정';
   $('#compare-sort option[value="status"]').textContent=day===today?'오늘 상영 우선':'상영 예정 우선';
   const visible=theaters.filter(t=>matches(t,values,day));
   const info=new Map(theaters.map(t=>[t.id,visitInfo(t,now,day)]));
   const confirmed=[...info.values()].filter(v=>v.kind==='confirmed').length;
+  $('#browse-date').dateTime=day;$('#browse-date').textContent=dateBasis(day);
   $('#catalog-summary').textContent='등록 '+theaters.length+'곳 · '+when+' 상영 확인 '+confirmed+'곳';
   const order={confirmed:0,open:1,unknown:2,stopped:3};
   visible.sort(nearby?(a,b)=>distance(a)-distance(b):(a,b)=>order[info.get(a.id).kind]-order[info.get(b.id).kind]);
@@ -198,7 +210,7 @@ function render({clockOnly=false}={}){
     $('#compare-date').textContent=day.slice(0,4)+'년 '+dateLabel(day)+' 기준';
     if(rowId)[...tableRows.querySelectorAll('[data-venue="'+CSS.escape(rowId)+'"] a')].find(a=>a.getAttribute('href')===href)?.focus({preventScroll:true});
   }
-  controls();recovery(visible,day);map?.update(visible,Object.keys(values).some(key=>key!=='date'),day,clockOnly);
+  controls(day);recovery(visible,day);map?.update(visible,Object.keys(values).some(key=>key!=='date'),day,clockOnly);
   if(selected)paintDetails();
 }
 $('#near').onclick=()=>{
@@ -225,13 +237,14 @@ function handleControls(event){
   if(button){const {filter,value}=button.dataset;updateFilter(filter,values[filter]===value?'':value);return;}
   const clear=event.target.closest('[data-remove]');
   if(clear){updateFilter(clear.dataset.remove,'');return;}
-  if(event.target.closest('[data-reset]')){apply({});writeURL();render();return;}
+  if(event.target.closest('[data-reset]')){apply(values.date?{date:values.date}:{});writeURL();render();form.q.focus({preventScroll:true});return;}
+  const share=event.target.closest('[data-share]');if(share){shareTheater(share,selected.name);return;}
   const copy=event.target.closest('[data-copy]');if(copy)copyAddress(copy);
 }
 panel.addEventListener('click',handleControls);
 comparison.addEventListener('click',handleControls);
 $('#view-table').onclick=()=>switchView(true);
-$('#view-map').onclick=()=>switchView(false);
+$('#view-map').onclick=$('#close-table').onclick=()=>switchView(false);
 $('#compare-sort').onchange=()=>{results.scrollTop=0;render({clockOnly:true});};
 comparison.addEventListener('cancel',event=>{event.preventDefault();switchView(false);});
 tableRows.addEventListener('click',event=>{
@@ -258,13 +271,15 @@ let swipe=null;
 panel.addEventListener('touchstart',event=>{
   if(!mobile.matches||event.target.closest('button,a,input')||event.touches.length!==1){swipe=null;return;}
   const scroll=event.target.closest('.list,.detail-scroll,#filter-options');
-  const p=event.touches[0];swipe={x:p.clientX,y:p.clientY,atTop:!scroll||scroll.scrollTop<=0};
+  if(scroll && scroll.scrollTop>0){swipe=null;return;}
+  const p=event.touches[0];swipe={x:p.clientX,y:p.clientY,scroll};
 },{passive:true});
 panel.addEventListener('touchend',event=>{
   if(!swipe)return;const p=event.changedTouches[0],dy=p.clientY-swipe.y;
-  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(p.clientX-swipe.x)*1.5 && (dy<0||swipe.atTop))sheetGesture(dy<0);
+  if(Math.abs(dy)>60&&Math.abs(dy)>Math.abs(p.clientX-swipe.x)*1.5 && !(swipe.scroll?.scrollTop>0))sheetGesture(dy<0);
   swipe=null;
 },{passive:true});
+panel.addEventListener('touchcancel',()=>{swipe=null;},{passive:true});
 $('.close').onclick=closeDetail;
 $('#guide-open').onclick=()=>guide.showModal();$('#guide-close').onclick=()=>guide.close();
 guide.addEventListener('click',event=>{if(event.target===guide)guide.close();});

@@ -1,6 +1,7 @@
 import {escapeHtml as e, labels, isStopped, weekDays} from './model.mjs';
 
 const paths = {
+  share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
   table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M3 14h18M10 9v11"/>',
   search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/>',
   car:'<path d="m5 10 1.7-4h10.6l1.7 4M4 10h16v8H4zM7 18v2m10-2v2M7 14h2m6 0h2"/>',
@@ -31,6 +32,10 @@ export function icon(name) {
 }
 export function dateLabel(day) {
   return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(day+'T12:00:00+09:00'));
+}
+export function dateBasis(day) {
+  const weekday=new Intl.DateTimeFormat('ko-KR',{weekday:'short',timeZone:'Asia/Seoul'}).format(new Date(day+'T12:00:00+09:00'));
+  return day.slice(5,7)+'월 '+day.slice(8)+'일('+weekday+') 기준';
 }
 export function updateDaySelect(select,day,today){
   if(select.dataset.start!==today){
@@ -91,6 +96,30 @@ export async function copyAddress(button) {
     status.textContent='선택한 주소를 복사해 주세요.';
   }
 }
+let toastTimer;
+export async function shareTheater(button,name) {
+  const base=document.querySelector('link[rel="canonical"]')?.href || new URL('./',location.href);
+  const url=new URL('theaters/'+encodeURIComponent(button.dataset.share)+'/',base).href;
+  if(typeof navigator.share==='function' && (matchMedia('(pointer:coarse)').matches || navigator.maxTouchPoints>0)){
+    try {await navigator.share({title:name+' | 드라이브인 코리아',url});return;} catch { /* If the sheet closes without sharing, copy the link. */ }
+  }
+  try {
+    await navigator.clipboard.writeText(url);
+  } catch {
+    const status=button.closest('.venue-hero')?.querySelector('.copy-status');
+    if(!status)return;
+    const field=document.createElement('input');
+    field.readOnly=true;field.value=url;field.setAttribute('aria-label','공유할 극장 링크');
+    status.replaceChildren('이 링크를 선택해 복사하세요. ',field);field.focus();field.select();
+    try {if(!document.execCommand('copy'))return;} catch {return;}
+    status.replaceChildren();button.focus({preventScroll:true});
+  }
+  const toast=document.querySelector('#share-toast');
+  clearTimeout(toastTimer);
+  toast.textContent='극장 링크가 복사되었습니다. 카카오톡에 붙여넣어 공유해 보세요!';
+  toastTimer=setTimeout(()=>{toast.textContent='';},2000);
+}
+
 export function handlePosterError(event) {
   if (event.target.matches?.('img.film-art')) event.target.hidden = true;
 }

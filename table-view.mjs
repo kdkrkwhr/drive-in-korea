@@ -38,7 +38,7 @@ function entryValues(t) {
 function priceText(price) {
   if(!price)return '<span class="compare-muted">요금 문의</span>';
   const [base,...notes]=price.split(/ · |\.\s+/);
-  return '<b>'+e(base)+'</b>'+(notes.length?'<small>'+e(notes.join(' · '))+'</small>':'');
+  return '<b>'+e(base)+'</b>'+(notes.length?'<details class="price-notes"><summary>요금 상세</summary>'+e(notes.join(' · '))+'</details>':'');
 }
 
 export function comparisonRows(visible,info,day,sort,search='') {
