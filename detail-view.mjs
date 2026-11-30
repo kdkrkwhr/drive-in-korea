@@ -1,4 +1,4 @@
-import { activeWeather, currentSchedule, labels, escapeHtml as e, koreaDay } from './model.mjs';
+import { activeWeather, currentSchedule, labels, escapeHtml as e, koreaDay } from './model.mjs?v=ef0489c0e8c7';
 
 export function dateLabel(day) {
   return new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'long',day:'numeric',weekday:'short'}).format(new Date(day+'T12:00:00+09:00'));

@@ -1,4 +1,4 @@
-import {naverKey} from './runtime-config.mjs';
+import {naverKey} from './runtime-config.mjs?v=ef0489c0e8c7';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 export async function setupMap(select){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');

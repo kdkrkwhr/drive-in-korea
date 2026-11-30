@@ -1,6 +1,6 @@
-import { koreaDay, currentSchedule, matches, labels, escapeHtml } from './model.mjs';
-import { details, dateLabel } from './detail-view.mjs';
-import { setupMap } from './map-engine.mjs';
+import { koreaDay, currentSchedule, matches, labels, escapeHtml } from './model.mjs?v=ef0489c0e8c7';
+import { details, dateLabel } from './detail-view.mjs?v=ef0489c0e8c7';
+import { setupMap } from './map-engine.mjs?v=ef0489c0e8c7';
 
 const form = document.querySelector('#filters');
 const dialog = document.querySelector('#detail');
