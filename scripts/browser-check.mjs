@@ -62,7 +62,7 @@ try {
     await page.locator('#tonight').check();assert(new URL(page.url()).searchParams.has('tonight'));await page.locator('#tonight').uncheck();
     await page.locator('[name=q]').fill('광주자동차');assert.equal(await page.locator('.card').count(),1);await first.click();
     await page.locator('dialog[open] h2').waitFor();
-    assert((await page.locator('#detail a.primary').getAttribute('href')).startsWith('https://map.naver.com/'));
+    assert((await page.locator('#detail a.primary').getAttribute('href')).startsWith('https://'));assert((await page.getByRole('link',{name:'네이버 지도에서 주소 보기'}).getAttribute('href')).startsWith('https://map.naver.com/'));
     assert.equal(await page.locator('.map').isVisible(),true);assert((await page.locator('dialog h2').innerText()).includes('광주'));await page.screenshot({path:out+'/'+name+'-detail.png'});
     await page.keyboard.press('Escape');await page.locator('[name=q]').fill('xxxx');await page.locator('#clear').click();assert(await page.locator('.card').count()>1);
     await page.locator('#filter-options > summary').click();

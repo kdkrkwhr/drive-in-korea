@@ -6,12 +6,12 @@
   <meta name="theme-color" content="#163137">
   <meta name="description" content="전국 자동차극장을 지도에서 찾고 상영시간, 차량 입장 조건, 저녁 날씨와 길찾기를 확인하세요.">
   <title>드라이브인 코리아 · 전국 자동차극장 지도</title>
-  <link rel="icon" href="./assets/icon.svg"><link rel="stylesheet" href="./styles.css"><!-- canonical -->
+  <link rel="icon" href="./assets/cinema-icon.png"><link rel="apple-touch-icon" href="./assets/cinema-icon.png"><link rel="stylesheet" href="./styles.css"><!-- canonical -->
 </head>
 <body class="map-app">
 <a class="skip" href="#explore">극장 찾기로 이동</a>
 <header class="mast">
-  <a class="identity" href="./"><img src="./assets/icon.svg" alt="" width="34" height="34"><h1>전국 자동차극장 지도</h1></a>
+  <a class="identity" href="./"><img src="./assets/cinema-icon.png" alt="" width="34" height="34"><h1>전국 자동차극장 지도</h1></a>
   <details class="guide" id="guide"><summary>이용 안내</summary><div class="guide-content">
     <section id="sources"><h2>자료 안내</h2><p>지도 핀을 선택하면 상영시간과 입장 조건이 열립니다. 등록 자료만 있는 극장은 방문 전 운영 여부를 확인해 주세요.</p><a href="https://www.data.go.kr/data/15107749/standard.do">전국영화상영관표준데이터 ↗</a><a href="https://www.weather.go.kr/">기상청 날씨누리 ↗</a></section>
     <!-- directory -->
@@ -24,21 +24,27 @@
       <label class="search"><i class="glass" aria-hidden="true"></i><input type="search" name="q" aria-label="극장명 또는 지역 검색" placeholder="극장명 또는 지역 검색" autocomplete="off"></label>
       <details id="filter-options"><summary>상세 필터<span id="filter-count"></span></summary><div class="filter-grid">
         <label class="select"><span>권역</span><select name="region"><option value="">전국</option></select></label>
-        <label class="select"><span>차량</span><select name="suv"><option value="">전체</option><option value="admit">SUV 입장 가능</option><option value="conditional">SUV 조건부</option><option value="no">SUV 불가</option></select></label>
+        <label class="select"><span>차량</span><select name="suv"><option value="">전체</option><option value="admit">SUV 가능 · 조건부 포함</option><option value="yes">SUV 제한 없음</option><option value="conditional">SUV 조건부</option><option value="no">SUV 불가</option><option value="unknown">SUV 정책 미확인</option></select></label>
         <label class="select"><span>발권</span><select name="booking"><option value="">전체</option><option value="online">온라인 예매</option><option value="onsite">현장 발권</option></select></label>
         <label class="select"><span>반입</span><select name="food"><option value="">전체</option><option value="yes">외부 음식 가능</option><option value="conditional">조건부 허용</option><option value="no">반입 불가</option></select></label>
+        <label class="suspended"><input type="checkbox" name="stopped">휴업·폐업 포함</label>
       </div></details>
       <label class="tonight"><input type="checkbox" name="tonight" id="tonight">오늘 상영 확인</label>
     </form>
+    <div id="chips" class="chips" aria-label="적용된 조건"></div>
   </section>
   <section class="directory" aria-label="극장 목록">
     <div class="listhead"><strong>극장 목록 <span id="count" aria-live="polite"></span></strong><button type="button" id="list-toggle" aria-controls="list" aria-expanded="false">목록 열기</button></div>
     <div id="list" class="list"><p class="empty">극장 목록을 불러오는 중입니다.</p></div>
   </section>
   <section class="map" aria-label="전국 자동차극장 위치 지도">
-    <div id="navermap" hidden></div><div id="atlasmap"><canvas aria-hidden="true"></canvas><div id="pins"></div></div>
+    <div id="navermap" hidden></div><div id="atlasmap"><canvas aria-hidden="true"></canvas></div><div id="pins"></div>
+    <div id="cluster-panel" class="map-pop" aria-label="겹친 극장 목록" hidden></div>
+    <div id="recovery" class="map-pop recovery" hidden><p role="status"></p><div></div></div>
     <div class="map-title"><i></i><span id="map-label">전국 위치도</span></div>
-    <div class="map-tools"><button id="fit" type="button" aria-label="전국 지도 보기" title="전국 보기">◎</button><button id="plus" type="button" aria-label="지도 확대">+</button><button id="minus" type="button" aria-label="지도 축소">−</button></div>
+    <div class="map-tools"><button id="fit" type="button" aria-label="전국 지도 보기" title="전국 보기">전국</button><button id="near" type="button" aria-label="내 주변 극장 보기">내 주변</button><button id="plus" type="button" aria-label="지도 확대">+</button><button id="minus" type="button" aria-label="지도 축소">−</button></div>
+    <p id="location-note" role="status" hidden></p>
+    <details class="map-legend"><summary>핀 안내</summary><ul><li>● 오늘 상영 확인</li><li>◆ 운영 확인</li><li>◇ 운영 확인 필요</li><li>Ⅱ 휴업·폐업</li><li>숫자 · 인접 극장 수</li></ul></details>
     <small class="credit" id="map-credit">지도 자료 · Natural Earth</small>
   </section>
   <dialog id="detail" aria-label="극장 상세"><button class="close" type="button" aria-label="상세 닫기">×</button><div id="detail-content"></div></dialog>
