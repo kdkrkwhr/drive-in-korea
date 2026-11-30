@@ -1,9 +1,10 @@
-import {koreaDay, visitInfo} from './model.mjs?v=eee690d5b434';
-import {naverKey} from './runtime-config.mjs?v=eee690d5b434';
+import {koreaDay, visitInfo} from './model.mjs?v=98bcfe38322b';
+import {naverKey} from './runtime-config.mjs?v=98bcfe38322b';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap){
   const el=document.querySelector('#atlasmap'), canvas=el.querySelector('canvas'), pins=document.querySelector('#pins');
+  const surface=document.querySelector('#map-frame')||el.parentElement;
   let coast=[],venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
   let reframe=focusResults;
   function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
@@ -27,6 +28,10 @@ export async function setupMap(select,sheetLayout,onMapTap){
     const right=expanded?16:small?105:mobile?61:72,top=expanded?12:mobile?(h<=460?80:56):38;
     const bottom=mobile?Math.min(sheet.offsetHeight+(expanded?8:22),h-top-40):36;
     return {left,right,top,bottom,w:Math.max(40,w-left-right),h:Math.max(40,h-top-bottom)};
+  }
+  function nativePadding() {
+    const {left,right,top,bottom}=viewport();
+    return {left,right,top,bottom:Math.max(0,bottom-(pins.clientHeight-surface.clientHeight))};
   }
   function focusPoint(view) {
     if(selectedVenue && !sheetLayout.matches){
@@ -65,7 +70,7 @@ export async function setupMap(select,sheetLayout,onMapTap){
     if(!projection?.fromCoordToOffset)return null;
     const p=projection.fromCoordToOffset(new window.naver.maps.LatLng(t.lat,t.lon));
     const center=projection.fromCoordToOffset(native.getCenter());
-    return [pins.clientWidth/2+p.x-center.x,pins.clientHeight/2+p.y-center.y];
+    return [surface.clientWidth/2+p.x-center.x,surface.clientHeight/2+p.y-center.y];
   }
   function clusterMenu(items,key){
     closeGroup();groupKey=key;popup.hidden=false;
@@ -150,7 +155,7 @@ export async function setupMap(select,sheetLayout,onMapTap){
     const sw=new n.LatLng(south,west),ne=new n.LatLng(north,east);
     const view=viewport();
     if(!projection?.fromOffsetToCoord || !native.getCenter()){
-      native.fitBounds(new n.LatLngBounds(sw,ne),view);
+      native.fitBounds(new n.LatLngBounds(sw,ne),nativePadding());
       return;
     }
     const a=projection.fromCoordToOffset(sw),b=projection.fromCoordToOffset(ne);
@@ -220,15 +225,16 @@ export async function setupMap(select,sheetLayout,onMapTap){
     if(tapped)tapMap();
   };
   el.onpointercancel=event=>{if(event.pointerId===drag?.id)drag=null;};
-  new ResizeObserver(()=>{
+  const resize=new ResizeObserver(entries=>{
     if(native){
-      const area=el.parentElement;
+      const area=surface;
       const center=native.getCenter();
       native.setSize(new window.naver.maps.Size(area.clientWidth,area.clientHeight));
-      if(selectedVenue)reframe();else native.setCenter(center);
+      if(selectedVenue&&entries.some(entry=>entry.target===el.parentElement))reframe();else native.setCenter(center);
       drawSoon();
     }else paint();
-  }).observe(el.parentElement);
+  });
+  resize.observe(el.parentElement);resize.observe(surface);
   const overlays=new ResizeObserver(drawSoon);
   for(const overlay of [sheet,document.querySelector('.map-legend')])overlays.observe(overlay);
   layer.onclick=()=>{
@@ -275,7 +281,7 @@ export async function setupMap(select,sheetLayout,onMapTap){
   }
   function centerOn(x,y,scale,visibleCenter=false,pan=false){
     if(native){
-      const area=el.parentElement;
+      const area=surface;
       native.setSize(new window.naver.maps.Size(area.clientWidth,area.clientHeight));
       const n=window.naver.maps,coord=new n.LatLng(y,x);
       if(!pan)native.updateBy(coord,scale);
@@ -300,7 +306,7 @@ export async function setupMap(select,sheetLayout,onMapTap){
       if(!projection?.fromOffsetToCoord)return null;
       const center=projection.fromCoordToOffset(native.getCenter());
       const [x,y]=focusPoint(viewport());
-      const coord=projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-pins.clientWidth/2,center.y+y-pins.clientHeight/2));
+      const coord=projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-surface.clientWidth/2,center.y+y-surface.clientHeight/2));
       return {coord,level:native.getZoom()};
     },
     restoreVisibleView(view){
@@ -329,8 +335,8 @@ export async function setupMap(select,sheetLayout,onMapTap){
         if(!native){centerOn(t.lon,t.lat,6);return;}
         const n=window.naver.maps;
         const bounds=new n.LatLngBounds(new n.LatLng(coords.latitude,coords.longitude),new n.LatLng(coords.latitude,coords.longitude));
-        bounds.extend(new n.LatLng(t.lat,t.lon));const {left,right,top,bottom}=viewport();
-        native.fitBounds(bounds,{left,right,top,bottom,maxZoom:13});drawSoon();
+        bounds.extend(new n.LatLng(t.lat,t.lon));
+        native.fitBounds(bounds,{...nativePadding(),maxZoom:13});drawSoon();
       });
     },
     focusVenue(t){selectedVenue=t;closeGroup();useView(()=>centerOn(t.lon,t.lat,native?Math.max(11,native.getZoom()):Math.max(zoom,2.2),true,true));},

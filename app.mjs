@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=eee690d5b434';
-import {facetCount} from './project-search.mjs?v=eee690d5b434';
-import {details} from './detail-view.mjs?v=eee690d5b434';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=eee690d5b434';
-import {observeMinute} from './minute-clock.mjs?v=eee690d5b434';
-import {setupMap} from './map-engine.mjs?v=eee690d5b434';
-import {comparisonRows} from './table-view.mjs?v=eee690d5b434';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,escapeHtml as e} from './model.mjs?v=98bcfe38322b';
+import {facetCount} from './project-search.mjs?v=98bcfe38322b';
+import {details} from './detail-view.mjs?v=98bcfe38322b';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect} from './detail-format.mjs?v=98bcfe38322b';
+import {observeMinute} from './minute-clock.mjs?v=98bcfe38322b';
+import {setupMap} from './map-engine.mjs?v=98bcfe38322b';
+import {comparisonRows} from './table-view.mjs?v=98bcfe38322b';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -55,6 +55,7 @@ function setSheet(mode) {
   const open=mode==='expanded';
   $('#list-toggle').setAttribute('aria-expanded',String(open));
   labelSheet(mode);
+  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
   if(camera)map.restoreVisibleView(camera);
   if(previous==='peek'&&mode===resumeDetail?.mode){
     const scroll=dialog.querySelector('.detail-scroll');
@@ -64,7 +65,6 @@ function setSheet(mode) {
     }
     resumeDetail=null;
   }
-  document.documentElement.style.setProperty('--sheet-size',mobile.matches?panel.offsetHeight+'px':'0px');
 }
 function labelSheet(mode){
   const sessions=mode==='detail'?dialog.querySelectorAll('.showtimes li').length:0;
