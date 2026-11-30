@@ -110,11 +110,14 @@ function paintDetails() {
   dialog.setAttribute('aria-label',selected.name);
 }
 function show(t,push=true,pinKey=null) {
-  if(comparison.open)setComparison(false);
+  const fromTable=comparison.open;
+  if(fromTable)setComparison(false);
   if(!dialog.open){
     saved={camera:map.capture(),pinKey,scroll:listScroller().scrollTop,sheet:panel.dataset.sheet,more:!$('#filter-options').hidden};
     returnFocus=document.activeElement;
     saved.cardId=returnFocus?.closest('.card')?.dataset.id;
+    const toMap=Boolean(pinKey)||(mobile.matches&&saved.sheet==='compact');
+    $('#return-label').textContent=fromTable?'비교표로':toMap?'지도로':'목록으로';
   }
   if(push){
     const url=new URL(location.href);url.searchParams.delete('view');url.searchParams.set('venue',t.id);
@@ -247,15 +250,24 @@ function render({clockOnly=false}={}){
   if(selected)paintDetails();
 }
 $('#near').onclick=()=>{
-  const note=$('#location-note');note.hidden=false;
-  const fail=()=>{note.textContent='위치를 확인할 수 없어요. 권역을 선택해 주세요.';};
+  const note=$('#location-note'),message=note.querySelector('[role=status]'),choose=$('#choose-region');
+  note.hidden=false;choose.hidden=true;
+  const fail=()=>{message.textContent='현재 위치를 확인할 수 없어요.';choose.hidden=false;};
   if(!navigator.geolocation){fail();return;}
-  note.textContent='현재 위치 확인 중…';
+  message.textContent='현재 위치 확인 중…';
   navigator.geolocation.getCurrentPosition(({coords})=>{
     nearby=coords;render();const first=theaters.filter(t=>matches(t,values,values.date||koreaDay())).sort((a,b)=>distance(a)-distance(b))[0];
-    if(first){map.around(coords,first);note.textContent='가까운 극장 순 · 직선거리 기준';}
-    else note.textContent='이 조건에 맞는 극장이 없습니다.';
+    if(first){map.around(coords,first);message.textContent='가까운 극장 순 · 직선거리 기준';}
+    else message.textContent='이 조건에 맞는 극장이 없습니다.';
   },fail,{timeout:8000,maximumAge:60000});
+};
+$('#close-location').onclick=()=>{
+  $('#location-note').hidden=true;
+  $(mobile.matches&&panel.dataset.sheet==='expanded'?'#list-toggle':'#near').focus({preventScroll:true});
+};
+$('#choose-region').onclick=()=>{
+  $('#location-note').hidden=true;focusSearch();
+  (form.querySelector('.region-row [aria-pressed=true]')||form.querySelector('.region-row button')).focus();
 };
 $('#fit').addEventListener('click',()=>{
   if(mobile.matches&&!selected){more(false);setSheet('compact');}

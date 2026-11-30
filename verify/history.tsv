@@ -371,3 +371,5 @@ ts	id	event	commit	hash	note	result
 2026-11-30T08:35:03Z	forecast	sync	6d4b024	b2a3f9fd2d1047e2	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
 2026-11-30T08:41:22Z	journey	run	e4771d8	c42daaa71b67a5b6	exit 0, 72.4 s	holds
 2026-11-30T08:42:35Z	journey	sync	e4771d8	c42daaa71b67a5b6	Read compact detail markup, map edge placement, and Enter/ArrowDown result focus. The browser journey now opens a landscape search result with Enter and the other state checks still hold.	holds
+2026-11-30T08:46:42Z	journey	run	f2cf45c	7c31f0527ef2db97	exit 0, 25.4 s	holds
+2026-11-30T08:47:08Z	journey	sync	f2cf45c	7c31f0527ef2db97	Verified that a denied geolocation prompt leaves national map controls usable and offers keyboard return and region selection. Detail return labels reflect the actual route.	holds

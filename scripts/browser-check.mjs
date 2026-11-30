@@ -91,14 +91,22 @@ try {
   assert(await sdkPage.locator('#atlasmap').isVisible());
   await sdkPage.close();
   const landscape=await browser.newPage({viewport:{width:844,height:390},isMobile:true,hasTouch:true});
+  await landscape.addInitScript(()=>Object.defineProperty(navigator,'geolocation',{value:{getCurrentPosition:(_,failure)=>failure({code:1})}}));
   await landscape.goto(addr);await landscape.locator('#sheet-table:enabled').waitFor();
   assert((await landscape.locator('#panel').boundingBox()).height<80);
+  await landscape.locator('#near').click();await landscape.locator('#choose-region').waitFor();
+  await landscape.locator('#fit').click();await landscape.locator('#close-location').click();
+  assert(await landscape.locator('#near').evaluate(el=>el===document.activeElement));
+  await landscape.locator('#near').click();await landscape.locator('#choose-region').click();
+  assert(await landscape.locator('.region-row button').first().evaluate(el=>el===document.activeElement));
+  await landscape.reload();await landscape.locator('#sheet-table:enabled').waitFor();
   await landscape.keyboard.press('Tab');assert(await landscape.locator('.skip').evaluate(el=>el===document.activeElement));
   await landscape.keyboard.press('Enter');assert(await landscape.locator('#query').evaluate(el=>el===document.activeElement));
   await landscape.locator('#query').fill('광주');await landscape.locator('#query').press('Enter');
   assert(await landscape.locator('.card[data-id="gwangju"]').evaluate(el=>el===document.activeElement));
   await landscape.keyboard.press('Enter');
   assert.equal(new URL(landscape.url()).searchParams.get('venue'),'gwangju');
+  assert.equal(await landscape.locator('#return-label').innerText(),'목록으로');
   await landscape.locator('#minimize-detail').click();assert((await landscape.locator('#panel').boundingBox()).height<80);
   assert(await landscape.locator('#dock-session').isVisible());await landscape.close();
   const offlinePage=await browser.newPage({viewport:{width:390,height:844},hasTouch:true,isMobile:true});
@@ -170,6 +178,7 @@ try {
   await journey.clock.pauseAt(new Date('2026-11-30T19:19:59+09:00'));
   await journey.goto(addr+'/theaters/gwangju/');await journey.waitForFunction(()=>document.querySelector('.showtimes .upcoming')?.textContent.includes('첫 회차'));
   await journey.waitForFunction(()=>document.querySelector('#detail .film-art')?.hidden);
+  assert.equal(await journey.locator('#return-label').innerText(),'지도로');
   assert.equal(new URL(journey.url()).searchParams.get('venue'),'gwangju');
   assert.equal(new URL(journey.url()).hash,'#explore');
   assert.match(await journey.locator('#detail .basis-date').textContent(),/11월 30일\(월\) 기준/);
@@ -222,6 +231,7 @@ try {
   await journey.locator('#query').fill('화요일 검증 영화');
   assert.equal(await journey.locator('#compare-rows tr').count(),1);
   await journey.locator('[data-open-venue]').click();
+  assert.equal(await journey.locator('#return-label').innerText(),'비교표로');
   await journey.locator('#detail-day').selectOption('2026-12-02');
   await journey.evaluate(()=>{
     Object.defineProperty(navigator,'share',{configurable:true,value:undefined});
