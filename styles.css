@@ -39,5 +39,14 @@
     box-shadow: 0 1px 5px #12342c55;
   }
   .pin.group::before { width: 30px; height: 30px; background: #f2cd75; }
+  .static-index summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+  .sources a { display: inline-flex; align-items: center; min-height: 44px; }
+}
+@media (max-width: 360px) {
+  .nav nav a { font-size: 12px; }
+}
+@media (max-width: 310px) {
+  #atlasmap, #navermap { width: calc(100% - 54px); }
+  .map-tools { top: 6px; right: 5px; }
 }
 
