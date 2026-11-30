@@ -73,7 +73,10 @@ export async function setupMap(select){
     for(const t of venues){
       const p=project(t);if(!p)continue;
       const [x,y]=p;if(x<-20||x>width+20||y<-20||y>height+40)continue;
-      const near=t.id===selectedId?null:groups.find(g=>!g.selected&&Math.abs(g.x-x)<(g.items.length>1?72:109) && Math.abs(g.y-y)<37);
+      // On a folded phone the edge labels extend inward and may wrap to two lines.
+      const narrow=width<310;
+      const near=t.id===selectedId?null:groups.find(g=>!g.selected &&
+        Math.abs(g.x-x)<(narrow?140:g.items.length>1?72:109) && Math.abs(g.y-y)<(narrow?49:37));
       if(near)near.items.push(t);else groups.push({x,y,items:[t],selected:t.id===selectedId});
     }
     const active=pins.contains(document.activeElement)?document.activeElement.dataset.key:null;

@@ -92,3 +92,5 @@ ts	id	event	commit	hash	note	result
 2026-11-30T04:37:32Z	journey	sync	29f4522	418ae2fc0b97218e	Map labels near viewport edges expand inward, retaining the same pin key, location and keyboard focus.	holds
 2026-11-30T04:39:22Z	journey	run	29f4522	38af707ab2ee13d6	exit 0, 7.6 s	holds
 2026-11-30T04:39:30Z	journey	sync	29f4522	38af707ab2ee13d6	Naver bounds are fitted to the visible screen between the panel and controls. Focus and history are tested through the sheet transition.	holds
+2026-11-30T04:42:32Z	journey	run	d0e4918	d8f04bc3d1626a5b	exit 0, 7.2 s	holds
+2026-11-30T04:42:39Z	journey	sync	d0e4918	d8f04bc3d1626a5b	Allow wrapped marker labels a larger separation in the 280px folded viewport.	holds
