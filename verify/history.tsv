@@ -782,3 +782,18 @@ ts	id	event	commit	hash	note	result
 2026-11-30T10:43:10Z	comparison	run	c147bdc	c5fc4148679bce91	exit 0, 0.4 s	holds
 2026-11-30T10:43:11Z	visit	sync	c147bdc	6d2343e2fc881a07	Tested a delayed cancellation across a full repaint, clipboard denial, source labels on the weekly timetable, and mobile map return behavior.	holds
 2026-11-30T10:43:12Z	journey	sync	c147bdc	d8ef75f32b958409	Tested a delayed cancellation across a full repaint, clipboard denial, source labels on the weekly timetable, and mobile map return behavior.	holds
+2026-11-30T10:46:09Z	state	run	d0761e2	56c61aac96c15e2e	exit 0, 0.2 s	holds
+2026-11-30T10:46:09Z	transitions	run	d0761e2	56c61aac96c15e2e	exit 0, 0.2 s	holds
+2026-11-30T10:46:09Z	preconditions	run	d0761e2	56c61aac96c15e2e	exit 0, 0.2 s	holds
+2026-11-30T10:46:09Z	postconditions	run	d0761e2	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:46:09Z	invariants	run	d0761e2	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:46:09Z	liveness	run	d0761e2	56c61aac96c15e2e	exit 0, 0.1 s	holds
+2026-11-30T10:46:09Z	system	run	d0761e2	1df186496e9184b5	exit 0, 0.2 s	holds
+2026-11-30T10:46:10Z	visit	run	d0761e2	6d2343e2fc881a07	exit 0, 0.2 s	holds
+2026-11-30T10:46:10Z	journey	run	d0761e2	cbf14adedfc64102	exit 0, 37.1 s	holds
+2026-11-30T10:46:47Z	refresh	run	d0761e2	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T10:46:47Z	forecast	run	d0761e2	ed47584dff4fe228	exit 0, 0.4 s	holds
+2026-11-30T10:46:48Z	movie-metadata	run	d0761e2	7f4ef09ff9fdb2e0	exit 0, 0.4 s	holds
+2026-11-30T10:46:48Z	published-program	run	d0761e2	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T10:46:49Z	comparison	run	d0761e2	c5fc4148679bce91	exit 0, 0.3 s	holds
+2026-11-30T10:46:49Z	journey	sync	d0761e2	cbf14adedfc64102	Mobile map gestures preserve the touched place when zooming by a factor of two, keep the compact strip, and restore the source marker after visiting details.	holds

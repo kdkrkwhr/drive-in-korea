@@ -243,6 +243,18 @@ try {
   const afterPin=await mapPins();
   assert.deepEqual(afterPin.map(p=>p.key),beforePin.map(p=>p.key));
   assert(afterPin.every((p,i)=>Math.abs(p.x-beforePin[i].x)<1&&Math.abs(p.y-beforePin[i].y)<1),'Clearing a visible pin restores the same map landmarks');
+  // Pinching around a visible landmark must magnify its distance from the touch midpoint.
+  const landmark=beforePin.find(pin=>pin.x>55&&pin.x<335&&pin.y>110&&pin.y<620);
+  assert(landmark,'Seoul opens with a visible landmark for the touch check');
+  const midpoint={x:landmark.x,y:landmark.y+50};
+  const cdp=await journey.context().newCDPSession(journey);
+  const contacts=gap=>[-1,1].map((side,i)=>({id:i+1,x:midpoint.x+side*gap,y:midpoint.y,radiusX:3,radiusY:3}));
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:contacts(24)});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:contacts(48)});
+  await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+  await journey.waitForFunction(({key,y})=>Math.abs(parseFloat(document.querySelector('.pin[data-key="'+key+'"]')?.style.top)-(y-100))<2,{key:landmark.key,y:midpoint.y});
+  assert.equal(await journey.locator('#panel').getAttribute('data-sheet'),'compact');
+  await cdp.detach();
   await journey.locator('#sheet-table').click();await journey.locator('#close-table').click();
   assert.equal(await journey.locator('#pins [data-key*=jeju]').count(),0);
   await journey.locator('#fit').click();await journey.locator('.pin.group').first().waitFor();
