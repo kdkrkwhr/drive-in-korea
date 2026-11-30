@@ -3,12 +3,13 @@ import {createServer} from 'node:http';
 import {publicImageType} from '../scripts/build-sitemap.mjs';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
-import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays} from '../model.mjs';
+import {currentSchedule,koreaDay,matches,eveningSlots,activeWeather,visitInfo,weekDays,matchingProgram} from '../model.mjs';
 import {comparisonRows} from '../table-view.mjs';
 import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../scripts/schedules.mjs';
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
+import {card} from '../detail-format.mjs';
 import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
@@ -66,6 +67,22 @@ test('KOBIS drive-in schedule binds the selected venue and business day, and use
   await assert.rejects(kobisSchedule(url,day,async()=>({...form,html:form.html.replace('002294','000001')})),/Missing KOBIS theater/);
   const empty=await kobisSchedule(url,day,async(href,request)=>request?{html:'{"theater":[{}],"schedule":[]}'}:form);
   assert.deepEqual(empty.program.shows,[]);
+});
+test('remaining screenings expire at their Korean start time while the full day remains searchable',()=>{
+  const last=venue.schedule.shows.map(row=>row.time).sort().at(-1);
+  const start=new Date(day+'T'+last+':00+09:00');
+  assert(matches(venue,{remaining:'on'},day,new Date(start.getTime()-1000)));
+  assert(!matches(venue,{remaining:'on'},day,start));
+  assert(matches(venue,{tonight:'on'},day,start));
+});
+test('movie search cards and remaining-start filters follow the queried movie',()=>{
+  const theater={...venue,schedule:{...venue.schedule,shows:[row,{title:'슬픈 열대',time:'20:00'}]}};
+  const now=new Date(day+'T19:30:00+09:00'),schedule=currentSchedule(theater,day);
+  const program=matchingProgram(theater,'폭설',schedule,now,day);
+  assert.match(card(theater,visitInfo(theater,now,day),'',program),/폭설 · 남은 회차 없음/);
+  assert(!matches(theater,{q:'폭설',remaining:'on'},day,now));
+  assert(matches(theater,{q:'슬픈열대',remaining:'on'},day,now));
+  assert.equal(matchingProgram(theater,'광주',schedule,now,day),null);
 });
 test('weekly schedules use only the requested KST date across month and year boundaries',async()=>{
   assert.deepEqual(weekDays('2026-12-29'),['2026-12-29','2026-12-30','2026-12-31','2027-01-01','2027-01-02','2027-01-03','2027-01-04']);

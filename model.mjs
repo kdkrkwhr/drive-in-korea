@@ -50,11 +50,22 @@ export function scheduleMessage(schedule) {
   return schedule.reason === 'noSource' ? '공개 시간표 출처 미확인' : '극장 문의';
 }
 
+function nextShow(shows,now,day) {
+  const koreaTime=new Date(now.getTime()+9*3600000).toISOString();
+  const today=koreaTime.slice(0,10),minute=koreaTime.slice(11,16);
+  return shows.filter(row=>day>today||(day===today&&row.time>minute)).sort((a,b)=>a.time.localeCompare(b.time))[0];
+}
+const compact=s=>s.toLowerCase().replace(/\s/g,'');
+export function matchingProgram(theater,query,schedule,now,day) {
+  if(!query)return null;
+  const needle=compact(query);
+  if(!needle||compact([theater.name,theater.city,theater.region,theater.address].join(' ')).includes(needle))return null;
+  const films=schedule.shows.filter(row=>compact(row.title).includes(needle));
+  return films.length?{next:nextShow(films,now,day),title:films[0].title}:null;
+}
 export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   const schedule = currentSchedule(theater, day);
-  const minute = new Date(now.getTime() + 9 * 3600000).toISOString().slice(11, 16);
-  const today=koreaDay(now),future=day>today;
-  const next=schedule.shows.filter(row=>future||(day===today&&row.time>minute)).sort((a,b)=>a.time.localeCompare(b.time))[0];
+  const future=day>koreaDay(now),next=nextShow(schedule.shows,now,day);
   if (isStopped(theater)) return {kind:'stopped', status:labels.operation[theater.operation], summary:'운영 공지를 확인해 주세요.'};
   if (schedule.status === 'confirmed') {
     return {kind:'confirmed',status:future?'상영 예정':'오늘 상영 확인',future,next,summary:next ? next.time + ' ' + next.title : '오늘 남은 회차 없음'};
@@ -66,8 +77,7 @@ export function visitInfo(theater, now = new Date(), day = koreaDay(now)) {
   return {kind:theater.operation === 'open' ? 'open' : 'unknown', status:theater.programMode === 'event' ? '행사 연계 상영' : labels.operation[theater.operation], summary};
 }
 
-export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, stopped=false, unverified=''}, day = koreaDay()) {
-  const compact = s => s.toLowerCase().replace(/\s/g,'');
+export function matches(t, {q='', region='', suv='', booking='', food='', tonight=false, remaining=false, stopped=false, unverified=''}, day = koreaDay(), now = new Date()) {
   const schedule = currentSchedule(t, day);
   const haystack = [t.name, t.city, t.region, t.address, ...schedule.shows.map(row => row.title)];
   const inRegion = !region || t.region === region || (region === '호남·제주' && ['호남','제주'].includes(t.region));
@@ -75,7 +85,7 @@ export function matches(t, {q='', region='', suv='', booking='', food='', tonigh
   return (verified || unverified === 'on') && (stopped || !isStopped(t)) && (!q || compact(haystack.join(' ')).includes(compact(q))) &&
     inRegion && (!suv || (suv === 'admit' ? ['yes','conditional'].includes(t.suv) : t.suv === suv)) &&
     (!booking || t.booking === booking || (t.booking === 'both' && ['online','onsite'].includes(booking))) &&
-    (!food || t.food === food) && (!tonight || schedule.status === 'confirmed');
+    (!food || t.food === food) && (!tonight || schedule.status === 'confirmed') && (!remaining || Boolean((matchingProgram(t,q,schedule,now,day)||{next:nextShow(schedule.shows,now,day)}).next));
 }
 
 export function activeWeather(t, day = koreaDay()) {

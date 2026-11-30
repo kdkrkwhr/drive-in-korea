@@ -331,3 +331,41 @@ ts	id	event	commit	hash	note	result
 2026-11-30T08:22:15Z	journey	sync	9d82ca8	6425a3bff0fc6234	Read the selected camera, fold layout, dated crawler page and receiver redirect. The passing browser journey checks each transition.	holds
 2026-11-30T08:25:05Z	journey	run	1275b12	a6047374f0f469f9	exit 0, 21.2 s	holds
 2026-11-30T08:25:27Z	journey	sync	1275b12	a6047374f0f469f9	Verified 844x390 search by keyboard, visible result selection and a 57px minimized venue dock after changing the responsive sheet breakpoint and scroll owner.	holds
+2026-11-30T08:30:04Z	state	run	6d4b024	2bb8b66ca3dabb71	exit 0, 0.4 s	holds
+2026-11-30T08:30:04Z	transitions	run	6d4b024	2bb8b66ca3dabb71	exit 0, 0.3 s	holds
+2026-11-30T08:30:04Z	preconditions	run	6d4b024	2bb8b66ca3dabb71	exit 0, 0.3 s	holds
+2026-11-30T08:30:05Z	postconditions	run	6d4b024	2bb8b66ca3dabb71	exit 0, 0.3 s	holds
+2026-11-30T08:30:05Z	invariants	run	6d4b024	2bb8b66ca3dabb71	exit 0, 0.3 s	holds
+2026-11-30T08:30:05Z	liveness	run	6d4b024	2bb8b66ca3dabb71	exit 0, 0.3 s	holds
+2026-11-30T08:30:06Z	system	run	6d4b024	abf8ca85fa65a3b1	exit 0, 0.3 s	holds
+2026-11-30T08:30:06Z	visit	run	6d4b024	e4e6b635e5e40c14	exit 0, 0.3 s	holds
+2026-11-30T08:30:06Z	journey	run	6d4b024	8d2e34959c2d8b9e	exit 0, 42.6 s	holds
+2026-11-30T08:30:49Z	refresh	run	6d4b024	c62589a69718182a	exit 0, 1.3 s	holds
+2026-11-30T08:30:50Z	forecast	run	6d4b024	2856b3e1c23ed734	exit 0, 0.9 s	holds
+2026-11-30T08:30:51Z	movie-metadata	run	6d4b024	7f4ef09ff9fdb2e0	exit 0, 1 s	holds
+2026-11-30T08:30:52Z	published-program	run	6d4b024	b28d54d83b8fb39f	exit 0, 0.8 s	holds
+2026-11-30T08:30:53Z	comparison	run	6d4b024	55436216e9acf92f	exit 0, 0.8 s	holds
+2026-11-30T08:34:37Z	state	run	6d4b024	c021656c398ef21d	exit 0, 0.2 s	holds
+2026-11-30T08:34:37Z	transitions	run	6d4b024	c021656c398ef21d	exit 0, 0.2 s	holds
+2026-11-30T08:34:37Z	preconditions	run	6d4b024	c021656c398ef21d	exit 0, 0.1 s	holds
+2026-11-30T08:34:37Z	postconditions	run	6d4b024	c021656c398ef21d	exit 0, 0.1 s	holds
+2026-11-30T08:34:37Z	invariants	run	6d4b024	c021656c398ef21d	exit 0, 0.1 s	holds
+2026-11-30T08:34:38Z	liveness	run	6d4b024	c021656c398ef21d	exit 0, 0.1 s	holds
+2026-11-30T08:34:38Z	system	run	6d4b024	05a7d02cb8f15f23	exit 0, 0.1 s	holds
+2026-11-30T08:34:38Z	visit	run	6d4b024	51863fbcfd1327a4	exit 0, 0.2 s	holds
+2026-11-30T08:34:38Z	journey	run	6d4b024	57df874564efb1ae	exit 0, 19.4 s	holds
+2026-11-30T08:34:57Z	refresh	run	6d4b024	c62589a69718182a	exit 0, 0.5 s	holds
+2026-11-30T08:34:58Z	forecast	run	6d4b024	b2a3f9fd2d1047e2	exit 0, 0.3 s	holds
+2026-11-30T08:34:58Z	movie-metadata	run	6d4b024	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T08:34:58Z	published-program	run	6d4b024	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-11-30T08:34:59Z	comparison	run	6d4b024	55436216e9acf92f	exit 0, 0.3 s	holds
+2026-11-30T08:35:00Z	state	sync	6d4b024	c021656c398ef21d	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:00Z	transitions	sync	6d4b024	c021656c398ef21d	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:00Z	preconditions	sync	6d4b024	c021656c398ef21d	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:01Z	postconditions	sync	6d4b024	c021656c398ef21d	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:01Z	invariants	sync	6d4b024	c021656c398ef21d	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:01Z	liveness	sync	6d4b024	c021656c398ef21d	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:02Z	system	sync	6d4b024	05a7d02cb8f15f23	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:02Z	visit	sync	6d4b024	51863fbcfd1327a4	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:02Z	journey	sync	6d4b024	57df874564efb1ae	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
+2026-11-30T08:35:03Z	forecast	sync	6d4b024	b2a3f9fd2d1047e2	Read the model and display changes: Korean-day evidence and weather rules still apply, with additional cases for remaining films, delayed catalog loading, stale viewing links and focused comparisons.	holds
