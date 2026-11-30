@@ -547,3 +547,18 @@ ts	id	event	commit	hash	note	result
 2026-11-30T09:41:05Z	published-program	run	2a1bf8f	b28d54d83b8fb39f	exit 0, 1 s	holds
 2026-11-30T09:41:06Z	comparison	run	2a1bf8f	c1a9046a1c7a1880	exit 0, 1.2 s	holds
 2026-11-30T09:41:10Z	journey	sync	2a1bf8f	46c5be2c94e2c612	Measured marker collision and filtered map camera across responsive states, time-aware reading position restoration, and an offline 568px landscape layout.	holds
+2026-11-30T09:44:10Z	state	run	557db9e	436955afc93e3778	exit 0, 0.5 s	holds
+2026-11-30T09:44:11Z	transitions	run	557db9e	436955afc93e3778	exit 0, 0.4 s	holds
+2026-11-30T09:44:11Z	preconditions	run	557db9e	436955afc93e3778	exit 0, 0.3 s	holds
+2026-11-30T09:44:11Z	postconditions	run	557db9e	436955afc93e3778	exit 0, 0.3 s	holds
+2026-11-30T09:44:12Z	invariants	run	557db9e	436955afc93e3778	exit 0, 0.3 s	holds
+2026-11-30T09:44:12Z	liveness	run	557db9e	436955afc93e3778	exit 0, 0.3 s	holds
+2026-11-30T09:44:12Z	system	run	557db9e	1ae529d6a1be52c8	exit 0, 0.3 s	holds
+2026-11-30T09:44:13Z	visit	run	557db9e	bec481ce48e95aa1	exit 0, 0.3 s	holds
+2026-11-30T09:44:13Z	journey	run	557db9e	beec73636f58230c	exit 0, 31.2 s	holds
+2026-11-30T09:44:44Z	refresh	run	557db9e	c62589a69718182a	exit 0, 0.7 s	holds
+2026-11-30T09:44:45Z	forecast	run	557db9e	0c56d13bc0dcb027	exit 0, 0.4 s	holds
+2026-11-30T09:44:45Z	movie-metadata	run	557db9e	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-11-30T09:44:46Z	published-program	run	557db9e	b28d54d83b8fb39f	exit 0, 0.4 s	holds
+2026-11-30T09:44:46Z	comparison	run	557db9e	c1a9046a1c7a1880	exit 0, 0.4 s	holds
+2026-11-30T09:44:47Z	journey	sync	557db9e	beec73636f58230c	Native date pickup keeps the existing venue and committed date on Escape, and Enter commits the highlighted date. Compared Chrome and WebKit at three viewport sizes.	holds

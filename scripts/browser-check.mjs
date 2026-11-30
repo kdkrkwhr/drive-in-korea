@@ -185,7 +185,14 @@ try {
   assert.match(await offlinePage.locator('#date-recovery-title').innerText(),/2026\.11\.29/);
   await offlinePage.locator('#date-today').click();await offlinePage.locator('#detail[open]').waitFor();
   assert.equal(new URL(offlinePage.url()).searchParams.get('date'),null);
-  assert.equal(await offlinePage.locator('#detail-day').inputValue(),'2026-11-30');await offlinePage.close();
+  const dayPicker=offlinePage.locator('#detail-day');
+  assert.equal(await dayPicker.inputValue(),'2026-11-30');
+  await dayPicker.selectOption('2026-12-01');
+  await dayPicker.press('Alt+ArrowDown');await offlinePage.keyboard.press('ArrowDown');await offlinePage.keyboard.press('Escape');
+  assert.equal(await dayPicker.inputValue(),'2026-12-01');
+  assert.equal(new URL(offlinePage.url()).searchParams.get('venue'),'gwangju');
+  await dayPicker.press('Alt+ArrowDown');await offlinePage.keyboard.press('ArrowDown');await offlinePage.keyboard.press('Enter');
+  assert.equal(new URL(offlinePage.url()).searchParams.get('date'),'2026-12-02');await offlinePage.close();
   const journey=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
   await journey.clock.install({time:new Date('2026-11-30T18:00:00+09:00')});
   await journey.goto(addr);await journey.waitForFunction(()=>!document.querySelector('#view-table').disabled);

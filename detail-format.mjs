@@ -46,7 +46,7 @@ export function updateDaySelect(select,day,today){
     }));
     select.dataset.start=today;
   }
-  select.value=day;
+  if(select.value!==day)select.value=day;
 }
 export function venueLinks(t) {
   const destination=t.arrival?.name ? t.city+' '+t.arrival.name : t.address;
