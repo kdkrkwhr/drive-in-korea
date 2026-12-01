@@ -1,7 +1,7 @@
-import {koreaDay, visitInfo} from './model.mjs?v=a3ebe8a9fc98';
-import {naverKey} from './runtime-config.mjs?v=a3ebe8a9fc98';
-import {nearbyStops} from './drive-thru.mjs?v=a3ebe8a9fc98';
-import {createDriveThruPins} from './drive-thru-pins.mjs?v=a3ebe8a9fc98';
+import {koreaDay, visitInfo} from './model.mjs?v=3e3c0b351190';
+import {naverKey} from './runtime-config.mjs?v=3e3c0b351190';
+import {nearbyStops,stopRoute} from './drive-thru.mjs?v=3e3c0b351190';
+import {createDriveThruPins} from './drive-thru-pins.mjs?v=3e3c0b351190';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -13,7 +13,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
-  const stopsLayer=createDriveThruPins();
+  const stopsLayer=createDriveThruPins(drawSoon);
   let selectedVenue=null, frame=0, day=koreaDay();
   let nativeWidth=0,nativeHeight=0,regionalMoved=false;
   let groupKey=null, focusKey=null;
@@ -91,13 +91,19 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     ctx.fillStyle='#628187';ctx.font='italic 14px Georgia';for(const [name,x,y] of [['황해',124.8,36.4],['동해',130.4,37.25],['남해',128.15,34.05]])ctx.fillText(name,...point(x,y));
     drawPins();
   }
-  function project(t){
-    if(!native)return geometry().point(t.lon,t.lat);
+  function screenProjection(){
+    if(!native){
+      const {point}=geometry();
+      return t=>point(t.lon,t.lat);
+    }
     const projection=native.getProjection?.();
-    if(!projection?.fromCoordToOffset)return null;
-    const p=projection.fromCoordToOffset(new window.naver.maps.LatLng(t.lat,t.lon));
+    if(!projection?.fromCoordToOffset)return ()=>null;
     const center=projection.fromCoordToOffset(native.getCenter());
-    return [surface.clientWidth/2+p.x-center.x,surface.clientHeight/2+p.y-center.y];
+    const offsetX=surface.clientWidth/2-center.x,offsetY=surface.clientHeight/2-center.y;
+    return t=>{
+      const p=projection.fromCoordToOffset(new window.naver.maps.LatLng(t.lat,t.lon));
+      return [offsetX+p.x,offsetY+p.y];
+    };
   }
   function clusterMenu(items,key,focusMember=items[0].id){
     stopsLayer.dismiss();
@@ -161,6 +167,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     }
   }
   function drawPins(){
+    const project=screenProjection();
     const groups=[], width=pins.clientWidth,height=pins.clientHeight;
     const covered=[sheet,...document.querySelectorAll('.map-tools,.map-legend')]
       .filter(el=>getComputedStyle(el).visibility!=='hidden').map(el=>el.getBoundingClientRect());
@@ -513,7 +520,8 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   }
   function frameStops(){
     if(!selectedVenue)return;
-    const points=[selectedVenue,...nearbyStops(selectedVenue,day).filter(s=>Number.isFinite(s.lon)&&Number.isFinite(s.lat))];
+    const stops=nearbyStops(selectedVenue,day).filter(s=>Number.isFinite(s.lon)&&Number.isFinite(s.lat));
+    const points=[selectedVenue,...stops,...stops.flatMap(stopRoute)];
     const xs=points.map(p=>p.lon),ys=points.map(p=>p.lat);
     const west=Math.min(...xs),east=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys);
     if(native){frameBounds(west,south,east,north,16,108,116);return;}

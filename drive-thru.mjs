@@ -1,4 +1,32 @@
-import {isStopped} from './model.mjs?v=a3ebe8a9fc98';
+import {isStopped} from './model.mjs?v=3e3c0b351190';
+
+// OSRM's polyline5 encodes signed latitude/longitude deltas in 5-bit chunks.
+export function routePoints(encoded) {
+  if (typeof encoded !== 'string' || !encoded.length || encoded.length > 65536) return [];
+  const points=[];
+  let value=0, shift=0, lat=0, lon=0, readingLat=true;
+  for (let i=0;i<encoded.length;i++) {
+    const bits=encoded.charCodeAt(i)-63;
+    if (bits<0 || bits>63 || shift>25) return [];
+    value|=(bits&31)<<shift;
+    if (bits&32) {shift+=5;continue;}
+    const delta=(value&1)?~(value>>>1):value>>>1;
+    if (readingLat) lat+=delta;
+    else {
+      lon+=delta;
+      if (Math.abs(lat)>9000000 || Math.abs(lon)>18000000) return [];
+      points.push({lat:lat/100000,lon:lon/100000});
+    }
+    readingLat=!readingLat;value=0;shift=0;
+  }
+  return readingLat && shift===0 && points.length>=2 ? points : [];
+}
+
+const geometryCache=new WeakMap();
+export function stopRoute(stop) {
+  if (!geometryCache.has(stop)) geometryCache.set(stop,routePoints(stop.roadPath));
+  return geometryCache.get(stop);
+}
 
 export function nearbyStops(venue, day) {
   if (!venue?.driveThru || isStopped(venue)) return [];

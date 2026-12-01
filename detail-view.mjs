@@ -1,6 +1,6 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=a3ebe8a9fc98';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath,noticeUrl,scheduleUpdate,checkedTime as stamp} from './detail-format.mjs?v=a3ebe8a9fc98';
-import {nearbyStops,describeStop} from './drive-thru.mjs?v=a3ebe8a9fc98';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=3e3c0b351190';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath,noticeUrl,scheduleUpdate,checkedTime as stamp} from './detail-format.mjs?v=3e3c0b351190';
+import {nearbyStops,describeStop} from './drive-thru.mjs?v=3e3c0b351190';
 export {dateLabel};
 
 const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noreferrer">${text}</a>`;
