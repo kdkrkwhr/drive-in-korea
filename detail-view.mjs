@@ -1,8 +1,7 @@
 import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath} from './detail-format.mjs';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath,noticeUrl,scheduleUpdate,checkedTime as stamp} from './detail-format.mjs';
 export {dateLabel};
 
-const stamp = value => new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false}).format(new Date(value));
 const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noreferrer">${text}</a>`;
 const source = t => link(t.source,'정보 출처 ↗');
 function actionBar(t,screeningAction) {
@@ -11,7 +10,8 @@ function actionBar(t,screeningAction) {
   const caption=screeningAction&&label==='예매하기'?screeningAction:label;
   const action=caption+(fare&&caption==='예매하기'?'<small class="cta-fare">1대 '+e(fare)+'</small>':'');
   const primary=t.phone&&url==='tel:'+t.phone?'<a class="primary" href="'+e(url)+'">'+action+'</a>':link(url,action,'primary');
-  return '<div class="actions">'+link(map,icon('pin')+'네이버지도에서 보기','map-link')+primary+'</div>';
+  const mapLabel=t.arrival?'네이버지도에서 주차장 보기':'네이버지도에서 보기';
+  return '<div class="actions">'+link(map,icon('pin')+mapLabel,'map-link')+primary+'</div>';
 }
 function weatherCard(t,day,dated) {
   const hours=activeWeather(t,day);
@@ -59,16 +59,16 @@ function weekProgram(t,today,day) {
       const source=screeningSource(s,row);
       return '<span><time>'+e(row.time)+'</time> '+e(row.title)+(source?'<small class="screening-source">'+e(source)+'</small>':'')+'</span>';
     }).join(''):
-      '<small>'+e(scheduleMessage(s))+'</small>';
+      '<small>'+e(scheduleMessage(s))+'</small>'+(!isStopped(t)&&noticeUrl(t,s)?' '+link(noticeUrl(t,s),'극장 공지 보기 ↗'):'');
     return '<div'+(date===day?' class="chosen"':'')+'><dt>'+e(dateLabel(date))+'</dt><dd>'+summary+'</dd></div>';
   });
   return '<details class="week-program"><summary>일주일 시간표</summary><dl>'+rows.join('')+'</dl></details>';
 }
 function admission(t) {
-  const cell=(symbol,title,value,note)=>`<div><dt>${icon(symbol)}${title}</dt><dd>${e(value||'공개 정보 없음')}${note?'<small>'+e(note)+'</small>':''}</dd></div>`;
+  const cell=(symbol,title,value,note,sourceUrl)=>`<div><dt>${icon(symbol)}${title}</dt><dd>${e(value||'공개 정보 없음')}${note?'<small>'+e(note)+'</small>':''}${sourceUrl?'<small>'+link(sourceUrl,'요금 안내 ↗')+'</small>':''}</dd></div>`;
   const [price,...rest]=(t.price||'').split(/ · |\.\s+/);
   return `<section class="policies"><h3>입장 조건</h3><dl>
-    ${cell('wallet','관람 요금',price,rest.join(' · '))}
+    ${cell('wallet','관람 요금',price,rest.join(' · '),t.priceSource)}
     ${cell('car','차량 (SUV·RV)',labels.suv[t.suv],t.suvNote)}
     ${cell('ticket','발권 방식',labels.booking[t.booking])}
     ${cell('cup','음식·매점',labels.food[t.food],t.facilities?.snacks)}</dl></section>`;
@@ -81,6 +81,13 @@ function radioLabel(t) {
 export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Date(),program=null,pinnedDay=false}={}) {
   const s=currentSchedule(t,day),info=visitInfo(t,now,day);
   const scheduleLink=s.noticeUrl||s.source||t.scheduleUrl||t.kobisUrl;
+  const update=scheduleUpdate(t,s,now);
+  const notice=!isStopped(t)&&!s.shows.length&&noticeUrl(t,s);
+  const evidence=[
+    s.checkedAt&&!update&&(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt)),
+    scheduleLink&&scheduleLink!==notice&&link(scheduleLink,s.noticeUrl?'날짜별 공지 보기 ↗':'상영시간표 출처 ↗'),
+    s.evidenceUrl&&link(s.evidenceUrl,'편성 원자료 ↗')
+  ].filter(Boolean).join(' · ');
   const radio=radioLabel(t);
   const ordered=[...s.shows].sort((a,b)=>a.time.localeCompare(b.time));
   const selection=filmSelection(program,day,now),matched=selection?.row;
@@ -115,17 +122,17 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
       ${staticPage?'':`<button class="hero-chip" type="button" data-copy="${e(t.address)}" aria-label="주소 복사">${icon('copy')}주소복사</button>
       <button class="hero-chip" type="button" data-share="${e(t.id)}">${icon('share')}공유하기</button>`}
       ${radio?'<span class="fm">'+icon('radio')+radio+'</span>':''}</div><small class="copy-status" role="status"></small>
-    ${info.kind==='unknown'||isStopped(t)?'<p class="meta">기본 정보 확인 '+e(t.checked)+' · '+source(t)+'</p>':''}</div>
+    ${update}${info.kind==='unknown'||isStopped(t)?'<p class="meta">기본 정보 확인 '+e(t.checked)+' · '+source(t)+'</p>':''}</div>
     ${(isStopped(t)||t.operation==='unknown')&&t.statusNote?'<p class="venue-status-note">'+e(t.statusNote)+'</p>':''}
     <section class="info-box"><div class="section-title"><h3>${dated&&day===koreaDay(now)?'오늘의 상영시간표':'상영시간표'}</h3><span>${dated?e(dateLabel(day)):''}</span></div>
-    ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:scheduleMessage(s))+'</p>'}
+    ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:scheduleMessage(s))+(notice?' '+link(notice,'극장 공지 보기 ↗'):'')+'</p>'}
     ${s.listedShows?.length?'<ul class="posted-program">'+s.listedShows.map(r=>'<li><time>'+e(r.time)+'</time> '+e(r.title)+'</li>').join('')+'</ul>':''}
     ${dated&&rows&&!info.next?'<p class="meta">'+e(info.summary)+'</p>':''}
-    <p class="meta">${s.checkedAt?(s.lastAttemptFailedAt?'재확인 실패 · 마지막 확인 ':'확인 ')+e(stamp(s.checkedAt))+' · ':''}${scheduleLink?link(scheduleLink,s.noticeUrl?'날짜별 공지 보기 ↗':'공식 상영 안내 ↗'):source(t)}${s.evidenceUrl?' · '+link(s.evidenceUrl,'편성 원자료 ↗'):''}</p></section>
+    ${evidence?'<p class="meta">'+evidence+'</p>':''}</section>
     ${dated?weekProgram(t,koreaDay(now),day):''}
     ${day<=koreaDay(now)?weatherCard(t,day,dated):''}
     ${admission(t)}
     ${!isStopped(t)?visitorGuide(t):''}
-    ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+'공식 주차장 · '+e(t.arrival.name)+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
+    ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+e(t.arrival.name)+(t.arrival.address?' · '+e(t.arrival.address):'')+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
     <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),selection?.title,selection?.time,pinnedDay))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t,screeningAction)}`;
 }

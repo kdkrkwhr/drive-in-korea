@@ -527,6 +527,15 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .day-picker[hidden] { display:none; }
 .day-picker span { position:absolute; left:9px; top:3px; font-size:12px; color:#52665f; pointer-events:none; }
 .day-picker select { position:absolute; inset:0; width:100%; padding:14px 3px 1px 7px; border:0; border-radius:inherit; background:transparent; color:inherit; font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+.day-picker[data-current]::after { content:attr(data-current); position:absolute; bottom:4px; left:8px; font-size:13px; font-weight:700; pointer-events:none; }
+.day-picker[data-current]::before { content:""; position:absolute; right:7px; bottom:11px; width:5px; height:5px; border:solid currentColor; border-width:0 1.5px 1.5px 0; transform:rotate(45deg); pointer-events:none; }
+.day-picker[data-current] select { opacity:0; }
+.day-picker:focus-within { outline:2px solid var(--green); outline-offset:2px; }
+.checked-label,.schedule-update { color:#794412; font-size:12px; line-height:1.5; }
+.checked-label { font-weight:700; }
+.schedule-update { margin:8px 0 0; padding:8px 10px; background:#fff7eb; border-radius:8px; }
+.schedule-update a,.notice-link,.week-program dd a { color:#165746; font-weight:650; text-decoration:underline; text-underline-offset:2px; }
+.notice-link,.week-program dd a { display:inline-block; font-size:12px; }
 .standalone-day { margin:6px 0 10px 16px; vertical-align:middle; }
 .week-program { margin:12px 0; border:1px solid #cbded7; border-radius:12px; background:#f5faf7; color:#164d3d; }
 .week-program summary { padding:12px; cursor:pointer; font-size:14px; font-weight:700; }

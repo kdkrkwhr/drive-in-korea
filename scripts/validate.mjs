@@ -16,6 +16,7 @@ function validateMaster(t) {
   assert(Array.isArray(t.licenseRecords) && t.licenseRecords.length);
   for(const r of t.licenseRecords)assert(r.id&&r.district&&r.name&&r.address&&r.status&&date(r.modified));
   if(t.references)assert(t.references.every(url));
+  if(t.priceSource)assert(url(t.priceSource),'priceSource');
 }
 function validateMovie(row) {
   assert(row.rating===null || ['전체관람가','12세이상관람가','15세이상관람가','청소년관람불가'].includes(row.rating),'rating');
@@ -53,7 +54,11 @@ export function validate(data){
     if(t.arrival){
       const a=t.arrival;
       assert(typeof a.name==='string' && a.name.trim() && url(a.source) && date(a.checked));
-      assert(Number.isFinite(a.lat) && a.lat>=32 && a.lat<=39 && Number.isFinite(a.lon) && a.lon>=124 && a.lon<=132);
+      if(a.address!==undefined)assert(typeof a.address==='string'&&a.address.trim(),'arrival address');
+      if(a.naverUrl)assert(new URL(a.naverUrl).origin==='https://map.naver.com','arrival map');
+      if(a.lat!==undefined||a.lon!==undefined||!a.address){
+        assert(Number.isFinite(a.lat) && a.lat>=32 && a.lat<=39 && Number.isFinite(a.lon) && a.lon>=124 && a.lon<=132);
+      }
     }
     validateSchedule(t.schedule,t,data.version);
     if(t.upcomingSchedules!==undefined){
