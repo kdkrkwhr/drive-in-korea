@@ -81,7 +81,7 @@ try {
       class Point {constructor(x,y){this.x=x;this.y=y;}}
       class TestMap {
         constructor(host,options){
-          this.updateBy(options.center,options.zoom);
+          this.host=host;this.updateBy(options.center,options.zoom);
           window.releaseTile=partial=>{
             const image=new Image(256,256);image.dataset.tile=partial?'edge':'full';
             image.style.cssText=partial?'position:absolute;left:calc(100% - 20px);top:0':'position:absolute;inset:0;width:100%;height:100%';
@@ -91,6 +91,18 @@ try {
         }
         updateBy(center,zoom){this.center=center;this.zoom=zoom;window.cameraTarget=[center.lat(),center.lng(),zoom];}
         getCenter(){return this.center;} getZoom(){return this.zoom;} getMinZoom(){return 5;}
+        zoomBy(delta,origin,effect){
+          const old=this.getProjection(),c=old.fromCoordToOffset(this.center),o=old.fromCoordToOffset(origin),s=2**delta;
+          const x=this.host.clientWidth/2+o.x-c.x,y=this.host.clientHeight/2+o.y-c.y;
+          this.updateBy(old.fromOffsetToCoord(new Point(o.x+(c.x-o.x)/s,o.y+(c.y-o.y)/s)),this.zoom+delta);
+          window.zoomPreview={x,y,effect,finish:()=>{
+            this.host.style.transform='';window.mapEvents.zoom_changed();window.mapEvents.bounds_changed();window.mapEvents.idle();
+          }};
+          if(effect){
+            window.mapEvents.zooming();
+            this.host.style.transformOrigin=x+'px '+y+'px';this.host.style.transform='scale(1.25)';
+          }else window.zoomPreview.finish();
+        }
         panTo(center){this.setCenter(center);window.panned=true;} setCenter(center){this.center=center;} setSize() {} setMapTypeId(type){window.lastMapType=type;}
         getProjection(){const s=2**this.zoom;return {fromCoordToOffset:c=>new Point(c.lng()*s,-c.lat()*s),fromOffsetToCoord:p=>new LatLng(-p.y/s,p.x/s)};}
       }
@@ -177,6 +189,19 @@ try {
   assert.match(await sdkPage.locator('#stop-card').innerText(),/극장까지 차로 약 5분/);
   await sdkPage.keyboard.press('Escape');
   assert(await shop.evaluate(el=>el===document.activeElement));
+  const beforeZoom=await sdkPage.locator('.dt-anchor').boundingBox();
+  await sdkPage.locator('#plus').click();
+  await sdkPage.waitForFunction(before=>{
+    const {x,y,effect}=window.zoomPreview,actual=document.querySelector('.dt-anchor').getBoundingClientRect();
+    const panelRight=document.querySelector('#panel').getBoundingClientRect().right;
+    return effect && Math.abs(x-(innerWidth+panelRight)/2)<2 &&
+      Math.hypot(actual.x-(x+(before.x-x)*1.25),actual.y-(y+(before.y-y)*1.25))<2;
+  },beforeZoom);
+  await sdkPage.evaluate(()=>window.zoomPreview.finish());
+  await sdkPage.emulateMedia({reducedMotion:'reduce'});
+  await sdkPage.locator('#minus').click();
+  assert.equal(await sdkPage.evaluate(()=>window.zoomPreview.effect),false);
+  await sdkPage.emulateMedia({reducedMotion:'no-preference'});
   await sdkPage.locator('#detail .close').click();
   await sdkPage.locator('#drive-thru-pins').waitFor({state:'hidden'});
   assert.equal(await sdkPage.locator('#drive-thru-routes path').count(),0);

@@ -2,13 +2,17 @@ import {describeStop,nearbyStops,stopRoute} from './drive-thru.mjs';
 
 // Prefer an icon immediately above its coordinate. Separate neighboring targets
 // when necessary and retain a stem to the original point for every placement.
-function markerCenter(x,y,width,height,obstacles) {
+function markerCenter(x,y,width,height,obstacles,previous,zooming) {
+  const fits=(cx,cy)=>cx>=23 && cy>=23 && cx<=width-23 && cy<=height-23 &&
+    !obstacles.some(b=>cx+23>b.left && cx-23<b.right && cy+23>b.top && cy-23<b.bottom);
+  if(previous){
+    const cx=x+parseFloat(previous.style.left),cy=y+parseFloat(previous.style.top);
+    if(zooming || fits(cx,cy))return [cx,cy];
+  }
   for (const radius of [26,50,78,105]) {
     for (const [dx,dy] of [[0,-1],[0,1],[1,0],[-1,0],[.71,-.71],[-.71,-.71],[.71,.71],[-.71,.71]]) {
       const cx=x+dx*radius, cy=y+dy*radius;
-      if (cx<23 || cy<23 || cx>width-23 || cy>height-23) continue;
-      if (obstacles.some(b=>cx+23>b.left && cx-23<b.right && cy+23>b.top && cy-23<b.bottom)) continue;
-      return [cx,cy];
+      if (fits(cx,cy)) return [cx,cy];
     }
   }
 }
@@ -67,7 +71,7 @@ export function createDriveThruPins(redraw) {
     card.querySelector('a').href=info.url;
     card.hidden=false;
   }
-  function draw(venue,day,project,covered) {
+  function draw(venue,day,project,covered,zooming) {
     const stops=nearbyStops(venue,day);
     layer.hidden=!stops.length;
     if (stops.length || roads.childElementCount) drawRoutes(roads,stops,venue,project,current?.venue===venue?.id?current?.key:null);
@@ -83,12 +87,12 @@ export function createDriveThruPins(redraw) {
       if (!point) continue;
       const [x,y]=point;
       if (x<0 || y<0 || x>width || y>height || covered.some(b=>x>b.left && x<b.right && y>b.top && y<b.bottom)) continue;
-      const center=markerCenter(x,y,width,height,obstacles);
+      let node=unused.get(stop.key);
+      const center=markerCenter(x,y,width,height,obstacles,node?.lastElementChild,zooming);
       if (!center) continue;
       const [cx,cy]=center;
       obstacles.push({left:cx-22,top:cy-22,right:cx+22,bottom:cy+22});
       const info=describeStop(stop,day,venue.driveThru.checkedOn);
-      let node=unused.get(stop.key);
       if (!node) {
         node=document.createElement('div');
         node.className='dt-anchor '+info.art;
@@ -116,7 +120,7 @@ export function createDriveThruPins(redraw) {
     }
     const lostFocus=[...unused.values()].some(node=>node.contains(document.activeElement));
     for (const node of unused.values()) node.remove();
-    if (!activeVisible && current) dismiss(card.contains(document.activeElement));
+    if (!activeVisible && current && !zooming) dismiss(card.contains(document.activeElement));
     if (lostFocus) (layer.querySelector('button') || document.querySelector('.pin.chosen') || document.querySelector('#list-toggle')).focus({preventScroll:true});
   }
   return {draw,dismiss};

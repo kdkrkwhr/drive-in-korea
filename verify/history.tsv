@@ -1177,3 +1177,20 @@ ts	id	event	commit	hash	note	result
 2026-12-01T03:38:57Z	journey	run	789dfaf	051aa4aee842e937	exit 0, 74.6 s	holds
 2026-12-01T03:40:13Z	journey	sync	789dfaf	051aa4aee842e937	Roads share the pin projection, follow zoom and the viewing day, highlight the selected branch, and clear when the cinema closes.	holds
 2026-12-01T03:40:14Z	drive-thru	sync	789dfaf	9f9f3a1bdaaea4f9	Checked geometry decoding, store-to-entrance endpoints, missing paths, and distance and duration from the same cached response.	holds
+2026-12-01T04:00:48Z	state	run	2354776	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T04:00:48Z	transitions	run	2354776	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T04:00:49Z	preconditions	run	2354776	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T04:00:49Z	postconditions	run	2354776	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T04:00:49Z	invariants	run	2354776	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T04:00:50Z	liveness	run	2354776	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T04:00:50Z	system	run	2354776	d0cde5dbc9aed78c	exit 0, 0.4 s	holds
+2026-12-01T04:00:50Z	visit	run	2354776	721a35d3ff44f147	exit 0, 0.4 s	holds
+2026-12-01T04:00:51Z	journey	run	2354776	7bfb1ef862c6c327	exit 0, 54.1 s	holds
+2026-12-01T04:01:45Z	refresh	run	2354776	c7bbaf1a7ee7ee79	exit 0, 1.2 s	holds
+2026-12-01T04:01:46Z	forecast	run	2354776	e4d30c2950cef1ea	exit 0, 0.7 s	holds
+2026-12-01T04:01:47Z	movie-metadata	run	2354776	7f4ef09ff9fdb2e0	exit 0, 0.8 s	holds
+2026-12-01T04:01:48Z	published-program	run	2354776	b28d54d83b8fb39f	exit 0, 0.9 s	holds
+2026-12-01T04:01:49Z	comparison	run	2354776	c643199d7c5cdf4d	exit 0, 0.9 s	holds
+2026-12-01T04:01:50Z	visual-assets	run	2354776	2446803b27e893c1	exit 0, 11.7 s	holds
+2026-12-01T04:02:01Z	drive-thru	run	2354776	9f9f3a1bdaaea4f9	exit 0, 1.2 s	holds
+2026-12-01T04:02:56Z	journey	sync	2354776	7bfb1ef862c6c327	Compared projected road and pin positions against the moving tile during wheel, touch pinch and zoom-button transitions, checked the exposed map center, reduced motion and fallback rendering.	holds
