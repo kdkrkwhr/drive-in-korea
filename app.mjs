@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=383948ed6aa8';
-import {facetCount} from './project-search.mjs?v=383948ed6aa8';
-import {details} from './detail-view.mjs?v=383948ed6aa8';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings} from './detail-format.mjs?v=383948ed6aa8';
-import {observeMinute} from './minute-clock.mjs?v=383948ed6aa8';
-import {setupMap} from './map-engine.mjs?v=383948ed6aa8';
-import {comparisonRows} from './table-view.mjs?v=383948ed6aa8';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=798542be54e2';
+import {facetCount} from './project-search.mjs?v=798542be54e2';
+import {details} from './detail-view.mjs?v=798542be54e2';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings,lastCheckedLabel} from './detail-format.mjs?v=798542be54e2';
+import {observeMinute} from './minute-clock.mjs?v=798542be54e2';
+import {setupMap} from './map-engine.mjs?v=798542be54e2';
+import {comparisonRows} from './table-view.mjs?v=798542be54e2';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -148,6 +148,10 @@ function paintDetails() {
   const target=active?.getAttribute('href');
   const now=new Date(),day=values.date||koreaDay(now);
   const program=selectedProgram(now,day);
+  updateDaySelect($('#detail-day'),day,koreaDay(now),date=>{
+    const s=currentSchedule(selected,date);
+    return s.shows.length?s.shows.length+'회 편성':s.status==='none'?'상영 없음':s.status==='unpublished'?'시간표 미공지':'시간표 미확인';
+  });
   const detailKey=JSON.stringify([selected.id,day]);
   const manual=box.dataset.detailKey===detailKey?box.querySelector('.copy-status input'):null;
   const status=manual?.parentElement;
@@ -178,9 +182,10 @@ function paintDetails() {
   const dayPrefix=day===koreaDay(now)?'':Number(day.slice(5,7))+'/'+Number(day.slice(8))+' · ';
   const origin=screeningSource(currentSchedule(selected,day),shared?shared.row:next);
   panel.toggleAttribute('data-full-summary',Boolean(shared||origin));
-  const source=$('#dock-source');source.textContent=origin;source.hidden=!origin;
-  $('#dock-session').textContent=dayPrefix+summary;
-  $('#dock-session').title=[dayPrefix+summary,origin].filter(Boolean).join(' · ');
+  const checked=lastCheckedLabel(currentSchedule(selected,day),now);
+  const source=$('#dock-source');source.textContent=[checked,origin].filter(Boolean).join(' · ');source.hidden=!origin;
+  $('#dock-session').textContent=[dayPrefix+summary,!origin&&checked].filter(Boolean).join(' · ');
+  $('#dock-session').title=[dayPrefix+summary,checked,origin].filter(Boolean).join(' · ');
   if(['detail','peek'].includes(panel.dataset.sheet))labelSheet(panel.dataset.sheet);
   dialog.setAttribute('aria-label',selected.name);
 }
@@ -327,13 +332,17 @@ function render({clockOnly=false}={}){
   }
   if(dateRecovery.open)dateRecovery.close();
   const day=values.date||today,when=day===today?'오늘':dateLabel(day);
-  for(const select of [$('#browse-day'),$('#detail-day')])updateDaySelect(select,day,today);
+  updateDaySelect($('#browse-day'),day,today,date=>{
+    if(catalogBody===null)return '';
+    const count=theaters.filter(t=>currentSchedule(t,date).status==='confirmed'&&matches(t,values,date,now)).length;
+    return count+'곳 확인';
+  });
   $('#tonight .chip-label').textContent=day===today?'오늘 상영':'상영 예정';
   $('#tonight').title=when+' 회차가 확인된 극장';
   $('.map-legend .confirmed').textContent=day===today?'오늘 상영':'상영 예정';
   $('#compare-sort option[value="status"]').textContent=day===today?'오늘 상영 우선':'상영 예정 우선';
   if(catalogBody===null){$('#query-clear').hidden=!values.q;return;}
-  const visible=theaters.filter(t=>matches(t,values,day));
+  const visible=theaters.filter(t=>matches(t,values,day,now));
   const info=new Map(theaters.map(t=>[t.id,visitInfo(t,now,day)]));
   const confirmed=[...info.values()].filter(v=>v.kind==='confirmed').length;
   $('#browse-date').dateTime=day;$('#browse-date').textContent=dateBasis(day);
@@ -343,7 +352,7 @@ function render({clockOnly=false}={}){
   const scroll=listScroller().scrollTop,activeCard=document.activeElement?.closest('#list .card');
   const cardIndex=activeCard?[...list.children].indexOf(activeCard):-1;
   let needsRecoveryFocus=false;
-  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date,values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null)).join('');listScroller().scrollTop=scroll;
+  list.innerHTML=visible.map(t=>card(t,info.get(t.id),values.date,values.q?matchingProgram(t,values.q,currentSchedule(t,day),now,day):null,now)).join('');listScroller().scrollTop=scroll;
   if(activeCard){
     const target=list.querySelector('[data-id="'+CSS.escape(activeCard.dataset.id)+'"]')||list.children[Math.min(cardIndex,list.children.length-1)];
     if(target)target.focus({preventScroll:true});else needsRecoveryFocus=true;

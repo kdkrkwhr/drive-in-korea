@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=383948ed6aa8';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=798542be54e2';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -37,20 +37,26 @@ export function dateBasis(day) {
   const weekday=new Intl.DateTimeFormat('ko-KR',{weekday:'short',timeZone:'Asia/Seoul'}).format(new Date(day+'T12:00:00+09:00'));
   return day.slice(5,7)+'월 '+day.slice(8)+'일('+weekday+') 기준';
 }
-export function updateDaySelect(select,day,today){
-  if(select.dataset.start!==today){
-    const formatter=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'short'});
-    select.replaceChildren(...weekDays(today).map((date,index)=>{
-      const label=index===0?'오늘':Number(date.slice(5,7))+'/'+Number(date.slice(8))+' ('+formatter.format(new Date(date+'T12:00:00Z'))+')';
-      return new Option(label,date);
-    }));
-    select.dataset.start=today;
+const weekday=new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',weekday:'short'});
+export function updateDaySelect(select,day,today,describe){
+  for(const [index,date] of weekDays(today).entries()){
+    const short=index===0?'오늘':Number(date.slice(5,7))+'/'+Number(date.slice(8))+' ('+weekday.format(new Date(date+'T12:00:00Z'))+')';
+    const description=describe?.(date);
+    const label=description?short+' · '+description:short;
+    let option=select.options[index];
+    if(!option){option=new Option();select.add(option);}
+    if(option.value!==date)option.value=date;
+    if(option.text!==label)option.text=label;
+    if(date===day){
+      select.parentElement.dataset.current=short;
+      select.title=label;
+    }
   }
   if(select.value!==day)select.value=day;
 }
 export function venueLinks(t) {
-  const destination=t.arrival?.name ? t.city+' '+t.arrival.name : t.address;
-  const map='https://map.naver.com/p/search/'+encodeURIComponent(destination);
+  const destination=t.arrival?.address||(t.arrival?.name?t.city+' '+t.arrival.name:t.address);
+  const map=t.arrival?.naverUrl||'https://map.naver.com/p/search/'+encodeURIComponent(destination);
   if(isStopped(t))return {map,url:t.scheduleUrl||t.source,label:'운영 공지 보기'};
   if(t.bookingUrl){
     const booking=['online','both'].includes(t.booking) && t.operation==='open' &&
@@ -60,6 +66,30 @@ export function venueLinks(t) {
   if(t.scheduleUrl)return {map,url:t.scheduleUrl,label:'극장 홈페이지'};
   if(t.phone)return {map,url:'tel:'+t.phone,label:'전화 문의'};
   return {map,url:t.source,label:'등록 정보 보기'};
+}
+export function noticeUrl(t,s){
+  const url=s.noticeUrl||s.operator?.source||t.scheduleUrl;
+  return url&&!/(^|\.)kobis\.or\.kr$/.test(new URL(url).hostname)?url:t.bookingUrl;
+}
+function retainedCheck(s){
+  if(s.status!=='confirmed'||!s.lastAttemptFailedAt||!s.checkedAt)return '';
+  const sources=[s.operator,s.kobis].filter(source=>source?.lastAttemptFailedAt&&source.shows?.length&&source.checkedAt);
+  return sources.length?sources.sort((a,b)=>Date.parse(a.checkedAt)-Date.parse(b.checkedAt))[0].checkedAt:s.checkedAt;
+}
+export function lastCheckedLabel(s,now){
+  const stamp=retainedCheck(s);
+  if(!stamp)return '';
+  const checked=koreaDay(new Date(stamp));
+  const days=(Date.parse(koreaDay(now))-Date.parse(checked))/86400000;
+  return days===0?'오늘 확인':days===1?'어제 확인':Number(checked.slice(5,7))+'/'+Number(checked.slice(8))+' 확인';
+}
+export const checkedTime=value=>new Intl.DateTimeFormat('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(new Date(value));
+export function scheduleUpdate(t,s,now){
+  const label=lastCheckedLabel(s,now);
+  if(!label)return '';
+  const url=noticeUrl(t,s)||s.source;
+  const checked=retainedCheck(s);
+  return '<div class="schedule-update"><strong>'+e(label)+'</strong> · 이전 편성 확인 <time datetime="'+e(checked)+'">'+e(checkedTime(checked))+'</time><br>이후 전체 시간표를 다시 확인하지 못했습니다. <a href="'+e(url)+'" target="_blank" rel="noreferrer">공식 시간표 보기 ↗</a></div>';
 }
 export function statusBadge(t,info) {
   const title={confirmed:info.future?'상영 예정':'오늘 상영',open:'운영 확인',unknown:info.status,stopped:labels.operation[t.operation]}[info.kind];
@@ -85,13 +115,15 @@ export function theaterPath(id,day,today=koreaDay(),film='',time='',pinnedDay=fa
   }
   return path+'week/?'+params;
 }
-export function card(t,info,day='',program=null) {
+export function card(t,info,day='',program=null,now=new Date()) {
   const street=t.address.split(/\s+/).slice(2).join(' ')||t.address;
   const channel=t.fmFrequency?'FM '+t.fmFrequency:(t.radio?.includes('입장권')?'FM 입장권 안내':null);
   const meta=[street,channel].filter(Boolean).join(' · ');
   const tags=miniTags(t);
   const next=program?program.next:info.next;
-  const source=screeningSource(currentSchedule(t,day||koreaDay()),next);
+  const schedule=currentSchedule(t,day||koreaDay(now));
+  const source=screeningSource(schedule,next);
+  const freshness=lastCheckedLabel(schedule,now);
   const simultaneous=program?program.shows.filter(row=>row.time===next?.time).length:info.simultaneous;
   const poster=next?.posterUrl?'<span class="listing-poster" aria-hidden="true">'+icon('slate')+'<img class="film-art" src="'+e(next.posterUrl)+'" alt="" width="32" height="44" loading="lazy" decoding="async" referrerpolicy="no-referrer"></span>':'';
   const session=next?'<p class="card-session">'+icon('clock')+'<small>'+(program?'검색한 영화':info.future?'첫 회차':'다음 회차')+'</small><b>'+e(next.time)+'</b><span>'+e(simultaneous>1?simultaneous+'편 동시 상영':next.title)+'</span></p>':'<p class="card-meta">'+e(program?program.title+' · 남은 회차 없음':info.summary)+'</p>';
@@ -99,7 +131,7 @@ export function card(t,info,day='',program=null) {
   const href=theaterPath(t.id,day||koreaDay(),koreaDay(),film?.title,film?.time,Boolean(day));
   return `<a class="card" href="${e(href)}" data-id="${e(t.id)}"><div class="card-title"><h3>${e(t.name)}</h3>${statusBadge(t,info)}</div>
     <p class="card-meta"><strong>${e(t.city)}</strong> · ${e(meta)}</p>
-    ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(source?'<small class="card-meta">'+e(source)+'</small>':'')+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
+    ${session||tags?'<div class="listing-program">'+poster+'<div>'+session+(freshness?'<small class="checked-label">'+e(freshness)+'</small> ':'')+(source?'<small class="card-meta">'+e(source)+'</small>':'')+(tags?'<div class="tags">'+tags+'</div>':'')+'</div></div>':''}<span class="card-chevron">${icon('next')}</span></a>`;
 }
 function currentHeroFor(button) {
   const content=button.closest('#detail-content'),key=content.dataset.detailKey;

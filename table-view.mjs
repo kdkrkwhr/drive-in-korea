@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs?v=383948ed6aa8';
-import {icon,statusBadge,venueLinks} from './detail-format.mjs?v=383948ed6aa8';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs?v=798542be54e2';
+import {icon,statusBadge,venueLinks,noticeUrl,scheduleUpdate} from './detail-format.mjs?v=798542be54e2';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
@@ -63,17 +63,19 @@ export function comparisonRows(visible,info,day,sort,search='',now=new Date()) {
     const shown=params.get('remaining')==='on'?remainingShows(starts,now,day):starts;
     const verify=label==='예매하기'&&schedule.operator?.status==='confirmed'&&shown.length>0&&shown.every(row=>screeningSource(schedule,row));
     const action=verify?'회차 확인':label;
+    const notice=state.kind!=='stopped'&&!schedule.shows.length&&noticeUrl(t,schedule);
+    const update=scheduleUpdate(t,schedule,now);
     const destination=new URLSearchParams(params);
     destination.set('venue',t.id);
     if(film)destination.set('film',filmSelection(film,day,now).title);
     return '<tr role="row" data-venue="'+e(t.id)+'">'+
       '<th role="rowheader" scope="row" class="compare-venue"><a data-open-venue href="?'+e(destination.toString())+'">'+e(t.name)+'</a><small>'+e(location)+'</small></th>'+
       '<td role="cell" class="compare-state">'+statusBadge(t,state)+'</td>'+
-      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(schedule,state,film,day,params,now)+'</td>'+
+      '<td role="cell" class="compare-shows"><span class="mobile-label">상영시간표</span>'+program(schedule,state,film,day,params,now)+update+(notice?' <a class="notice-link" href="'+e(notice)+'" target="_blank" rel="noreferrer">극장 공지 보기 ↗</a>':'')+'</td>'+
       '<td role="cell" class="compare-price"><span class="mobile-label">관람 요금</span>'+priceText(t.price)+'</td>'+
       '<td role="cell" class="compare-entry"><span class="mobile-label">입장 조건</span><div>'+entryValues(t)+'</div></td>'+
       '<td role="cell" class="compare-weather"><span class="mobile-label">저녁 날씨 <span class="compare-period">19–24시</span></span>'+forecast(t,day)+'</td>'+
-      '<td role="cell" class="compare-actions"><a href="'+e(map)+'" target="_blank" rel="noreferrer">네이버지도'+icon('external')+'</a>'+
+      '<td role="cell" class="compare-actions"><a href="'+e(map)+'" target="_blank" rel="noreferrer">'+(t.arrival?'네이버지도 주차장':'네이버지도')+icon('external')+'</a>'+
       (url?'<a class="'+(label==='예매하기'?'book':'')+'" href="'+e(url)+'"'+(url.startsWith('tel:')?'':' target="_blank" rel="noreferrer"')+'>'+e(action)+'</a>':'')+'</td></tr>';
   }).join('');
 }
