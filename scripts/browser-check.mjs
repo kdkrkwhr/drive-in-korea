@@ -100,6 +100,11 @@ try {
           }};
           if(effect){
             window.mapEvents.zooming();
+            const fresh=this.host.querySelector('[data-tile=replacement]');
+            if(fresh){
+              this.host.querySelectorAll('[data-tile]:not([data-tile=replacement])').forEach(tile=>tile.remove());
+              fresh.dataset.tile='full';
+            }
             this.host.style.transformOrigin=x+'px '+y+'px';this.host.style.transform='scale(1.25)';
           }else window.zoomPreview.finish();
         }
@@ -189,6 +194,20 @@ try {
   assert.match(await sdkPage.locator('#stop-card').innerText(),/극장까지 차로 약 5분/);
   await sdkPage.keyboard.press('Escape');
   assert(await shop.evaluate(el=>el===document.activeElement));
+  for(const [marker,wheelType] of [[shop,'mousewheel'],[selectedPin,'wheel']]){
+    await marker.hover();
+    await sdkPage.evaluate(type=>document.querySelector('#navermap').addEventListener(type,event=>{
+      window.pinWheel=[event.clientX,event.clientY,event.deltaY];
+    },{once:true}),wheelType);
+    await sdkPage.mouse.wheel(0,-115);
+    await sdkPage.waitForFunction(()=>window.pinWheel?.[2]===-115);
+    const box=await marker.boundingBox(),coords=await sdkPage.evaluate(()=>{const p=window.pinWheel;delete window.pinWheel;return p;});
+    assert(Math.abs(coords[0]-box.x-box.width/2)<2 && Math.abs(coords[1]-box.y-box.height/2)<2);
+  }
+  await sdkPage.evaluate(async()=>{
+    const old=document.querySelector('[data-tile=full]'),replacement=old.cloneNode();
+    replacement.dataset.tile='replacement';old.after(replacement);await replacement.decode();
+  });
   const beforeZoom=await sdkPage.locator('.dt-anchor').boundingBox();
   await sdkPage.locator('#plus').click();
   await sdkPage.waitForFunction(before=>{

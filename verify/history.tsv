@@ -1194,3 +1194,9 @@ ts	id	event	commit	hash	note	result
 2026-12-01T04:01:50Z	visual-assets	run	2354776	2446803b27e893c1	exit 0, 11.7 s	holds
 2026-12-01T04:02:01Z	drive-thru	run	2354776	9f9f3a1bdaaea4f9	exit 0, 1.2 s	holds
 2026-12-01T04:02:56Z	journey	sync	2354776	7bfb1ef862c6c327	Compared projected road and pin positions against the moving tile during wheel, touch pinch and zoom-button transitions, checked the exposed map center, reduced motion and fallback rendering.	holds
+2026-12-01T04:06:39Z	journey	run	a851986	f4c426f8c6a7d783	exit 1, 28.7 s	broken
+2026-12-01T04:07:44Z	journey	run	a851986	c5d49be691bfb0d8	exit 0, 77.8 s	holds
+2026-12-01T04:09:03Z	journey	sync	a851986	c5d49be691bfb0d8	Verified intermediate marker geometry through real wheel and pinch gestures and a test tile replacement, as well as visible-area zoom, reduced motion and final route alignment.	holds
+2026-12-01T04:10:27Z	journey	run	a851986	d5c9b04971c47611	exit 0, 97.3 s	holds
+2026-12-01T04:12:42Z	journey	run	a851986	4553fc16fb4b2c34	exit 0, 82.3 s	holds
+2026-12-01T04:14:05Z	journey	sync	a851986	4553fc16fb4b2c34	Checked pin wheel forwarding and tile replacement against the browser journey and verified anchored route positions, button bursts and reduced motion on Naver Maps.	holds
