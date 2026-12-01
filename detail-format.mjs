@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=458e40e46bf5';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=a3ebe8a9fc98';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',

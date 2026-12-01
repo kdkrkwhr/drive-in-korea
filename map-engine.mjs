@@ -1,5 +1,7 @@
-import {koreaDay, visitInfo} from './model.mjs?v=458e40e46bf5';
-import {naverKey} from './runtime-config.mjs?v=458e40e46bf5';
+import {koreaDay, visitInfo} from './model.mjs?v=a3ebe8a9fc98';
+import {naverKey} from './runtime-config.mjs?v=a3ebe8a9fc98';
+import {nearbyStops} from './drive-thru.mjs?v=a3ebe8a9fc98';
+import {createDriveThruPins} from './drive-thru-pins.mjs?v=a3ebe8a9fc98';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -11,6 +13,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
+  const stopsLayer=createDriveThruPins();
   let selectedVenue=null, frame=0, day=koreaDay();
   let nativeWidth=0,nativeHeight=0,regionalMoved=false;
   let groupKey=null, focusKey=null;
@@ -97,6 +100,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     return [surface.clientWidth/2+p.x-center.x,surface.clientHeight/2+p.y-center.y];
   }
   function clusterMenu(items,key,focusMember=items[0].id){
+    stopsLayer.dismiss();
     closeGroup();groupKey=key;popup.hidden=false;
     const header=document.createElement('div');header.className='cluster-heading';
     const caption=document.createElement('strong');caption.textContent='이 위치의 극장 '+items.length+'곳';
@@ -216,6 +220,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     }
     pins.replaceChildren(fragment);
     if(sheetLayout.matches&&selectedVenue&&sheet.dataset.sheet==='peek'&&height<=430)arrangeFoldedPins(covered,width,height);
+    stopsLayer.draw(selectedVenue,day,project,covered);
     syncGroup(groups);
     const targetKey=focusKey||active;
     if(targetKey){
@@ -228,7 +233,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }
     }
   }
-  function frameBounds(west,south,east,north,maxZoom=16){
+  function frameBounds(west,south,east,north,maxZoom=16,marginX=30,marginY=48){
     const n=window.naver.maps,projection=native.getProjection?.();
     const sw=new n.LatLng(south,west),ne=new n.LatLng(north,east);
     const view=viewport();
@@ -239,7 +244,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const a=projection.fromCoordToOffset(sw),b=projection.fromCoordToOffset(ne);
     const center=projection.fromOffsetToCoord(new n.Point((a.x+b.x)/2,(a.y+b.y)/2));
     // Fit the visible rectangle between floating controls and leave room above pin anchors.
-    const ratio=Math.min(Math.max(30,view.w-30)/Math.max(1,Math.abs(b.x-a.x)),Math.max(35,view.h-48)/Math.max(1,Math.abs(b.y-a.y)));
+    const ratio=Math.min(Math.max(30,view.w-marginX)/Math.max(1,Math.abs(b.x-a.x)),Math.max(35,view.h-marginY)/Math.max(1,Math.abs(b.y-a.y)));
     const scale=Math.max(native.getMinZoom(),Math.min(maxZoom,native.getZoom()+Math.floor(Math.log2(ratio))));
     centerOn(center.lng(),center.lat(),scale,true);
   }
@@ -287,6 +292,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{regionalMoved=true;zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
   document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
   function tapMap(){
+    if(stopsLayer.dismiss(true))return;
     closeGroup();
     onMapTap?.();
   }
@@ -505,6 +511,18 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const [x,y]=focusPoint(viewport());
     return projection.fromOffsetToCoord(new window.naver.maps.Point(center.x+x-surface.clientWidth/2,center.y+y-surface.clientHeight/2));
   }
+  function frameStops(){
+    if(!selectedVenue)return;
+    const points=[selectedVenue,...nearbyStops(selectedVenue,day).filter(s=>Number.isFinite(s.lon)&&Number.isFinite(s.lat))];
+    const xs=points.map(p=>p.lon),ys=points.map(p=>p.lat);
+    const west=Math.min(...xs),east=Math.max(...xs),south=Math.min(...ys),north=Math.max(...ys);
+    if(native){frameBounds(west,south,east,north,16,108,116);return;}
+    const x=(west+east)/2,y=(south+north)/2,view=viewport();
+    const scale=Math.min(pixelsAtLevel(16,y),
+      Math.max(32,view.w-108)/(.82*Math.max(.0001,east-west)),
+      Math.max(32,view.h-116)/Math.max(.0001,north-south));
+    centerGeography(x,y,scale);
+  }
   function restoreCamera(view){
     if(!view)return false;
     if(view.native===Boolean(native)){
@@ -518,6 +536,13 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   focusSeoul();
   return {
     closeGroup,
+    dismissStop:stopsLayer.dismiss,
+    focusStops(){
+      if(!nearbyStops(selectedVenue,day).length)return;
+      closeGroup();stopsLayer.dismiss();useView(frameStops);
+      paint();
+      document.querySelector('#drive-thru-pins button')?.focus({preventScroll:true});
+    },
     recoverResources(){loadCoast();if(!native)loadRegionalAtlas();recoverSdk();},
     captureVisibleView(){
       if(!native)return {pixelsPerDegree:geometry().scale};
@@ -540,6 +565,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     },
     restore(view,key){
       focusKey=key||null;
+      stopsLayer.dismiss();
       selectedVenue=null;closeGroup();
       reframe=view?.reframe||(view?.country?fit:focusResults);
       sheet.toggleAttribute('data-country',reframe===fit);
@@ -556,6 +582,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       });
     },
     focusVenue(t,{keepVisible=false,position}={}){
+      stopsLayer.dismiss();
       selectedVenue=t;closeGroup();
       const centerVenue=()=>{
         const view=viewport(),base=Math.min(view.w/3.85,view.h/5.8);
@@ -575,8 +602,11 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }
       regionalMoved=false;useView(centerVenue);
     },
-    update(items,isFiltered,newDay,clockOnly){
+    update(items,isFiltered,newDay,clockOnly,currentVenue){
+      const changedDay=day!==newDay;
+      if(selectedVenue&&selectedVenue.id===currentVenue?.id)selectedVenue=currentVenue;
       venues=items;filtered=isFiltered;day=newDay;
+      if(changedDay&&reframe===frameStops)frameStops();
       const key=items.map(t=>t.id).join('|');
       if(key!==selectionKey){
         const preserveCamera=selectionKey===null&&!isFiltered&&(regionalMoved||reframe===fit);

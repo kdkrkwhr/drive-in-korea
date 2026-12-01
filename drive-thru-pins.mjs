@@ -1,0 +1,89 @@
+import {describeStop,nearbyStops} from './drive-thru.mjs?v=a3ebe8a9fc98';
+
+// Prefer an icon immediately above its coordinate. Separate neighboring targets
+// when necessary and retain a stem to the original point for every placement.
+function markerCenter(x,y,width,height,obstacles) {
+  for (const radius of [26,50,78,105]) {
+    for (const [dx,dy] of [[0,-1],[0,1],[1,0],[-1,0],[.71,-.71],[-.71,-.71],[.71,.71],[-.71,.71]]) {
+      const cx=x+dx*radius, cy=y+dy*radius;
+      if (cx<23 || cy<23 || cx>width-23 || cy>height-23) continue;
+      if (obstacles.some(b=>cx+23>b.left && cx-23<b.right && cy+23>b.top && cy-23<b.bottom)) continue;
+      return [cx,cy];
+    }
+  }
+}
+
+export function createDriveThruPins() {
+  const layer=document.querySelector('#drive-thru-pins'), card=document.querySelector('#stop-card');
+  const close=card.querySelector('.stop-close');
+  let current=null;
+  function dismiss(returnFocus=false) {
+    if (!current) return false;
+    const trigger=layer.querySelector('[aria-expanded="true"]');
+    trigger?.setAttribute('aria-expanded','false');
+    card.hidden=true;current=null;
+    if (returnFocus) (trigger || document.querySelector('.pin.chosen') || document.querySelector('#list-toggle')).focus({preventScroll:true});
+    return true;
+  }
+  close.onclick=()=>dismiss(true);
+  function showCard(stop,day,venue) {
+    const info=describeStop(stop,day,venue.driveThru.checkedOn);
+    card.querySelector('.dt-art').className='dt-art '+info.art;
+    card.querySelector('strong').textContent=info.name;
+    card.querySelector('.stop-route').textContent='극장까지 '+info.route;
+    card.querySelector('.stop-hours').textContent=info.hours;
+    card.querySelector('a').href=info.url;
+    card.hidden=false;
+  }
+  function draw(venue,day,project,covered) {
+    const stops=nearbyStops(venue,day);
+    layer.hidden=!stops.length;
+    if (!stops.length && !layer.childElementCount && !current) return;
+    const {width,height}=layer.getBoundingClientRect();
+    const obstacles=[...covered,...Array.from(document.querySelectorAll('#pins .pin'),b=>b.getBoundingClientRect())];
+    const unused=new Map(Array.from(layer.children,node=>[node.dataset.stop,node]));
+    let activeVisible=false;
+    for (const stop of stops) {
+      if (!Number.isFinite(stop.lat) || !Number.isFinite(stop.lon)) continue;
+      const point=project(stop);
+      if (!point) continue;
+      const [x,y]=point;
+      if (x<0 || y<0 || x>width || y>height || covered.some(b=>x>b.left && x<b.right && y>b.top && y<b.bottom)) continue;
+      const center=markerCenter(x,y,width,height,obstacles);
+      if (!center) continue;
+      const [cx,cy]=center;
+      obstacles.push({left:cx-22,top:cy-22,right:cx+22,bottom:cy+22});
+      const info=describeStop(stop,day,venue.driveThru.checkedOn);
+      let node=unused.get(stop.key);
+      if (!node) {
+        node=document.createElement('div');
+        node.className='dt-anchor '+info.art;
+        node.dataset.stop=stop.key;
+        node.innerHTML='<i class="dt-stem"></i><button class="dt-pin" type="button" aria-controls="stop-card"><span class="dt-art '+info.art+'" aria-hidden="true"></span></button>';
+        layer.append(node);
+      }
+      unused.delete(stop.key);
+      node.style.left=x+'px';node.style.top=y+'px';
+      const stem=node.firstElementChild, button=node.lastElementChild;
+      stem.style.width=Math.hypot(cx-x,cy-y)+'px';
+      stem.style.transform='rotate('+Math.atan2(cy-y,cx-x)+'rad)';
+      button.style.left=(cx-x)+'px';button.style.top=(cy-y)+'px';
+      button.title=info.name+' · '+info.route;
+      button.setAttribute('aria-label',info.name+' 드라이브 스루 매장 정보');
+      const active=current?.venue===venue.id && current?.key===stop.key;
+      button.setAttribute('aria-expanded',String(active));
+      if (active) {activeVisible=true;showCard(stop,day,venue);}
+      button.onclick=()=>{
+        if (current?.venue===venue.id && current?.key===stop.key) {dismiss(true);return;}
+        dismiss();current={venue:venue.id,key:stop.key};
+        button.setAttribute('aria-expanded','true');
+        showCard(stop,day,venue);close.focus({preventScroll:true});
+      };
+    }
+    const lostFocus=[...unused.values()].some(node=>node.contains(document.activeElement));
+    for (const node of unused.values()) node.remove();
+    if (!activeVisible && current) dismiss(card.contains(document.activeElement));
+    if (lostFocus) (layer.querySelector('button') || document.querySelector('.pin.chosen') || document.querySelector('#list-toggle')).focus({preventScroll:true});
+  }
+  return {draw,dismiss};
+}
