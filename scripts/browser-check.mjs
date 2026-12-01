@@ -64,7 +64,7 @@ try {
   let online=false;
   const attempts=new Map();
   const nearbyFixture=t=>({checkedOn:day,stops:[{key:'mcdonalds-1',name:'테스트DT',lat:t.lat+.007,lon:t.lon+.01,
-    seconds:305,roadMeters:3200,airMeters:1800,hours:'24시간'}]});
+    roadPath:'y_`vEifreWh]}MtCjnA',seconds:305,roadMeters:3200,airMeters:1800,hours:'24시간'}]});
   await sdkPage.route(/\/(?:coast\.json|korea-atlas\.json|latest\.json)(?:\?|$)/,route=>{
     const name=new URL(route.request().url()).pathname.split('/').pop();
     attempts.set(name,(attempts.get(name)||0)+1);
@@ -170,12 +170,16 @@ try {
   await sdkPage.locator('[data-map-stops]').click();
   const shop=sdkPage.getByRole('button',{name:'맥도날드 테스트DT 드라이브 스루 매장 정보'});
   await shop.click();
+  const road=sdkPage.locator('#drive-thru-routes [data-active] .road-line');
+  await road.waitFor();
+  assert.equal((await road.getAttribute('d')).split('L').length,3);
   assert.equal(await sdkPage.locator('#stop-name').innerText(),'맥도날드 테스트DT');
   assert.match(await sdkPage.locator('#stop-card').innerText(),/극장까지 차로 약 5분/);
   await sdkPage.keyboard.press('Escape');
   assert(await shop.evaluate(el=>el===document.activeElement));
   await sdkPage.locator('#detail .close').click();
   await sdkPage.locator('#drive-thru-pins').waitFor({state:'hidden'});
+  assert.equal(await sdkPage.locator('#drive-thru-routes path').count(),0);
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'hybrid');
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'normal');
   await sdkPage.setViewportSize({width:390,height:844});
@@ -307,10 +311,12 @@ try {
   await stops.getByRole('button',{name:'주변 지도 보기'}).click();
   assert.equal(await offlinePage.locator('#panel').getAttribute('data-sheet'),'peek');
   await offlinePage.locator('.dt-pin').tap();
+  await offlinePage.locator('#drive-thru-routes [data-active] .road-line').waitFor();
   assert.equal(await offlinePage.locator('#stop-card a').getAttribute('href'),await stops.locator('li a').getAttribute('href'));
   await offlinePage.locator('.stop-close').tap();
   await offlinePage.locator('#dismiss-peek').tap();
   await offlinePage.locator('#drive-thru-pins').waitFor({state:'hidden'});
+  assert.equal(await offlinePage.locator('#drive-thru-routes path').count(),0);
   await offlinePage.goto(addr+'/?view=table&q=광주');
   const fare=offlinePage.locator('[data-venue="gwangju"] .price-notes');
   await fare.locator('summary').click();await fare.locator('summary').focus();await offlinePage.clock.fastForward(61000);

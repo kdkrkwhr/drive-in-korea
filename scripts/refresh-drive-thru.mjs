@@ -3,6 +3,7 @@ import {readFile,writeFile,rename} from 'node:fs/promises';
 import {setTimeout as pause} from 'node:timers/promises';
 import {pathToFileURL} from 'node:url';
 import {koreaDay,weekDays,isStopped} from '../model.mjs';
+import {routePoints} from '../drive-thru.mjs';
 
 const site='https://www.starbucks.co.kr/store/';
 const mcd='https://www.mcdonalds.co.kr/api/v1/kor/store/list';
@@ -63,22 +64,25 @@ export function weeklyHours(rows,day){
   return hours;
 }
 
+export function roadRoute(data,stop,venue){
+  const route=data.routes?.[0],points=routePoints(route?.geometry);
+  if(data.code!=='Ok' || !points.length || ![route.distance,route.duration].every(n=>Number.isFinite(n)&&n>=0))return null;
+  if(straightMeters(stop,points[0])>201 || straightMeters(venue,points.at(-1))>201)return null;
+  return {roadPath:route.geometry,seconds:Math.round(route.duration),roadMeters:Math.round(route.distance)};
+}
+
 async function updateRoutes(venue,missing){
-  if(!missing.length)return;
-  const coords=[...missing,venue].map(p=>p.lon+','+p.lat).join(';');
-  const params=new URLSearchParams({sources:missing.map((_,i)=>i).join(';'),destinations:missing.length,annotations:'distance,duration'});
-  // Only new or moved pairs reach the routing service. Stored routes need no request on a normal update.
-  try{
-    const data=await json('https://routing.openstreetmap.de/routed-car/table/v1/driving/'+coords+'?'+params);
-    assert(data.code==='Ok');
-    for(const [i,stop] of missing.entries()){
-      const seconds=data.durations[i][0],meters=data.distances[i][0];
-      if(data.sources[i]?.distance<=200&&data.destinations[0]?.distance<=200&&Number.isFinite(seconds)&&Number.isFinite(meters)){
-        stop.seconds=Math.round(seconds);stop.roadMeters=Math.round(meters);
-      }
-    }
-  }catch(error){console.warn('Drive-thru route lookup:',error.message);}
-  await pause(1100);
+  for(const stop of missing){
+    // Keep the shape, distance and time from the same store-to-cinema journey.
+    const coords=[stop,venue].map(p=>p.lon+','+p.lat).join(';');
+    try{
+      const data=await json('https://routing.openstreetmap.de/routed-car/route/v1/driving/'+coords+'?overview=full&geometries=polyline&radiuses=200;200');
+      const route=roadRoute(data,stop,venue);
+      if(route)Object.assign(stop,route);
+      else console.warn('No verified drive-thru route:',stop.key);
+    }catch(error){console.warn('Drive-thru route lookup:',stop.key,error.message);}
+    await pause(1100);
+  }
 }
 
 async function refresh(){
@@ -98,7 +102,9 @@ async function refresh(){
       const prior=old?.stops.find(p=>p.key===store.key);
       if(samePoint(old,venue)&&samePoint(prior,stop)&&Number.isFinite(prior.seconds)&&Number.isFinite(prior.roadMeters)){
         stop.seconds=prior.seconds;stop.roadMeters=prior.roadMeters;
-      }else missing.push(stop);
+        if(prior.roadPath)stop.roadPath=prior.roadPath;
+      }
+      if(!stop.roadPath)missing.push(stop);
       if(store.key.startsWith('starbucks-')){
         if(!hours.has(store.key)){
           const priorHours=pastHours.get(store.key);

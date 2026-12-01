@@ -62,6 +62,8 @@ Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 
 
 극장을 선택하면 커피 컵(스타벅스)과 버거(맥도날드) 핀이 지도에 나타납니다. 상세 패널에서 ‘주변 지도 보기’를 누르면 극장과 매장이 한 화면에 들어옵니다. 핀을 누르면 매장 영업시간과 극장까지의 예상 주행시간을 확인하고 네이버지도로 이동할 수 있습니다.
 
+파란 실선은 매장에서 극장까지 도로를 따라가는 예상 주행 경로입니다. 핀을 누르면 해당 경로가 강조됩니다. 점선은 도로 경로의 양 끝과 매장·극장 핀 사이의 위치 차이를 표시합니다. 수집기가 OSRM에서 거리, 시간, 경로 좌표를 함께 받아 정적 데이터에 저장하므로 방문자 브라우저가 경로 API를 호출할 필요가 없습니다.
+
 ## 나중에 도메인을 연결할 때
 
 GitHub Pages 설정에서 소유한 도메인을 추가하고 안내된 DNS 레코드를 설정합니다. `SITE_URL`을 새 HTTPS 주소로 지정하고 네이버 지도 허용 주소에도 같은 호스트를 등록한 다음 `Publish cinema map`을 다시 실행합니다. 지도·스크립트·극장 링크는 상대경로이며 canonical, robots.txt, sitemap.xml은 빌드 시 새 주소를 사용합니다. [GitHub 사용자 도메인 설정](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)

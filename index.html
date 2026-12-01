@@ -12,7 +12,9 @@
 <a class="skip" href="#query">극장 검색으로 이동</a>
 <main id="explore">
   <section class="map" id="map" aria-label="전국 자동차극장 위치 지도">
-    <div id="map-frame"><div id="navermap" hidden></div></div><div id="atlasmap"><canvas aria-hidden="true"></canvas></div><div id="drive-thru-pins" role="group" aria-label="선택한 극장 인근 드라이브 스루" hidden></div><div id="pins"></div>
+    <div id="map-frame"><div id="navermap" hidden></div></div><div id="atlasmap"><canvas aria-hidden="true"></canvas></div>
+    <svg id="drive-thru-routes" aria-hidden="true" focusable="false"></svg>
+    <div id="drive-thru-pins" role="group" aria-label="선택한 극장 인근 드라이브 스루" hidden></div><div id="pins"></div>
     <div class="map-tools" aria-label="지도 도구">
       <button id="near" aria-label="내 주변 극장 보기" title="내 주변"><i data-icon="locate"></i><span>내 주변</span></button>
       <button id="layer" aria-label="위성 지도로 전환" aria-pressed="false" disabled title="네이버 지도에서 위성 보기"><i data-icon="layers"></i><span>위성</span></button>
@@ -27,9 +29,9 @@
       <a target="_blank" rel="noreferrer">네이버지도에서 보기 <i data-icon="external"></i></a>
     </aside>
     <details class="map-legend"><summary><i data-icon="layers"></i>핀 범례</summary><ul><li class="confirmed">오늘 상영</li><li class="open">운영 확인</li><li class="unknown">비상설·영업 미확인</li><li>숫자 · 인접 극장 수</li></ul>
-      <div class="dt-legend"><span><i class="dt-art coffee"></i>스타벅스</span><span><i class="dt-art burger"></i>맥도날드</span></div>
+      <div class="dt-legend"><span><i class="dt-art coffee"></i>스타벅스</span><span><i class="dt-art burger"></i>맥도날드</span><span class="route-key">매장 → 극장 주행 경로</span><span class="route-key access-key">핀과 도로 사이</span></div>
       <button type="button" id="map-background" hidden>기본 위치도 보기</button></details>
-    <small class="credit"><span id="map-label">전국 위치도</span><span id="map-credit"> · Natural Earth</span></small>
+    <small class="credit"><span id="map-label">전국 위치도</span><span id="map-credit"> · Natural Earth</span><span id="route-credit" hidden> · 경로 <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">© OpenStreetMap</a> · <a href="https://www.openstreetmap.org/fixthemap" target="_blank" rel="noreferrer">지도 수정</a></span></small>
   </section>
   <section class="panel" id="panel" aria-label="극장 탐색" data-sheet="compact">
     <button class="handle" id="list-toggle" aria-label="극장 목록 펼치기" aria-expanded="false" aria-controls="browse detail" aria-describedby="dock-remaining"><span class="handle-bar" aria-hidden="true"></span><span class="handle-copy"><span id="sheet-label">극장 목록</span><small id="dock-session"></small><small id="dock-source" hidden></small><small id="dock-remaining" role="status">불러오는 중…</small></span><span id="dock-count"></span><span class="peek-more" aria-hidden="true">상세</span><i data-icon="next"></i></button>

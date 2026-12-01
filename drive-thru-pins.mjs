@@ -1,4 +1,4 @@
-import {describeStop,nearbyStops} from './drive-thru.mjs';
+import {describeStop,nearbyStops,stopRoute} from './drive-thru.mjs';
 
 // Prefer an icon immediately above its coordinate. Separate neighboring targets
 // when necessary and retain a stem to the original point for every placement.
@@ -13,15 +13,47 @@ function markerCenter(x,y,width,height,obstacles) {
   }
 }
 
-export function createDriveThruPins() {
+// Place the road under the markers, including when a bend is in view but its store is offscreen.
+function drawRoutes(svg,stops,venue,project,selectedKey) {
+  const groups=new Map(Array.from(svg.children,g=>[g.dataset.stop,g]));
+  for (const stop of stops) {
+    const points=stopRoute(stop);
+    if (!points.length) continue;
+    const projected=points.map(project);
+    if (!projected.every(p=>p && p.every(Number.isFinite))) continue;
+    const xy=p=>p[0].toFixed(1)+' '+p[1].toFixed(1);
+    const line='M'+projected.map(xy).join('L');
+    let g=groups.get(stop.key);
+    if (!g) {
+      g=document.createElementNS(svg.namespaceURI,'g');
+      g.dataset.stop=stop.key;
+      for (const cls of ['road-access','road-casing','road-line']) {
+        const path=document.createElementNS(svg.namespaceURI,'path');
+        path.setAttribute('class',cls);g.append(path);
+      }
+      svg.append(g);
+    }
+    groups.delete(stop.key);
+    const [access,casing,road]=g.children;
+    access.setAttribute('d','M'+xy(project(stop))+'L'+xy(projected[0])+'M'+xy(projected.at(-1))+'L'+xy(project(venue)));
+    casing.setAttribute('d',line);road.setAttribute('d',line);
+    g.toggleAttribute('data-active',stop.key===selectedKey);
+  }
+  for (const unused of groups.values()) unused.remove();
+  const active=svg.querySelector('[data-active]');
+  if (active && active!==svg.lastElementChild) svg.append(active);
+}
+
+export function createDriveThruPins(redraw) {
   const layer=document.querySelector('#drive-thru-pins'), card=document.querySelector('#stop-card');
+  const roads=document.querySelector('#drive-thru-routes'),credit=document.querySelector('#route-credit');
   const close=card.querySelector('.stop-close');
   let current=null;
   function dismiss(returnFocus=false) {
     if (!current) return false;
     const trigger=layer.querySelector('[aria-expanded="true"]');
     trigger?.setAttribute('aria-expanded','false');
-    card.hidden=true;current=null;
+    card.hidden=true;current=null;redraw();
     if (returnFocus) (trigger || document.querySelector('.pin.chosen') || document.querySelector('#list-toggle')).focus({preventScroll:true});
     return true;
   }
@@ -30,7 +62,7 @@ export function createDriveThruPins() {
     const info=describeStop(stop,day,venue.driveThru.checkedOn);
     card.querySelector('.dt-art').className='dt-art '+info.art;
     card.querySelector('strong').textContent=info.name;
-    card.querySelector('.stop-route').textContent='극장까지 '+info.route;
+    card.querySelector('.stop-route').textContent='극장까지 '+info.route+(stopRoute(stop).length?'':' · 도로 경로 미확인');
     card.querySelector('.stop-hours').textContent=info.hours;
     card.querySelector('a').href=info.url;
     card.hidden=false;
@@ -38,6 +70,8 @@ export function createDriveThruPins() {
   function draw(venue,day,project,covered) {
     const stops=nearbyStops(venue,day);
     layer.hidden=!stops.length;
+    if (stops.length || roads.childElementCount) drawRoutes(roads,stops,venue,project,current?.venue===venue?.id?current?.key:null);
+    credit.hidden=!roads.childElementCount;
     if (!stops.length && !layer.childElementCount && !current) return;
     const {width,height}=layer.getBoundingClientRect();
     const obstacles=[...covered,...Array.from(document.querySelectorAll('#pins .pin'),b=>b.getBoundingClientRect())];
@@ -77,7 +111,7 @@ export function createDriveThruPins() {
         if (current?.venue===venue.id && current?.key===stop.key) {dismiss(true);return;}
         dismiss();current={venue:venue.id,key:stop.key};
         button.setAttribute('aria-expanded','true');
-        showCard(stop,day,venue);close.focus({preventScroll:true});
+        showCard(stop,day,venue);close.focus({preventScroll:true});redraw();
       };
     }
     const lostFocus=[...unused.values()].some(node=>node.contains(document.activeElement));

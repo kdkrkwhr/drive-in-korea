@@ -12,7 +12,8 @@ import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../sc
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
-import {straightMeters,weeklyHours} from '../scripts/refresh-drive-thru.mjs';
+import {straightMeters,weeklyHours,roadRoute} from '../scripts/refresh-drive-thru.mjs';
+import {routePoints} from '../drive-thru.mjs';
 import {card,theaterPath} from '../detail-format.mjs';
 import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
@@ -38,6 +39,15 @@ test('drive-thru ranks by driving time, handles dated closures and identifies st
   assert.match(render('2027-01-02'),/DT 시간 미확인/);
   assert.doesNotMatch(details({...sample,operation:'closed'}),/class="drive-thru"/);
 });
+test('drive-thru road geometry follows the store-to-entrance direction and rejects incomplete paths',()=>{
+  const geometry='y_`vEifreWh]}MtCjnA',start={lat:35.23085,lon:126.91061},end={lat:35.22525,lon:126.90030};
+  const response={code:'Ok',routes:[{geometry,distance:3174.2,duration:306.3}]};
+  assert.deepEqual(routePoints(geometry),[start,{lat:35.226,lon:126.913},end]);
+  assert.deepEqual(roadRoute(response,start,end),{roadPath:geometry,seconds:306,roadMeters:3174});
+  assert.equal(roadRoute(response,end,start),null);
+  assert.equal(roadRoute({code:'NoRoute'},start,end),null);
+  for(const invalid of [undefined,'','???','%%%%','~~~~~~~','????_'])assert.deepEqual(routePoints(invalid),[]);
+});
 test('drive-thru snapshot uses unique eligible branches within five kilometers of its destination',async()=>{
   const snapshot=JSON.parse(await readFile('theater-data/drive-thru.json','utf8'));
   assert.match(snapshot.checkedOn,/^\d{4}-\d{2}-\d{2}$/);
@@ -47,6 +57,10 @@ test('drive-thru snapshot uses unique eligible branches within five kilometers o
       assert.match(s.key,/^(starbucks|mcdonalds)-\d+$/);
       assert(s.name&&s.address&&s.airMeters<=5000&&Math.abs(straightMeters(s,place)-s.airMeters)<=1);
       assert(s.seconds==null?s.roadMeters==null:Number.isFinite(s.seconds)&&s.seconds>=0&&Number.isFinite(s.roadMeters)&&s.roadMeters>=0);
+      if(s.roadPath){
+        const path=routePoints(s.roadPath);
+        assert(path.length>=2 && straightMeters(s,path[0])<=201 && straightMeters(place,path.at(-1))<=201);
+      }
       if(s.key.startsWith('starbucks-'))for(const [date,time] of Object.entries(s.dtHours)){
         assert.match(date,/^\d{4}-\d\d-\d\d$/);assert.match(time,/^(휴점|\d\d:[0-5]\d~\d\d:[0-5]\d)$/);
       }
