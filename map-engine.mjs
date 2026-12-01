@@ -1,7 +1,7 @@
-import {koreaDay, visitInfo} from './model.mjs?v=3e3c0b351190';
-import {naverKey} from './runtime-config.mjs?v=3e3c0b351190';
-import {nearbyStops,stopRoute} from './drive-thru.mjs?v=3e3c0b351190';
-import {createDriveThruPins} from './drive-thru-pins.mjs?v=3e3c0b351190';
+import {koreaDay, visitInfo} from './model.mjs?v=2bd04da9eb3d';
+import {naverKey} from './runtime-config.mjs?v=2bd04da9eb3d';
+import {nearbyStops,stopRoute} from './drive-thru.mjs?v=2bd04da9eb3d';
+import {createDriveThruPins} from './drive-thru-pins.mjs?v=2bd04da9eb3d';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -10,19 +10,27 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   let coast=[],atlas=null,atlasRequested=false,venues=[],zoom=1,lon=seoul.lon,lat=seoul.lat,native=null,drag=null,selectionKey=null,filtered=false;
   let coastPending=false, preparingTiles=false, recoverSdk=()=>{}, syncProvider=()=>{};
   let reframe=focusResults;
-  function useView(frameView){reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
+  function useView(frameView){stopAtlasZoom();reframe=frameView;sheet.toggleAttribute('data-country',frameView===fit);frameView();}
   const ctx=canvas.getContext('2d');
   const popup=document.querySelector('#cluster-panel');
   const stopsLayer=createDriveThruPins(drawSoon);
   let selectedVenue=null, frame=0, day=koreaDay();
   let nativeWidth=0,nativeHeight=0,regionalMoved=false;
+  let zoomTile=null,nativeZooming=false;
+  let atlasZoomFrame=0,atlasZoomTarget=zoom;
+  function stopAtlasZoom(){
+    cancelAnimationFrame(atlasZoomFrame);atlasZoomFrame=0;
+  }
   let groupKey=null, focusKey=null;
   const closeGroup=(returnToPin=false)=>{
     popup.hidden=true;popup.replaceChildren();
     if(returnToPin && groupKey){focusKey=groupKey;drawSoon();}
     groupKey=null;
   };
-  function drawSoon(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;paint();if(!native)syncProvider();});}
+  function drawSoon(){if(!frame)frame=requestAnimationFrame(()=>{
+    frame=0;paint();
+    if(!native)syncProvider();else if(nativeZooming)drawSoon();
+  });}
   const sheet=document.querySelector('#panel');
   const layer=document.querySelector('#layer');
   function viewport(){
@@ -100,9 +108,35 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     if(!projection?.fromCoordToOffset)return ()=>null;
     const center=projection.fromCoordToOffset(native.getCenter());
     const offsetX=surface.clientWidth/2-center.x,offsetY=surface.clientHeight/2-center.y;
-    return t=>{
+    const project=t=>{
       const p=projection.fromCoordToOffset(new window.naver.maps.LatLng(t.lat,t.lon));
       return [offsetX+p.x,offsetY+p.y];
+    };
+    // The SDK reports the destination zoom before the visible tiles finish moving.
+    // Keep projected positions relative to one decoded tile until the camera settles.
+    if(!nativeZooming){
+      const host=surface.getBoundingClientRect();
+      const usable=image=>{
+        if(!image?.isConnected||!image.complete||image.naturalWidth<128||image.naturalHeight<128)return false;
+        const r=image.getBoundingClientRect();
+        return r.right>host.left && r.left<host.right && r.bottom>host.top && r.top<host.bottom && Math.abs(r.width-image.offsetWidth)<1 && r.width>0;
+      };
+      const image=usable(zoomTile?.image)?zoomTile.image:Array.from(surface.querySelectorAll('img')).find(usable);
+      zoomTile=image?{image,src:image.currentSrc,rect:image.getBoundingClientRect(),points:new WeakMap()}:null;
+    }
+    const tile=zoomTile;
+    if(!tile || !tile.image.isConnected || tile.image.currentSrc!==tile.src)return project;
+    const box=nativeZooming?tile.image.getBoundingClientRect():tile.rect;
+    if(!box.width||!box.height)return project;
+    return t=>{
+      let pixel=tile.points.get(t);
+      if(!pixel){
+        pixel=project(t);
+        if(nativeZooming)return pixel;
+        tile.points.set(t,pixel);
+      }
+      return nativeZooming?[box.left+(pixel[0]-tile.rect.left)*box.width/tile.rect.width,
+        box.top+(pixel[1]-tile.rect.top)*box.height/tile.rect.height]:pixel;
     };
   }
   function clusterMenu(items,key,focusMember=items[0].id){
@@ -199,35 +233,42 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }else groups.push({x,y,label,items:[t],selected:t.id===selectedVenue?.id});
     }
     const active=pins.contains(document.activeElement)?document.activeElement.dataset.key:null;
-    const fragment=document.createDocumentFragment();
+    const unused=new Map(Array.from(pins.children,btn=>[btn.dataset.key,btn]));
+    let index=0;
     for(const {x,y,items,selected,label} of groups){
       const first=items[0],group=items.length>1;
       const info=visitInfo(first,new Date(),day);
-      const btn=document.createElement('button');
+      const key=items.map(t=>t.id).join('-');
+      const btn=unused.get(key)||document.createElement('button');
+      unused.delete(key);
       btn.type='button';btn.className='pin '+(group?'group':info.kind)+(selected?' chosen':'');
       if(label.side)btn.classList.add(label.side);
       if(label.below)btn.classList.add('edge-top');
-      btn.dataset.key=items.map(t=>t.id).join('-');btn.style.left=x+'px';btn.style.top=y+'px';
+      btn.dataset.key=key;btn.style.left=x+'px';btn.style.top=y+'px';
       btn.title=group?'인접 극장 '+items.length+'곳':first.name+' · '+info.status;
       btn.setAttribute('aria-label',btn.title);
       if(group){
         const confirmed=items.filter(t=>visitInfo(t,new Date(),day).kind==='confirmed').length;
-        const bubble=document.createElement('span');bubble.className='group-bubble';bubble.textContent=items.length;btn.append(bubble);
+        if(!btn.firstElementChild){
+          const bubble=document.createElement('span');bubble.className='group-bubble';bubble.textContent=items.length;btn.append(bubble);
+        }
         if(confirmed){btn.classList.add('has-shows');btn.title+=' · '+(day===koreaDay()?'오늘 상영 확인':'상영 예정')+' '+confirmed+'곳';btn.setAttribute('aria-label',btn.title);}
         btn.onclick=()=>clusterMenu(items,btn.dataset.key);
       }
       else{
-        const mark=document.createElement('span');mark.className='pin-mark';mark.setAttribute('aria-hidden','true');
-        mark.textContent={confirmed:'●',open:'◆',unknown:'◇',stopped:'Ⅱ'}[info.kind];
-        const label=document.createElement('span');label.className='pin-name';
-        const name=document.createElement('b');name.textContent=first.name;label.append(mark,name);btn.append(label);
+        if(!btn.firstElementChild)btn.innerHTML='<span class="pin-name"><span class="pin-mark" aria-hidden="true"></span><b></b></span>';
+        const mark=btn.firstElementChild.firstElementChild,name=btn.firstElementChild.lastElementChild;
+        const symbol={confirmed:'●',open:'◆',unknown:'◇',stopped:'Ⅱ'}[info.kind];
+        if(mark.textContent!==symbol)mark.textContent=symbol;
+        if(name.textContent!==first.name)name.textContent=first.name;
         btn.onclick=()=>select(first,true,btn.dataset.key);
       }
-      fragment.append(btn);
+      if(btn!==pins.children[index])pins.insertBefore(btn,pins.children[index]||null);
+      index++;
     }
-    pins.replaceChildren(fragment);
+    for(const obsolete of unused.values())obsolete.remove();
     if(sheetLayout.matches&&selectedVenue&&sheet.dataset.sheet==='peek'&&height<=430)arrangeFoldedPins(covered,width,height);
-    stopsLayer.draw(selectedVenue,day,project,covered);
+    stopsLayer.draw(selectedVenue,day,project,covered,nativeZooming || Boolean(atlasZoomFrame) || contacts.size===2);
     syncGroup(groups);
     const targetKey=focusKey||active;
     if(targetKey){
@@ -296,7 +337,25 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     }
   }
   document.querySelector('#fit').onclick=()=>{closeGroup();useView(fit);};
-  function scaleBy(dir){if(native)native.setZoom(native.getZoom()+dir);else{regionalMoved=true;zoom=Math.max(1,Math.min(512,zoom*(dir>0?1.65:1/1.65)));paint();}}
+  function scaleBy(dir){
+    const animate=!matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(native){
+      native.zoomBy(dir,visibleNativeCenter()||native.getCenter(),animate);return;
+    }
+    regionalMoved=true;
+    const from=zoom,requested=(atlasZoomFrame?atlasZoomTarget:zoom)*1.65**dir;
+    atlasZoomTarget=Math.min(Math.max(512,zoom),Math.max(1,requested));
+    stopAtlasZoom();
+    if(!animate || atlasZoomTarget===from){zoom=atlasZoomTarget;drawSoon();return;}
+    const start=performance.now();
+    const step=now=>{
+      const progress=Math.max(0,Math.min(1,(now-start)/180));
+      zoom=from*(atlasZoomTarget/from)**(1-(1-progress)**3);
+      atlasZoomFrame=progress<1?requestAnimationFrame(step):0;
+      paint();if(!atlasZoomFrame)syncProvider();
+    };
+    atlasZoomFrame=requestAnimationFrame(step);
+  }
   document.querySelector('#plus').onclick=()=>scaleBy(1);document.querySelector('#minus').onclick=()=>scaleBy(-1);
   function tapMap(){
     if(stopsLayer.dismiss(true))return;
@@ -315,6 +374,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   }
   el.onpointerdown=event=>{
     if(event.button!==0||contacts.size>=2)return;
+    stopAtlasZoom();
     contacts.set(event.pointerId,{x:event.clientX,y:event.clientY});
     el.setPointerCapture(event.pointerId);
     startGesture(contacts.size>1);
@@ -336,7 +396,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     const bounds=el.getBoundingClientRect();
     const tapped=event.type==='pointerup'&&!drag.moved&&Math.hypot(event.clientX-bounds.left-drag.x,event.clientY-bounds.top-drag.y)<=8;
     contacts.delete(event.pointerId);
-    if(contacts.size)startGesture(true);
+    if(contacts.size){startGesture(true);drawSoon();}
     else{drag=null;if(tapped)tapMap();}
   }
   el.onpointerup=el.onpointercancel=el.onlostpointercapture=endGesture;
@@ -408,6 +468,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       return count>=15;
     }
     function showRegional(){
+      nativeZooming=false;zoomTile=null;
       const center=native&&visibleNativeCenter();
       const level=native?.getZoom();
       preparedView='';native=null;nativeWidth=0;nativeHeight=0;el.hidden=false;host.inert=true;
@@ -419,7 +480,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       }else drawSoon();
     }
     function showTiles(){
-      if(denied||preferRegional||native||!provider||preparingTiles)return;
+      if(denied||preferRegional||native||!provider||preparingTiles||atlasZoomFrame)return;
       const view=viewport();
       const signature=[lon,lat,zoom,regionalMoved,selectedVenue?.id,selectionKey,reframe===fit,view.left,view.top,view.w,view.h].join('|');
       if(signature!==preparedView){
@@ -468,8 +529,17 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
         if(denied)return;
         background.hidden=false;background.textContent='네이버 지도 다시 연결';
         host.addEventListener('load',showTiles,true);host.addEventListener('error',checkCoverage,true);
-        n.Event.addListener(provider,'tilesloaded',showTiles);
-        n.Event.addListener(provider,'idle',()=>{drawSoon();checkCoverage();});
+        n.Event.addListener(provider,'tilesloaded',()=>{showTiles();if(native&&!nativeZooming)drawSoon();});
+        let motionTimeout;
+        const settleZoom=()=>{clearTimeout(motionTimeout);nativeZooming=false;drawSoon();};
+        const followZoom=()=>{
+          if(!native)return;
+          nativeZooming=true;drawSoon();
+          // A canceled touch can end without an idle event.
+          clearTimeout(motionTimeout);motionTimeout=setTimeout(settleZoom,1000);
+        };
+        for(const event of ['pinch','pinchstart','zooming'])n.Event.addListener(provider,event,followZoom);
+        n.Event.addListener(provider,'idle',()=>{settleZoom();checkCoverage();});
         for(const event of ['bounds_changed','zoom_changed'])n.Event.addListener(provider,event,drawSoon);
         for(const type of ['tap','click'])n.Event.addListener(provider,type,()=>{if(native)tapMap();});
         showTiles();
@@ -494,6 +564,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     requestSdk();
   }
   function centerOn(x,y,scale,visibleCenter=false,pan=false){
+    stopAtlasZoom();
     if(native){
       const area=surface;
       sizeNativeMap();
@@ -590,6 +661,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       });
     },
     focusVenue(t,{keepVisible=false,position}={}){
+      stopAtlasZoom();
       stopsLayer.dismiss();
       selectedVenue=t;closeGroup();
       const centerVenue=()=>{

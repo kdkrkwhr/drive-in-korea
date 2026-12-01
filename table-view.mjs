@@ -1,5 +1,5 @@
-import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs?v=3e3c0b351190';
-import {icon,statusBadge,venueLinks,noticeUrl,scheduleUpdate} from './detail-format.mjs?v=3e3c0b351190';
+import {activeWeather,currentSchedule,escapeHtml as e,labels,koreaDay,scheduleMessage,matchingProgram,remainingShows,screeningSource,filmSelection} from './model.mjs?v=2bd04da9eb3d';
+import {icon,statusBadge,venueLinks,noticeUrl,scheduleUpdate} from './detail-format.mjs?v=2bd04da9eb3d';
 
 const rank={confirmed:0,open:1,unknown:2,stopped:3};
 const korean=new Intl.Collator('ko',{numeric:true});
