@@ -12,11 +12,47 @@ import {gwangjuShows,yongbongsanShows,extractEvents,acceptsEvidence} from '../sc
 import {cycle,weatherFrom,grid} from '../scripts/weather.mjs';
 import {validate} from '../scripts/validate.mjs';
 import {details} from '../detail-view.mjs';
+import {straightMeters,weeklyHours} from '../scripts/refresh-drive-thru.mjs';
 import {card,theaterPath} from '../detail-format.mjs';
 import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
+test('drive-thru ranks by driving time, handles dated closures and identifies store-only hours',()=>{
+  const rows=[
+    {store_time_week_str:'THU',store_time_day:'31',store_opentime:'0700-2300',store_time_hlytag:'1'},
+    {store_time_week_str:'FRI',store_time_day:'01',store_time_hlytag:'4'}
+  ];
+  const dtHours=weeklyHours(rows,'2026-12-31');
+  assert.deepEqual(dtHours,{'2026-12-31':'07:00~23:00','2027-01-01':'휴점'});
+  const coffee={key:'starbucks-1',name:'가까운 카페',seconds:350,roadMeters:4400,airMeters:1200,dtHours,hoursCheckedOn:'2026-12-31'};
+  const burger={key:'mcdonalds-2',name:'빠른 지점',seconds:210,roadMeters:3200,airMeters:1700,hours:'24시간'};
+  const sample={...venue,driveThru:{checkedOn:'2026-12-31',stops:[coffee,burger,{...coffee,key:'starbucks-3',name:'다른 카페',seconds:650},{...coffee,key:'starbucks-4',name:'경로 미확인',seconds:null}]}};
+  const render=date=>details(sample,date).match(/<details class="drive-thru">[\s\S]*?<\/details>/)[0];
+  const html=render('2026-12-31');
+  assert.equal((html.match(/map\.naver\.com\/p\/search/g)||[]).length,3);
+  assert(html.indexOf('빠른 지점')<html.indexOf('가까운 카페'));
+  assert.match(html,/매장 24시간/);assert.match(html,/DT 07:00~23:00/);
+  assert.doesNotMatch(html,/경로 미확인/);
+  assert.doesNotMatch(render('2027-01-01'),/가까운 카페/);
+  assert.match(render('2027-01-02'),/DT 시간 미확인/);
+  assert.doesNotMatch(details({...sample,operation:'closed'}),/class="drive-thru"/);
+});
+test('drive-thru snapshot uses unique eligible branches within five kilometers of its destination',async()=>{
+  const snapshot=JSON.parse(await readFile('theater-data/drive-thru.json','utf8'));
+  assert.match(snapshot.checkedOn,/^\d{4}-\d{2}-\d{2}$/);
+  for(const place of Object.values(snapshot.venues)){
+    assert.equal(new Set(place.stops.map(s=>s.key)).size,place.stops.length);
+    for(const s of place.stops){
+      assert.match(s.key,/^(starbucks|mcdonalds)-\d+$/);
+      assert(s.name&&s.address&&s.airMeters<=5000&&Math.abs(straightMeters(s,place)-s.airMeters)<=1);
+      assert(s.seconds==null?s.roadMeters==null:Number.isFinite(s.seconds)&&s.seconds>=0&&Number.isFinite(s.roadMeters)&&s.roadMeters>=0);
+      if(s.key.startsWith('starbucks-'))for(const [date,time] of Object.entries(s.dtHours)){
+        assert.match(date,/^\d{4}-\d\d-\d\d$/);assert.match(time,/^(휴점|\d\d:[0-5]\d~\d\d:[0-5]\d)$/);
+      }
+    }
+  }
+});
 test('confirmed invitations have separate previews and survive withdrawal, a new day and a domain change',async()=>{
   const root=path.resolve(tmpdir()),out=await mkdtemp(path.join(root,'cinema-invites-'));
   assert.equal(path.dirname(out),root);

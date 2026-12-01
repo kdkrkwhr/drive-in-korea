@@ -2,7 +2,7 @@ name: Refresh schedules and evening forecasts
 on:
   push:
     branches: [main]
-    paths: ['theater-data/theaters-master.json', 'theater-data/verified-notices.json', 'scripts/schedules.mjs', 'scripts/kobis.mjs', 'scripts/operator-schedules.mjs', 'scripts/codex-schema.json', 'scripts/weather.mjs', 'scripts/fetch-html-and-weather.mjs']
+    paths: ['theater-data/theaters-master.json', 'theater-data/verified-notices.json', 'scripts/schedules.mjs', 'scripts/kobis.mjs', 'scripts/operator-schedules.mjs', 'scripts/codex-schema.json', 'scripts/weather.mjs', 'scripts/fetch-html-and-weather.mjs', 'scripts/refresh-drive-thru.mjs']
   schedule:
     - cron: '0 22 * * *'
   workflow_dispatch:
@@ -34,6 +34,9 @@ jobs:
           CODEX_BIN: ${{ vars.CODEX_BIN }}
           KMA_SERVICE_KEY: ${{ secrets.KMA_SERVICE_KEY }}
         run: npm run refresh
+      - name: Refresh nearby drive-thru stores and hours
+        run: npm run refresh:drive-thru
+        continue-on-error: true
       - run: npm test
       - run: npm run build
       - name: Publish validated archive and latest snapshot
@@ -43,7 +46,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -- theater-data/latest.json theater-data/archive
+          git add -- theater-data/latest.json theater-data/archive theater-data/drive-thru.json
           if ! git diff --cached --quiet; then
             git commit -m "Update verified cinema data"
             git -c credential.helper= -c 'credential.helper=!gh auth git-credential' push origin HEAD:main

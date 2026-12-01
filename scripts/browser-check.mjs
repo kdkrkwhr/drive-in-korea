@@ -254,6 +254,7 @@ try {
   await offlinePage.clock.install({time:new Date('2026-11-30T17:20:00+09:00')});
   let available=false,loads=0;
   const changing=structuredClone(snapshot),cinema=changing.theaters.find(t=>t.id==='gwangju');
+  cinema.driveThru={checkedOn:'2026-11-30',stops:[{key:'mcdonalds-1',name:'테스트DT',seconds:305,roadMeters:3200,airMeters:1800,hours:'24시간'}]};
   cinema.schedule={date:'2026-11-30',status:'confirmed',source:'https://example.org/program',checkedAt:'2026-11-29T23:55:00+09:00',lastAttemptFailedAt:'2026-11-30T07:00:00+09:00',shows:[{time:'18:00',title:'초기 회차'}]};
   cinema.upcomingSchedules=[{date:'2026-12-01',status:'none',source:cinema.scheduleUrl,checkedAt:cinema.schedule.checkedAt,shows:[]}];
   await offlinePage.route('**/theater-data/latest.json',route=>{loads++;return available?route.fulfill({json:changing}):route.fulfill({status:503,body:'offline'});});
@@ -266,6 +267,12 @@ try {
   assert.equal(await retainedCard.locator('.checked-label').innerText(),'어제 확인');
   assert.match(await offlinePage.locator('#browse-day option:checked').textContent(),/1곳 확인/);
   await retainedCard.click();
+  const stops=offlinePage.locator('#detail .drive-thru');
+  assert.equal(await stops.evaluate(el=>el.open),false);
+  await stops.locator('summary').click();
+  assert.match(await stops.locator('li').innerText(),/차로 약 5분.*3.2km/);
+  assert.match(await stops.locator('li').innerText(),/매장 24시간/);
+  assert.match(decodeURIComponent(await stops.locator('li a').getAttribute('href')),/map\.naver\.com\/p\/search\/맥도날드 테스트DT/);
   assert.match(await offlinePage.locator('#detail .schedule-update').innerText(),/어제 확인.*23:55/);
   assert.equal(await offlinePage.locator('#detail .schedule-update a').getAttribute('href'),cinema.scheduleUrl);
   assert.match(await offlinePage.locator('#detail-day option').nth(1).textContent(),/상영 없음/);
@@ -280,6 +287,7 @@ try {
   await offlinePage.clock.fastForward(6*60000);
   await offlinePage.waitForFunction(()=>document.querySelector('#detail .upcoming')?.textContent.includes('정정된 회차'));
   assert(loads>=3);assert.match(await program.innerText(),/20:15/);
+  assert(await stops.evaluate(el=>el.open&&el.querySelector('summary')===document.activeElement));
   assert.equal(await offlinePage.locator('#detail .schedule-update').count(),0);
   await offlinePage.goto(addr+'/?view=table&q=광주');
   const fare=offlinePage.locator('[data-venue="gwangju"] .price-notes');

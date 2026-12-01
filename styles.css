@@ -544,6 +544,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible {
 .week-program dt { font-weight:700; }.week-program dd { margin:0; color:#233d34; }.week-program dd span { display:block; overflow-wrap:anywhere; }.week-program dd small { color:#53675e; font-size:12px; }.week-program time { font-variant-numeric:tabular-nums; font-weight:600; }
 .week-program .screening-source { display:block; line-height:1.35; }
 .week-program .chosen dt { text-decoration:underline; text-underline-offset:3px; }
+.drive-thru { margin:0 0 14px; border:1px solid var(--line); border-radius:12px; background:white; }
+.drive-thru summary { display:flex; align-items:center; gap:8px; min-height:46px; padding:8px 13px; cursor:pointer; list-style:none; font-weight:700; }
+.drive-thru summary::-webkit-details-marker { display:none; }
+.drive-thru summary .ico { width:18px; color:var(--green); }
+.drive-thru summary small { margin-left:auto; font-size:13px; color:var(--muted); }
+.drive-thru summary .ico:last-child { width:14px; transform:rotate(90deg); }
+.drive-thru[open] summary .ico:last-child { transform:rotate(-90deg); }
+.drive-thru>div { padding:0 13px 12px; }
+.drive-thru ul { list-style:none; margin:4px 0 9px; padding:0; }
+.drive-thru li { position:relative; padding-bottom:9px; border-bottom:1px solid var(--line); }
+.drive-thru li a { display:flex; align-items:center; justify-content:space-between; gap:8px; min-height:44px; font-size:14px; color:var(--deep); }
+.drive-thru li a .ico { width:14px; flex:none; color:var(--green); }
+.drive-thru li a::after { content:""; position:absolute; inset:0; }
+.dt-map { display:inline-flex; align-items:center; gap:3px; flex:none; color:var(--green); font-size:12px; }
+.drive-thru li p { display:flex; flex-wrap:wrap; gap:3px 10px; font-size:13px; }
+.drive-thru li b { color:var(--green); }
+.drive-thru .dt-caption,.drive-thru footer,.drive-thru li small { color:var(--muted); font-size:12px; line-height:1.55; overflow-wrap:anywhere; }
+.drive-thru footer { margin-top:5px; }
+.drive-thru footer a { text-decoration:underline; text-underline-offset:2px; }
 @media (max-width:370px) {
   #filters { display:grid; grid-template-columns:80px minmax(0,1fr) auto; grid-template-areas:"query query more" "chips chips chips" "day region region"; gap:4px 6px; }
   #filters .search-tools { display:contents; }

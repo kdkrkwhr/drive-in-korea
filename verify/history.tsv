@@ -1087,3 +1087,39 @@ ts	id	event	commit	hash	note	result
 2026-12-01T00:35:43Z	visual-assets	run	5d7c50c	2446803b27e893c1	exit 0, 5.9 s	holds
 2026-12-01T00:35:54Z	visit	sync	5d7c50c	3a1d0ba72345cdcb	For retained multi-source schedules report the earlier retained source check and preserve missing-timetable diagnostics.	holds
 2026-12-01T00:35:54Z	journey	sync	5d7c50c	fab3fceeab19c0ed	The shown previous check follows the source of retained screenings and clears after recovery.	holds
+2026-12-01T02:19:48Z	drive-thru	add	e363c29	fa55c51ff70d8d6b	Nearby stores stay within five kilometers, distinguish drive-thru hours from store hours, and rank by the store-to-cinema driving time for the selected day.	unchecked
+2026-12-01T02:19:55Z	state	run	e363c29	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:19:55Z	transitions	run	e363c29	c8e837404efeb14e	exit 0, 0.2 s	holds
+2026-12-01T02:19:56Z	preconditions	run	e363c29	c8e837404efeb14e	exit 0, 0.2 s	holds
+2026-12-01T02:19:56Z	postconditions	run	e363c29	c8e837404efeb14e	exit 0, 0.2 s	holds
+2026-12-01T02:19:56Z	invariants	run	e363c29	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:19:56Z	liveness	run	e363c29	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:19:57Z	system	run	e363c29	d0cde5dbc9aed78c	exit 0, 0.3 s	holds
+2026-12-01T02:19:57Z	visit	run	e363c29	786a5392eb1c49e7	exit 0, 0.4 s	holds
+2026-12-01T02:19:57Z	journey	run	e363c29	2f2235300c8f40b8	exit 0, 46.6 s	holds
+2026-12-01T02:20:44Z	refresh	run	e363c29	c7bbaf1a7ee7ee79	exit 0, 1 s	holds
+2026-12-01T02:20:45Z	forecast	run	e363c29	e4d30c2950cef1ea	exit 0, 0.7 s	holds
+2026-12-01T02:20:45Z	movie-metadata	run	e363c29	7f4ef09ff9fdb2e0	exit 0, 0.8 s	holds
+2026-12-01T02:20:46Z	published-program	run	e363c29	b28d54d83b8fb39f	exit 0, 0.7 s	holds
+2026-12-01T02:20:47Z	comparison	run	e363c29	c643199d7c5cdf4d	exit 0, 0.6 s	holds
+2026-12-01T02:20:48Z	visual-assets	run	e363c29	2446803b27e893c1	exit 0, 9 s	holds
+2026-12-01T02:20:57Z	drive-thru	run	e363c29	fa55c51ff70d8d6b	exit 0, 0.7 s	holds
+2026-12-01T02:21:59Z	state	run	e363c29	c8e837404efeb14e	exit 0, 0.5 s	holds
+2026-12-01T02:21:59Z	transitions	run	e363c29	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T02:22:00Z	preconditions	run	e363c29	c8e837404efeb14e	exit 0, 0.4 s	holds
+2026-12-01T02:22:00Z	postconditions	run	e363c29	c8e837404efeb14e	exit 0, 0.7 s	holds
+2026-12-01T02:22:01Z	invariants	run	e363c29	c8e837404efeb14e	exit 0, 0.8 s	holds
+2026-12-01T02:22:01Z	liveness	run	e363c29	c8e837404efeb14e	exit 0, 0.5 s	holds
+2026-12-01T02:22:02Z	system	run	e363c29	d0cde5dbc9aed78c	exit 0, 0.6 s	holds
+2026-12-01T02:22:03Z	visit	run	e363c29	0bb6af901ab9130c	exit 0, 0.6 s	holds
+2026-12-01T02:22:03Z	journey	run	e363c29	944796cdb2b2075b	exit 0, 58.9 s	holds
+2026-12-01T02:23:02Z	refresh	run	e363c29	c7bbaf1a7ee7ee79	exit 0, 0.9 s	holds
+2026-12-01T02:23:03Z	forecast	run	e363c29	e4d30c2950cef1ea	exit 0, 0.7 s	holds
+2026-12-01T02:23:04Z	movie-metadata	run	e363c29	7f4ef09ff9fdb2e0	exit 0, 0.6 s	holds
+2026-12-01T02:23:04Z	published-program	run	e363c29	b28d54d83b8fb39f	exit 0, 0.7 s	holds
+2026-12-01T02:23:05Z	comparison	run	e363c29	c643199d7c5cdf4d	exit 0, 0.6 s	holds
+2026-12-01T02:23:06Z	visual-assets	run	e363c29	2446803b27e893c1	exit 0, 8.6 s	holds
+2026-12-01T02:23:14Z	drive-thru	run	e363c29	577459277b1ca201	exit 0, 0.7 s	holds
+2026-12-01T02:23:27Z	visit	sync	e363c29	0bb6af901ab9130c	Only eligible venues expose the collapsed drive-thru list below admission conditions.	holds
+2026-12-01T02:23:27Z	journey	sync	e363c29	944796cdb2b2075b	The weekly selected date and the open, focused drive-thru disclosure survive a clock refresh.	holds
+2026-12-01T02:23:28Z	drive-thru	sync	e363c29	577459277b1ca201	Reviewed the official service flags, dated DT hours, cache coordinate keys, route direction and ranking.	holds

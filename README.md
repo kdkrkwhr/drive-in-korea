@@ -54,6 +54,12 @@ Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 
 
 상영자료를 수정한 뒤에는 `npm run refresh`와 `npm test`를 실행합니다. 배포 전에는 build 작업에서 스키마를 다시 검증합니다. 일일 작업의 쓰기 권한은 수집 결과의 커밋에, Pages 배포 권한은 배포 작업에 둡니다. 첫 주는 서로 다른 공지 방식의 5곳을 선정해 `archive/`와 원문을 대조하고, 날짜별 확인 극장 수와 잘못 표시한 건수를 기록합니다.
 
+## 인근 드라이브 스루
+
+매일 수집 작업에서 `npm run refresh:drive-thru`가 공식 매장 목록을 조회해 직선 반경 5km 후보를 갱신합니다. 스타벅스는 선택한 날짜의 DT 전용 시간을, 맥도날드는 맥드라이브 제공 지점의 매장 영업시간과 공지를 표시합니다. 날짜별 시간이 만료되면 미확인으로 표시하고, 매장 목록 조회에 실패하면 마지막 스냅샷의 확인일을 유지합니다. [스타벅스 매장찾기](https://www.starbucks.co.kr/store/store_map.do) · [맥도날드 매장찾기](https://www.mcdonalds.co.kr/kor/store/main)
+
+매장부터 극장 주차장 또는 대표 좌표까지의 자동차 경로를 저장하고 새로 추가되거나 좌표가 바뀐 구간만 계산합니다. 상세 패널은 선택일 휴점 매장을 제외하고 예상 주행시간순으로 최대 3곳을 보여줍니다. 경로가 없는 후보는 뒤에 배치해 직선거리를 표시합니다. [FOSSGIS OSRM](https://routing.openstreetmap.de/about.html) · [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)
+
 ## 나중에 도메인을 연결할 때
 
 GitHub Pages 설정에서 소유한 도메인을 추가하고 안내된 DNS 레코드를 설정합니다. `SITE_URL`을 새 HTTPS 주소로 지정하고 네이버 지도 허용 주소에도 같은 호스트를 등록한 다음 `Publish cinema map`을 다시 실행합니다. 지도·스크립트·극장 링크는 상대경로이며 canonical, robots.txt, sitemap.xml은 빌드 시 새 주소를 사용합니다. [GitHub 사용자 도메인 설정](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)

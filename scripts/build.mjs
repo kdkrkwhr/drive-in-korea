@@ -6,6 +6,14 @@ import {buildInvitations} from './build-invitations.mjs';
 import {escapeHtml as e,koreaDay} from '../model.mjs';
 const data=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')));
 const catalog=JSON.parse(await readFile('theater-data/theaters-master.json','utf8'));
+const driveThru=JSON.parse(await readFile('theater-data/drive-thru.json','utf8'));
+for(const t of data.theaters){
+  const nearby=driveThru.venues[t.id];
+  const point=Number.isFinite(t.arrival?.lat)&&Number.isFinite(t.arrival?.lon)?t.arrival:t;
+  if(nearby&&nearby.lat===point.lat&&nearby.lon===point.lon){
+    t.driveThru={checkedOn:driveThru.checkedOn,stops:nearby.stops};
+  }
+}
 const currentIds=new Set(catalog.map(t=>t.id));
 if(catalog.some(t=>t.operationStatus==='closed')||data.theaters.some(t=>!currentIds.has(t.id)||t.operationStatus==='closed')){
   throw Error('Remove retired venues from the public catalog and refresh the snapshot before publishing');

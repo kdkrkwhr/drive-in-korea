@@ -1,0 +1,2 @@
+Seeded change: treat Starbucks holiday code 0 instead of 4 as a closure.
+FAIL AssertionError [ERR_ASSERTION] in "drive-thru ranks by driving time, handles dated closures and identifies store-only hours": the result omitted the expected '2027-01-01': '휴점' entry.
