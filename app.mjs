@@ -1,10 +1,10 @@
-import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=798542be54e2';
-import {facetCount} from './project-search.mjs?v=798542be54e2';
-import {details} from './detail-view.mjs?v=798542be54e2';
-import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings,lastCheckedLabel} from './detail-format.mjs?v=798542be54e2';
-import {observeMinute} from './minute-clock.mjs?v=798542be54e2';
-import {setupMap} from './map-engine.mjs?v=798542be54e2';
-import {comparisonRows} from './table-view.mjs?v=798542be54e2';
+import {koreaDay,weekDays,matches,visitInfo,currentSchedule,matchingProgram,filmSelection,sameFilm,screeningSource,escapeHtml as e} from './model.mjs?v=458e40e46bf5';
+import {facetCount} from './project-search.mjs?v=458e40e46bf5';
+import {details} from './detail-view.mjs?v=458e40e46bf5';
+import {icon,card,dateLabel,dateBasis,shareTheater,copyAddress,handlePosterError,updateDaySelect,setPublishedScreenings,lastCheckedLabel} from './detail-format.mjs?v=458e40e46bf5';
+import {observeMinute} from './minute-clock.mjs?v=458e40e46bf5';
+import {setupMap} from './map-engine.mjs?v=458e40e46bf5';
+import {comparisonRows} from './table-view.mjs?v=458e40e46bf5';
 
 const $=selector=>document.querySelector(selector);
 const form=$('#filters'), panel=$('#panel'), dialog=$('#detail'), list=$('#list'), guide=$('#guide');
@@ -141,9 +141,10 @@ function selectedProgram(now,day) {
   }
   return program;
 }
-function paintDetails() {
+function paintDetails(opening=false) {
   const box=$('#detail-content'),scroll=box.querySelector('.detail-scroll')?.scrollTop||0;
   const weekOpen=box.querySelector('.week-program')?.open;
+  const nearbyOpen=!opening&&box.querySelector('.drive-thru')?.open;
   const active=box.contains(document.activeElement)?document.activeElement:null;
   const target=active?.getAttribute('href');
   const now=new Date(),day=values.date||koreaDay(now);
@@ -163,13 +164,19 @@ function paintDetails() {
     if(selection){manual.focus({preventScroll:true});manual.setSelectionRange(...selection);}
   }
   if(weekOpen)box.querySelector('.week-program').open=true;
+  const nearbySection=box.querySelector('.drive-thru');
+  if(nearbyOpen&&nearbySection)nearbySection.open=true;
   box.querySelector('.detail-scroll').scrollTop=scroll;
-  if(target)[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target)?.focus({preventScroll:true});
+  if(target){
+    const same=[...box.querySelectorAll('a')].find(a=>a.getAttribute('href')===target);
+    (same||(active.closest('.drive-thru')&&nearbySection?.querySelector('summary')))?.focus({preventScroll:true});
+  }
   else if(active?.dataset.shareStart){
     const same=[...box.querySelectorAll('[data-share-start]')].find(button=>button.dataset.shareStart===active.dataset.shareStart&&sameFilm(button.dataset.shareFilm,active.dataset.shareFilm));
     (same||box.querySelector('[data-share]'))?.focus({preventScroll:true});
   }
   else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
+  else if(active?.closest('.drive-thru'))nearbySection?.querySelector('summary').focus({preventScroll:true});
   else if(active?.hasAttribute('data-share'))box.querySelector('[data-share]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-jump-show'))box.querySelector('[data-jump-show]')?.focus({preventScroll:true});
@@ -210,7 +217,7 @@ function show(t,push=true,pinKey=null,visit=null) {
     if(dialog.open)history.replaceState(switchingPin?null:history.state,'',url);else history.pushState({cinemaDetail:true},'',url);
   }
   $('#location-note').hidden=true;$('#missing-venue').hidden=true;
-  resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails();
+  resumeDetail=null;selected=t;$('#browse').hidden=true;paintDetails(true);
   if(!dialog.open)dialog.show();
   $('#detail-content .detail-scroll').scrollTop=0;
   setSheet(visit?.sheet||(mapTap?'peek':'detail'),previousView);
