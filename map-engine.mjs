@@ -1,7 +1,7 @@
-import {koreaDay, visitInfo} from './model.mjs?v=2bd04da9eb3d';
-import {naverKey} from './runtime-config.mjs?v=2bd04da9eb3d';
-import {nearbyStops,stopRoute} from './drive-thru.mjs?v=2bd04da9eb3d';
-import {createDriveThruPins} from './drive-thru-pins.mjs?v=2bd04da9eb3d';
+import {koreaDay, visitInfo} from './model.mjs?v=a793aacab57c';
+import {naverKey} from './runtime-config.mjs?v=a793aacab57c';
+import {nearbyStops,stopRoute} from './drive-thru.mjs?v=a793aacab57c';
+import {createDriveThruPins} from './drive-thru-pins.mjs?v=a793aacab57c';
 const cities = [['서울',126.978,37.566],['강릉',128.90,37.75],['대전',127.38,36.35],['대구',128.60,35.87],['광주',126.85,35.16],['부산',129.08,35.18],['제주',126.53,33.5]];
 const seoul = {lon:126.978,lat:37.5665};
 export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
@@ -16,7 +16,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   const stopsLayer=createDriveThruPins(drawSoon);
   let selectedVenue=null, frame=0, day=koreaDay();
   let nativeWidth=0,nativeHeight=0,regionalMoved=false;
-  let zoomTile=null,nativeZooming=false;
+  let zoomBase=null,nativeZooming=false;
   let atlasZoomFrame=0,atlasZoomTarget=zoom;
   function stopAtlasZoom(){
     cancelAnimationFrame(atlasZoomFrame);atlasZoomFrame=0;
@@ -99,6 +99,18 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
     ctx.fillStyle='#628187';ctx.font='italic 14px Georgia';for(const [name,x,y] of [['황해',124.8,36.4],['동해',130.4,37.25],['남해',128.15,34.05]])ctx.fillText(name,...point(x,y));
     drawPins();
   }
+  function visibleZoomTiles(){
+    const host=surface.getBoundingClientRect(),tiles=[];
+    for(const image of surface.querySelectorAll('img')){
+      if(!image.complete||image.naturalWidth<128||image.naturalHeight<128)continue;
+      const rect=image.getBoundingClientRect();
+      if(rect.right<=host.left||rect.left>=host.right||rect.bottom<=host.top||rect.top>=host.bottom)continue;
+      if(!rect.width||!rect.height||Math.abs(rect.width-image.offsetWidth)>=1)continue;
+      const distance=Math.hypot(rect.left+rect.width/2-host.left-host.width/2,rect.top+rect.height/2-host.top-host.height/2);
+      tiles.push({image,src:image.currentSrc,rect,distance});
+    }
+    return tiles.sort((a,b)=>a.distance-b.distance);
+  }
   function screenProjection(){
     if(!native){
       const {point}=geometry();
@@ -113,31 +125,27 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       return [offsetX+p.x,offsetY+p.y];
     };
     // The SDK reports the destination zoom before the visible tiles finish moving.
-    // Keep projected positions relative to one decoded tile until the camera settles.
+    // Keep the last settled positions and several tiles: the SDK recycles edge
+    // tiles while a wheel or pinch gesture is still changing the visible scale.
     if(!nativeZooming){
-      const host=surface.getBoundingClientRect();
-      const usable=image=>{
-        if(!image?.isConnected||!image.complete||image.naturalWidth<128||image.naturalHeight<128)return false;
-        const r=image.getBoundingClientRect();
-        return r.right>host.left && r.left<host.right && r.bottom>host.top && r.top<host.bottom && Math.abs(r.width-image.offsetWidth)<1 && r.width>0;
+      const points=new WeakMap();
+      zoomBase={tiles:visibleZoomTiles(),points};
+      return t=>{
+        if(!points.has(t))points.set(t,project(t));
+        return points.get(t);
       };
-      const image=usable(zoomTile?.image)?zoomTile.image:Array.from(surface.querySelectorAll('img')).find(usable);
-      zoomTile=image?{image,src:image.currentSrc,rect:image.getBoundingClientRect(),points:new WeakMap()}:null;
     }
-    const tile=zoomTile;
-    if(!tile || !tile.image.isConnected || tile.image.currentSrc!==tile.src)return project;
-    const box=nativeZooming?tile.image.getBoundingClientRect():tile.rect;
-    if(!box.width||!box.height)return project;
-    return t=>{
-      let pixel=tile.points.get(t);
-      if(!pixel){
-        pixel=project(t);
-        if(nativeZooming)return pixel;
-        tile.points.set(t,pixel);
-      }
-      return nativeZooming?[box.left+(pixel[0]-tile.rect.left)*box.width/tile.rect.width,
-        box.top+(pixel[1]-tile.rect.top)*box.height/tile.rect.height]:pixel;
-    };
+    for(const tile of zoomBase?.tiles||[]){
+      if(!tile.image.isConnected||tile.image.currentSrc!==tile.src)continue;
+      const box=tile.image.getBoundingClientRect();
+      if(!box.width||!box.height)continue;
+      const sx=box.width/tile.rect.width,sy=box.height/tile.rect.height;
+      return t=>{
+        const pixel=zoomBase.points.get(t);
+        return pixel?[box.left+(pixel[0]-tile.rect.left)*sx,box.top+(pixel[1]-tile.rect.top)*sy]:project(t);
+      };
+    }
+    return project;
   }
   function clusterMenu(items,key,focusMember=items[0].id){
     stopsLayer.dismiss();
@@ -446,6 +454,21 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
   if(!naverKey)loadRegionalAtlas();else setTimeout(loadRegionalAtlas,2500);
   if(naverKey){
     const host=document.querySelector('#navermap');
+    // Pin buttons live outside the SDK so they can share focus with the list.
+    // Let the map handle wheel and trackpad gestures at the same pointer position.
+    function wheelThroughPin(event){
+      if(!native)return;
+      const target=document.elementsFromPoint(event.clientX,event.clientY).find(node=>host.contains(node));
+      if(!target)return;
+      event.preventDefault();
+      // Some SDK builds bind the legacy mousewheel event on their tile pane.
+      if(target.dispatchEvent(new WheelEvent('wheel',event))){
+        target.dispatchEvent(new WheelEvent('mousewheel',event));
+      }
+    }
+    for(const layer of [pins,document.querySelector('#drive-thru-pins')]){
+      layer.addEventListener('wheel',wheelThroughPin,{passive:false});
+    }
     const label=document.querySelector('#map-label');
     const credit=document.querySelector('#map-credit');
     const background=document.querySelector('#map-background');
@@ -468,7 +491,7 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
       return count>=15;
     }
     function showRegional(){
-      nativeZooming=false;zoomTile=null;
+      nativeZooming=false;zoomBase=null;
       const center=native&&visibleNativeCenter();
       const level=native?.getZoom();
       preparedView='';native=null;nativeWidth=0;nativeHeight=0;el.hidden=false;host.inert=true;
@@ -534,6 +557,10 @@ export async function setupMap(select,sheetLayout,onMapTap,onEmptyFocus){
         const settleZoom=()=>{clearTimeout(motionTimeout);nativeZooming=false;drawSoon();};
         const followZoom=()=>{
           if(!native)return;
+          if(!nativeZooming&&zoomBase){
+            const known=new Set(zoomBase.tiles.map(tile=>tile.image));
+            zoomBase.tiles.push(...visibleZoomTiles().filter(tile=>!known.has(tile.image)));
+          }
           nativeZooming=true;drawSoon();
           // A canceled touch can end without an idle event.
           clearTimeout(motionTimeout);motionTimeout=setTimeout(settleZoom,1000);

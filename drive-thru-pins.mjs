@@ -1,4 +1,4 @@
-import {describeStop,nearbyStops,stopRoute} from './drive-thru.mjs?v=2bd04da9eb3d';
+import {describeStop,nearbyStops,stopRoute} from './drive-thru.mjs?v=a793aacab57c';
 
 // Prefer an icon immediately above its coordinate. Separate neighboring targets
 // when necessary and retain a stem to the original point for every placement.

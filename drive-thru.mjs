@@ -1,4 +1,4 @@
-import {isStopped} from './model.mjs?v=2bd04da9eb3d';
+import {isStopped} from './model.mjs?v=a793aacab57c';
 
 // OSRM's polyline5 encodes signed latitude/longitude deltas in 5-bit chunks.
 export function routePoints(encoded) {
