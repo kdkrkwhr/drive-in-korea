@@ -31,7 +31,7 @@ await cp('assets','dist/assets',{recursive:true});
 await cp('theater-data/theaters-master.json','dist/theater-data/theaters-master.json');
 const key=process.env.NAVER_MAPS_KEY||'';
 if(!/^[a-zA-Z0-9_-]{0,100}$/.test(key))throw Error('Invalid NAVER_MAPS_KEY');
-const modules = ['app.mjs','project-search.mjs','table-view.mjs','detail-view.mjs','detail-format.mjs','map-engine.mjs','model.mjs','minute-clock.mjs','theater-page.mjs'];
+const modules = ['app.mjs','project-search.mjs','table-view.mjs','detail-view.mjs','detail-format.mjs','drive-thru.mjs','drive-thru-pins.mjs','map-engine.mjs','model.mjs','minute-clock.mjs','theater-page.mjs'];
 const assets = new Map();
 for (const file of [...modules,'styles.css']) assets.set(file, await readFile(file,'utf8'));
 assets.set('runtime-config.mjs', 'export const naverKey = '+JSON.stringify(key)+';\n');

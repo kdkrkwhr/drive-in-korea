@@ -1,5 +1,6 @@
 import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs';
 import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath,noticeUrl,scheduleUpdate,checkedTime as stamp} from './detail-format.mjs';
+import {nearbyStops,describeStop} from './drive-thru.mjs';
 export {dateLabel};
 
 const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noreferrer">${text}</a>`;
@@ -73,29 +74,21 @@ function admission(t) {
     ${cell('ticket','발권 방식',labels.booking[t.booking])}
     ${cell('cup','음식·매점',labels.food[t.food],t.facilities?.snacks)}</dl></section>`;
 }
-function driveThru(t,day,dated){
+function driveThru(t,day,dated,interactive){
   const nearby=t.driveThru;
   if(!nearby||isStopped(t))return '';
-  const ranked=nearby.stops.filter(s=>!dated||s.dtHours?.[day]!=='휴점').sort((a,b)=>
-    (a.seconds??Infinity)-(b.seconds??Infinity)||a.airMeters-b.airMeters||a.name.localeCompare(b.name,'ko'));
-  const rows=ranked.slice(0,3).map(s=>{
-    const coffee=s.key.startsWith('starbucks-');
-    const name=(coffee?'스타벅스 ':'맥도날드 ')+s.name;
-    const map='https://map.naver.com/p/search/'+encodeURIComponent(name);
-    const km=meters=>(meters/1000).toFixed(1)+'km';
-    const route=Number.isFinite(s.seconds)&&Number.isFinite(s.roadMeters)
-      ?'차로 약 '+Math.max(1,Math.round(s.seconds/60))+'분 · '+km(s.roadMeters)
-      :'직선 '+km(s.airMeters)+' · 주행시간 미확인';
-    const hours=coffee?(dated?(s.dtHours?.[day]?'DT '+s.dtHours[day]:'DT 시간 미확인'):'관람일별 DT 운영'):(s.hours?'매장 '+s.hours:'매장 시간 미확인');
-    const older=coffee&&dated&&s.dtHours?.[day]&&s.hoursCheckedOn!==nearby.checkedOn?' · '+s.hoursCheckedOn+' 확인':'';
-    return '<li><a href="'+e(map)+'" target="_blank" rel="noreferrer" aria-label="'+e(name+' 네이버지도에서 보기')+'"><strong>'+e(name)+'</strong><span class="dt-map">네이버지도 '+icon('external')+'</span></a>'+
-      '<p><b>'+e(route)+'</b><span>'+e(hours+older)+'</span></p>'+(s.note?'<small>'+e(s.note)+'</small>':'')+'</li>';
+  const ranked=nearbyStops(t,dated?day:null);
+  const rows=ranked.map(s=>{
+    const {name,url,art,route,hours}=describeStop(s,dated?day:null,nearby.checkedOn);
+    return '<li><span aria-hidden="true" class="dt-art '+art+'"></span><a href="'+e(url)+'" target="_blank" rel="noreferrer" aria-label="'+e(name+' 네이버지도에서 보기')+'"><strong>'+e(name)+'</strong><span class="dt-map">네이버지도 '+icon('external')+'</span></a>'+
+      '<p><b>'+e(route)+'</b><span>'+e(hours)+'</span></p>'+(s.note?'<small>'+e(s.note)+'</small>':'')+'</li>';
   }).join('');
   const scope='극장 반경 5km · 스타벅스, 맥도날드';
   const empty=nearby.stops.length?'선택한 날짜에는 확인된 매장이 모두 휴점입니다.':'스타벅스·맥도날드 중 반경 5km 안에 확인된 매장이 없습니다.';
   const sourceLinks=link('https://www.starbucks.co.kr/store/store_map.do','스타벅스')+' · '+link('https://www.mcdonalds.co.kr/kor/store/main','맥도날드');
-  return '<details class="drive-thru"><summary>'+icon('cup')+'인근 드라이브 스루 <small>'+Math.min(3,ranked.length)+'곳</small>'+icon('next')+'</summary><div>'+
-    (rows?'<p class="dt-caption">매장 → 극장 · 예상 주행시간순</p><ul>'+rows+'</ul><p class="dt-caption">'+scope+'<br>교통 상황과 주문 대기시간은 포함하지 않습니다.</p>':'<p class="dt-caption">'+e(empty)+'</p>')+
+  const mapButton=interactive&&rows?'<button type="button" class="dt-locate" data-map-stops>'+icon('pin')+'주변 지도 보기</button>':'';
+  return '<details class="drive-thru"><summary><span class="dt-art-pair" aria-hidden="true"><i class="coffee"></i><i class="burger"></i></span>인근 드라이브 스루 <small>'+ranked.length+'곳</small>'+icon('next')+'</summary><div>'+
+    (rows?'<div class="dt-tools"><p class="dt-caption">매장 → 극장 · 예상 주행시간순</p>'+mapButton+'</div><ul>'+rows+'</ul><p class="dt-caption">'+scope+'<br>교통 상황과 주문 대기시간은 포함하지 않습니다.</p>':'<p class="dt-caption">'+e(empty)+'</p>')+
     '<footer>매장 정보 '+e(nearby.checkedOn)+' 확인 · '+sourceLinks+
     (rows?'<br>경로 OSRM · '+link('https://www.openstreetmap.org/copyright','© OpenStreetMap 기여자')+' · '+link('https://www.openstreetmap.org/fixthemap','지도 수정'):'')+'</footer></div></details>';
 }
@@ -158,7 +151,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${dated?weekProgram(t,koreaDay(now),day):''}
     ${day<=koreaDay(now)?weatherCard(t,day,dated):''}
     ${admission(t)}
-    ${driveThru(t,day,dated)}
+    ${driveThru(t,day,dated,!staticPage)}
     ${!isStopped(t)?visitorGuide(t):''}
     ${t.arrival&&!isStopped(t)?'<p class="arrival">'+icon('pin')+e(t.arrival.name)+(t.arrival.address?' · '+e(t.arrival.address):'')+' '+link(t.arrival.source,'진입 안내 ↗')+'</p>':''}
     <footer class="detail-foot">기본 정보 확인 ${e(t.checked)} · ${source(t)}${t.references?.length?' · '+t.references.map((url,i)=>link(url,'추가 출처 '+(i+1)+' ↗')).join(' · '):''}<br>${link(report.href,'정보 수정 제보 ↗')}${staticPage?'':' · <a href="'+e(theaterPath(t.id,day,koreaDay(now),selection?.title,selection?.time,pinnedDay))+'">극장 고유 주소 ↗</a>'}</footer></div>${actionBar(t,screeningAction)}`;

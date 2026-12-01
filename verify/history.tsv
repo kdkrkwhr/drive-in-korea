@@ -1123,3 +1123,38 @@ ts	id	event	commit	hash	note	result
 2026-12-01T02:23:27Z	visit	sync	e363c29	0bb6af901ab9130c	Only eligible venues expose the collapsed drive-thru list below admission conditions.	holds
 2026-12-01T02:23:27Z	journey	sync	e363c29	944796cdb2b2075b	The weekly selected date and the open, focused drive-thru disclosure survive a clock refresh.	holds
 2026-12-01T02:23:28Z	drive-thru	sync	e363c29	577459277b1ca201	Reviewed the official service flags, dated DT hours, cache coordinate keys, route direction and ranking.	holds
+2026-12-01T02:37:16Z	state	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:37:16Z	transitions	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:37:16Z	preconditions	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:37:16Z	postconditions	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:37:17Z	invariants	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:37:17Z	liveness	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:37:17Z	system	run	0c3e048	d0cde5dbc9aed78c	exit 0, 0.3 s	holds
+2026-12-01T02:37:18Z	visit	run	0c3e048	721a35d3ff44f147	exit 0, 0.4 s	holds
+2026-12-01T02:37:18Z	journey	run	0c3e048	2362281c030b522f	exit 0, 43 s	holds
+2026-12-01T02:38:01Z	refresh	run	0c3e048	c7bbaf1a7ee7ee79	exit 0, 1 s	holds
+2026-12-01T02:38:02Z	forecast	run	0c3e048	e4d30c2950cef1ea	exit 0, 0.7 s	holds
+2026-12-01T02:38:03Z	movie-metadata	run	0c3e048	7f4ef09ff9fdb2e0	exit 0, 0.7 s	holds
+2026-12-01T02:38:03Z	published-program	run	0c3e048	b28d54d83b8fb39f	exit 0, 0.8 s	holds
+2026-12-01T02:38:04Z	comparison	run	0c3e048	c643199d7c5cdf4d	exit 0, 0.7 s	holds
+2026-12-01T02:38:05Z	visual-assets	run	0c3e048	2446803b27e893c1	exit 0, 10.9 s	holds
+2026-12-01T02:38:16Z	drive-thru	run	0c3e048	c4187e6aea149a2d	exit 0, 0.7 s	holds
+2026-12-01T02:39:07Z	drive-thru	amend	0c3e048	92461cbd3e879d97	was {"property":"Nearby stores stay within five kilometers, distinguish drive-thru hours from store hours, and rank by the store-to-cinema driving time for the selected day.","covers":"scripts/refresh-drive-thru.mjs,detail-view.mjs","command":"node --test --test-name-pattern=drive-thru test/data.test.mjs","level":"sampled"} evidence: The map and the panel now use the same dated top three branches and route formatting.	unchecked
+2026-12-01T02:39:13Z	journey	amend	0c3e048	fe67727f743844fb	was {"property":"A visitor can restore cluster keyboard focus and recover from empty results; shared sessions expire at the clock boundary","covers":"app.mjs,map-engine.mjs,theater-page.mjs,minute-clock.mjs,scripts/build.mjs,scripts/build-sitemap.mjs,scripts/serve.mjs,scripts/browser-check.mjs,detail-format.mjs,project-search.mjs,index.html,styles.css,scripts/build-invitations.mjs","command":"node scripts/browser-check.mjs","level":"sampled"} evidence: The SDK projection and regional map now share store markers, a branch popup and keyboard focus restoration.	unchecked
+2026-12-01T02:39:23Z	state	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:39:23Z	transitions	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:39:23Z	preconditions	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:39:23Z	postconditions	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:39:24Z	invariants	run	0c3e048	c8e837404efeb14e	exit 0, 0.3 s	holds
+2026-12-01T02:39:24Z	liveness	run	0c3e048	c8e837404efeb14e	exit 0, 0.2 s	holds
+2026-12-01T02:39:24Z	system	run	0c3e048	d0cde5dbc9aed78c	exit 0, 0.3 s	holds
+2026-12-01T02:39:25Z	visit	run	0c3e048	721a35d3ff44f147	exit 0, 0.4 s	holds
+2026-12-01T02:39:25Z	journey	run	0c3e048	fe67727f743844fb	exit 0, 43.4 s	holds
+2026-12-01T02:40:08Z	refresh	run	0c3e048	c7bbaf1a7ee7ee79	exit 0, 1 s	holds
+2026-12-01T02:40:09Z	forecast	run	0c3e048	e4d30c2950cef1ea	exit 0, 1 s	holds
+2026-12-01T02:40:10Z	movie-metadata	run	0c3e048	7f4ef09ff9fdb2e0	exit 0, 0.9 s	holds
+2026-12-01T02:40:11Z	published-program	run	0c3e048	b28d54d83b8fb39f	exit 0, 0.9 s	holds
+2026-12-01T02:40:12Z	comparison	run	0c3e048	c643199d7c5cdf4d	exit 0, 1 s	holds
+2026-12-01T02:40:13Z	visual-assets	run	0c3e048	2446803b27e893c1	exit 0, 11.9 s	holds
+2026-12-01T02:40:25Z	drive-thru	run	0c3e048	92461cbd3e879d97	exit 0, 0.7 s	holds
+2026-12-01T02:40:34Z	visit	sync	0c3e048	721a35d3ff44f147	The static page keeps the linked branch names and operating hours, while only the interactive map renders the nearby-map control.	holds

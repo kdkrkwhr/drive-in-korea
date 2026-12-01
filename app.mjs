@@ -176,6 +176,7 @@ function paintDetails(opening=false) {
     (same||box.querySelector('[data-share]'))?.focus({preventScroll:true});
   }
   else if(active?.closest('.week-program'))box.querySelector('.week-program summary')?.focus({preventScroll:true});
+  else if(active?.hasAttribute('data-map-stops'))(nearbySection?.querySelector('[data-map-stops]')||nearbySection?.querySelector('summary'))?.focus({preventScroll:true});
   else if(active?.closest('.drive-thru'))nearbySection?.querySelector('summary').focus({preventScroll:true});
   else if(active?.hasAttribute('data-share'))box.querySelector('[data-share]')?.focus({preventScroll:true});
   else if(active?.hasAttribute('data-copy'))box.querySelector('[data-copy]')?.focus({preventScroll:true});
@@ -396,7 +397,7 @@ function render({clockOnly=false}={}){
       if(target)target.focus({preventScroll:true});else needsRecoveryFocus=true;
     }
   }
-  controls(day);recovery(visible,day);map?.update(visible,Object.keys(values).some(key=>key!=='date'),day,clockOnly);
+  controls(day);recovery(visible,day);map?.update(visible,Object.keys(values).some(key=>key!=='date'),day,clockOnly,selected);
   if(needsRecoveryFocus)(recoveryBox.querySelector('button')||form.q).focus({preventScroll:true});
   if(selected)paintDetails();
 }
@@ -479,6 +480,10 @@ function scrollToProgram(element){
   scroll.scrollTop+=element.getBoundingClientRect().top-scroll.getBoundingClientRect().top-8;
 }
 function handleControls(event){
+  if(event.target.closest('[data-map-stops]')){
+    if(mobile.matches)setSheet('peek');
+    map.focusStops();return;
+  }
   if(event.target.closest('[data-jump-show]')){scrollToProgram(dialog.querySelector('[data-matched-show]'));return;}
   const button=event.target.closest('[data-filter]');
   if(button){const {filter,value}=button.dataset;updateFilter(filter,values[filter]===value?'':value);return;}
@@ -603,6 +608,7 @@ $('#guide-open').onclick=()=>guide.showModal();$('#guide-close').onclick=()=>gui
 guide.addEventListener('click',event=>{if(event.target===guide)guide.close();});
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape'||event.isComposing||event.defaultPrevented||guide.open||comparison.open||dateRecovery.open)return;
+  if(map?.dismissStop(true)){event.preventDefault();return;}
   if(!$('#cluster-panel').hidden)map.closeGroup(true);else if(dialog.open)closeDetail();else if(!$('#filter-options').hidden){event.preventDefault();more(false);$('#more').focus();}
   else if(mobile.matches&&panel.dataset.sheet==='expanded'){event.preventDefault();collapseMapSheet();}
 });

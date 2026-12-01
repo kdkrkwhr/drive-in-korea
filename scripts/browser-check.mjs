@@ -63,9 +63,15 @@ try {
   }));
   let online=false;
   const attempts=new Map();
+  const nearbyFixture=t=>({checkedOn:day,stops:[{key:'mcdonalds-1',name:'테스트DT',lat:t.lat+.007,lon:t.lon+.01,
+    seconds:305,roadMeters:3200,airMeters:1800,hours:'24시간'}]});
   await sdkPage.route(/\/(?:coast\.json|korea-atlas\.json|latest\.json)(?:\?|$)/,route=>{
     const name=new URL(route.request().url()).pathname.split('/').pop();
     attempts.set(name,(attempts.get(name)||0)+1);
+    if(online&&name==='latest.json'){
+      const data=structuredClone(snapshot),venue=data.theaters.find(t=>t.id==='gwangju');
+      venue.driveThru=nearbyFixture(venue);return route.fulfill({json:data});
+    }
     return online?route.continue():route.abort();
   });
   await sdkPage.route('https://oapi.map.naver.com/**', route => !online?route.abort():route.fulfill({
@@ -160,7 +166,16 @@ try {
   await sdkPage.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const changedDayPosition=await selectedPin.boundingBox();
   assert(changedDayPosition && Math.abs(changedDayPosition.x-pinPosition.x)<2 && Math.abs(changedDayPosition.y-pinPosition.y)<2,'Changing the date keeps the selected venue in view');
+  await sdkPage.locator('#detail .drive-thru summary').click();
+  await sdkPage.locator('[data-map-stops]').click();
+  const shop=sdkPage.getByRole('button',{name:'맥도날드 테스트DT 드라이브 스루 매장 정보'});
+  await shop.click();
+  assert.equal(await sdkPage.locator('#stop-name').innerText(),'맥도날드 테스트DT');
+  assert.match(await sdkPage.locator('#stop-card').innerText(),/극장까지 차로 약 5분/);
+  await sdkPage.keyboard.press('Escape');
+  assert(await shop.evaluate(el=>el===document.activeElement));
   await sdkPage.locator('#detail .close').click();
+  await sdkPage.locator('#drive-thru-pins').waitFor({state:'hidden'});
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'hybrid');
   await sdkPage.locator('#layer').click();assert.equal(await sdkPage.evaluate(()=>window.lastMapType),'normal');
   await sdkPage.setViewportSize({width:390,height:844});
@@ -254,7 +269,7 @@ try {
   await offlinePage.clock.install({time:new Date('2026-11-30T17:20:00+09:00')});
   let available=false,loads=0;
   const changing=structuredClone(snapshot),cinema=changing.theaters.find(t=>t.id==='gwangju');
-  cinema.driveThru={checkedOn:'2026-11-30',stops:[{key:'mcdonalds-1',name:'테스트DT',seconds:305,roadMeters:3200,airMeters:1800,hours:'24시간'}]};
+  cinema.driveThru=nearbyFixture(cinema);
   cinema.schedule={date:'2026-11-30',status:'confirmed',source:'https://example.org/program',checkedAt:'2026-11-29T23:55:00+09:00',lastAttemptFailedAt:'2026-11-30T07:00:00+09:00',shows:[{time:'18:00',title:'초기 회차'}]};
   cinema.upcomingSchedules=[{date:'2026-12-01',status:'none',source:cinema.scheduleUrl,checkedAt:cinema.schedule.checkedAt,shows:[]}];
   await offlinePage.route('**/theater-data/latest.json',route=>{loads++;return available?route.fulfill({json:changing}):route.fulfill({status:503,body:'offline'});});
@@ -289,6 +304,13 @@ try {
   assert(loads>=3);assert.match(await program.innerText(),/20:15/);
   assert(await stops.evaluate(el=>el.open&&el.querySelector('summary')===document.activeElement));
   assert.equal(await offlinePage.locator('#detail .schedule-update').count(),0);
+  await stops.getByRole('button',{name:'주변 지도 보기'}).click();
+  assert.equal(await offlinePage.locator('#panel').getAttribute('data-sheet'),'peek');
+  await offlinePage.locator('.dt-pin').tap();
+  assert.equal(await offlinePage.locator('#stop-card a').getAttribute('href'),await stops.locator('li a').getAttribute('href'));
+  await offlinePage.locator('.stop-close').tap();
+  await offlinePage.locator('#dismiss-peek').tap();
+  await offlinePage.locator('#drive-thru-pins').waitFor({state:'hidden'});
   await offlinePage.goto(addr+'/?view=table&q=광주');
   const fare=offlinePage.locator('[data-venue="gwangju"] .price-notes');
   await fare.locator('summary').click();await fare.locator('summary').focus();await offlinePage.clock.fastForward(61000);

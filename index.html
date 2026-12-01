@@ -12,7 +12,7 @@
 <a class="skip" href="#query">극장 검색으로 이동</a>
 <main id="explore">
   <section class="map" id="map" aria-label="전국 자동차극장 위치 지도">
-    <div id="map-frame"><div id="navermap" hidden></div></div><div id="atlasmap"><canvas aria-hidden="true"></canvas></div><div id="pins"></div>
+    <div id="map-frame"><div id="navermap" hidden></div></div><div id="atlasmap"><canvas aria-hidden="true"></canvas></div><div id="drive-thru-pins" role="group" aria-label="선택한 극장 인근 드라이브 스루" hidden></div><div id="pins"></div>
     <div class="map-tools" aria-label="지도 도구">
       <button id="near" aria-label="내 주변 극장 보기" title="내 주변"><i data-icon="locate"></i><span>내 주변</span></button>
       <button id="layer" aria-label="위성 지도로 전환" aria-pressed="false" disabled title="네이버 지도에서 위성 보기"><i data-icon="layers"></i><span>위성</span></button>
@@ -20,7 +20,15 @@
       <div class="zoom"><button id="plus" aria-label="지도 확대"><i data-icon="plus"></i></button><button id="minus" aria-label="지도 축소"><i data-icon="minus"></i></button></div>
     </div>
     <div id="cluster-panel" class="map-pop" aria-label="겹친 극장 목록" hidden></div>
-    <details class="map-legend"><summary><i data-icon="layers"></i>핀 범례</summary><ul><li class="confirmed">오늘 상영</li><li class="open">운영 확인</li><li class="unknown">비상설·영업 미확인</li><li>숫자 · 인접 극장 수</li></ul><button type="button" id="map-background" hidden>기본 위치도 보기</button></details>
+    <aside id="stop-card" aria-labelledby="stop-name" hidden>
+      <span class="dt-art" aria-hidden="true"></span><strong id="stop-name"></strong>
+      <button type="button" class="stop-close" aria-label="매장 정보 닫기">×</button>
+      <p class="stop-route"></p><p class="stop-hours"></p>
+      <a target="_blank" rel="noreferrer">네이버지도에서 보기 <i data-icon="external"></i></a>
+    </aside>
+    <details class="map-legend"><summary><i data-icon="layers"></i>핀 범례</summary><ul><li class="confirmed">오늘 상영</li><li class="open">운영 확인</li><li class="unknown">비상설·영업 미확인</li><li>숫자 · 인접 극장 수</li></ul>
+      <div class="dt-legend"><span><i class="dt-art coffee"></i>스타벅스</span><span><i class="dt-art burger"></i>맥도날드</span></div>
+      <button type="button" id="map-background" hidden>기본 위치도 보기</button></details>
     <small class="credit"><span id="map-label">전국 위치도</span><span id="map-credit"> · Natural Earth</span></small>
   </section>
   <section class="panel" id="panel" aria-label="극장 탐색" data-sheet="compact">

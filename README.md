@@ -60,6 +60,8 @@ Node.js 22 이상에서 `npm run dev`를 실행하고 http://127.0.0.1:4173 을 
 
 매장부터 극장 주차장 또는 대표 좌표까지의 자동차 경로를 저장하고 새로 추가되거나 좌표가 바뀐 구간만 계산합니다. 상세 패널은 선택일 휴점 매장을 제외하고 예상 주행시간순으로 최대 3곳을 보여줍니다. 경로가 없는 후보는 뒤에 배치해 직선거리를 표시합니다. [FOSSGIS OSRM](https://routing.openstreetmap.de/about.html) · [© OpenStreetMap 기여자](https://www.openstreetmap.org/copyright)
 
+극장을 선택하면 커피 컵(스타벅스)과 버거(맥도날드) 핀이 지도에 나타납니다. 상세 패널에서 ‘주변 지도 보기’를 누르면 극장과 매장이 한 화면에 들어옵니다. 핀을 누르면 매장 영업시간과 극장까지의 예상 주행시간을 확인하고 네이버지도로 이동할 수 있습니다.
+
 ## 나중에 도메인을 연결할 때
 
 GitHub Pages 설정에서 소유한 도메인을 추가하고 안내된 DNS 레코드를 설정합니다. `SITE_URL`을 새 HTTPS 주소로 지정하고 네이버 지도 허용 주소에도 같은 호스트를 등록한 다음 `Publish cinema map`을 다시 실행합니다. 지도·스크립트·극장 링크는 상대경로이며 canonical, robots.txt, sitemap.xml은 빌드 시 새 주소를 사용합니다. [GitHub 사용자 도메인 설정](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site)
