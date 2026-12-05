@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-05T22:13:53.820Z",
+  "updatedAt": "2026-12-05T22:20:23.000Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -56,7 +56,7 @@
         "date": "2026-12-06",
         "status": "confirmed",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
-        "checkedAt": "2026-12-05T22:13:53.820Z",
+        "checkedAt": "2026-12-05T22:20:23.000Z",
         "shows": [
           {
             "title": "폭설",
@@ -85,17 +85,41 @@
         ],
         "operator": {
           "date": "2026-12-06",
-          "status": "unavailable",
+          "status": "confirmed",
           "source": "https://gwangjudit.co.kr/movies",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "checkedAt": "2026-12-05T22:20:23.000Z",
+          "shows": [
+            {
+              "title": "폭설",
+              "time": "19:20",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "슬픈 열대",
+              "time": "20:00",
+              "rating": "청소년관람불가",
+              "runtime": 107,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_4a9aa61846ed404396dc37a687ab6e22.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
+            },
+            {
+              "title": "폭설",
+              "time": "21:00",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
           "status": "listed",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
           "shows": [
             {
               "title": "폭설",
@@ -1877,24 +1901,120 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
       "schedule": {
         "date": "2026-12-06",
-        "status": "unavailable",
+        "status": "confirmed",
         "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-        "checkedAt": "2026-12-05T22:13:53.820Z",
-        "shows": [],
-        "reason": "noDatedProgram",
+        "checkedAt": "2026-12-05T22:20:23.000Z",
+        "shows": [
+          {
+            "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+            "time": "19:05",
+            "rating": "전체관람가",
+            "runtime": 100,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+          },
+          {
+            "title": "폭설",
+            "time": "19:10",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+            "time": "21:00",
+            "rating": "전체관람가",
+            "runtime": 100,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+          },
+          {
+            "title": "폭설",
+            "time": "21:05",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+            "time": "22:55",
+            "rating": "전체관람가",
+            "runtime": 100,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+          },
+          {
+            "title": "폭설",
+            "time": "22:55",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          }
+        ],
         "operator": {
           "date": "2026-12-06",
-          "status": "unavailable",
+          "status": "confirmed",
           "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "checkedAt": "2026-12-05T22:20:23.000Z",
+          "shows": [
+            {
+              "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+              "time": "19:05",
+              "rating": "전체관람가",
+              "runtime": 100,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+            },
+            {
+              "title": "폭설",
+              "time": "19:10",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+              "time": "21:00",
+              "rating": "전체관람가",
+              "runtime": 100,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+            },
+            {
+              "title": "폭설",
+              "time": "21:05",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+              "time": "22:55",
+              "rating": "전체관람가",
+              "runtime": 100,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+            },
+            {
+              "title": "폭설",
+              "time": "22:55",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
           "status": "empty",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
           "shows": []
         }
       },
@@ -2198,7 +2318,7 @@
         "date": "2026-12-06",
         "status": "confirmed",
         "source": "https://expocinema.co.kr/",
-        "checkedAt": "2026-12-04T22:26:18Z",
+        "checkedAt": "2026-12-05T22:20:23.000Z",
         "shows": [
           {
             "title": "스틸레이",
@@ -2217,22 +2337,6 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
           },
           {
-            "title": "러브 와이파이 궁",
-            "time": "19:30",
-            "rating": "12세이상관람가",
-            "runtime": 109,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_1f4a59ecef6343d39c2b81058429bd42.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268154"
-          },
-          {
-            "title": "러브 와이파이 궁",
-            "time": "21:30",
-            "rating": "12세이상관람가",
-            "runtime": 109,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_1f4a59ecef6343d39c2b81058429bd42.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268154"
-          },
-          {
             "title": "슬픈 열대",
             "time": "21:30",
             "rating": "청소년관람불가",
@@ -2242,12 +2346,11 @@
           }
         ],
         "evidenceUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
-        "lastAttemptFailedAt": "2026-12-05T22:13:53.820Z",
         "operator": {
           "date": "2026-12-06",
           "status": "confirmed",
           "source": "https://expocinema.co.kr/",
-          "checkedAt": "2026-12-04T22:26:18Z",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
           "shows": [
             {
               "title": "폭설",
@@ -2258,22 +2361,6 @@
               "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
             },
             {
-              "title": "러브 와이파이 궁",
-              "time": "19:30",
-              "rating": "12세이상관람가",
-              "runtime": 109,
-              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_1f4a59ecef6343d39c2b81058429bd42.jpg",
-              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268154"
-            },
-            {
-              "title": "러브 와이파이 궁",
-              "time": "21:30",
-              "rating": "12세이상관람가",
-              "runtime": 109,
-              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_1f4a59ecef6343d39c2b81058429bd42.jpg",
-              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268154"
-            },
-            {
               "title": "슬픈 열대",
               "time": "21:30",
               "rating": "청소년관람불가",
@@ -2281,14 +2368,13 @@
               "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_4a9aa61846ed404396dc37a687ab6e22.jpg",
               "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
             }
-          ],
-          "lastAttemptFailedAt": "2026-12-05T22:13:53.820Z"
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
           "status": "listed",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
           "shows": [
             {
               "title": "스틸레이",
@@ -2916,26 +3002,75 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
       "schedule": {
         "date": "2026-12-06",
-        "status": "unavailable",
-        "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-        "checkedAt": "2026-12-05T22:13:53.820Z",
-        "shows": [],
-        "reason": "noDatedProgram",
+        "status": "confirmed",
+        "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3089",
+        "checkedAt": "2026-12-05T22:20:23.000Z",
+        "shows": [
+          {
+            "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스",
+            "time": "19:00",
+            "rating": "전체관람가",
+            "runtime": 100,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+          },
+          {
+            "title": "폭설",
+            "time": "20:50",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "폭설",
+            "time": "22:50",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          }
+        ],
         "operator": {
           "date": "2026-12-06",
-          "status": "unavailable",
-          "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "status": "confirmed",
+          "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3089",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
+          "shows": [
+            {
+              "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스",
+              "time": "19:00",
+              "rating": "전체관람가",
+              "runtime": 100,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+            },
+            {
+              "title": "폭설",
+              "time": "20:50",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "폭설",
+              "time": "22:50",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
           "status": "empty",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
           "shows": []
-        }
+        },
+        "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3089"
       },
       "upcomingSchedules": [
         {
@@ -6213,25 +6348,43 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600402",
       "schedule": {
         "date": "2026-12-06",
-        "status": "unavailable",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600402",
-        "checkedAt": "2026-12-05T22:13:53.820Z",
-        "shows": [],
-        "reason": "noDirectoryMatch",
+        "status": "confirmed",
+        "source": "https://m.blog.naver.com/PostView.naver?blogId=osongcinema_2003&logNo=224490436804&navType=by",
+        "checkedAt": "2026-12-05T22:20:23.000Z",
+        "shows": [
+          {
+            "title": "슬픈 열대",
+            "time": "18:00",
+            "rating": "청소년관람불가",
+            "runtime": 107,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_4a9aa61846ed404396dc37a687ab6e22.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
+          }
+        ],
         "operator": {
           "date": "2026-12-06",
-          "status": "unavailable",
-          "shows": [],
-          "checkedAt": null,
-          "reason": "sourceError"
+          "status": "confirmed",
+          "source": "https://m.blog.naver.com/PostView.naver?blogId=osongcinema_2003&logNo=224490436804&navType=by",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
+          "shows": [
+            {
+              "title": "슬픈 열대",
+              "time": "18:00",
+              "rating": "청소년관람불가",
+              "runtime": 107,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_4a9aa61846ed404396dc37a687ab6e22.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600402",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105004&basareaCd=010600402",
           "status": "unlisted",
-          "checkedAt": "2026-12-05T22:13:53.820Z",
+          "checkedAt": "2026-12-05T22:20:23.000Z",
           "shows": []
-        }
+        },
+        "noticeUrl": "https://m.blog.naver.com/PostView.naver?blogId=osongcinema_2003&logNo=224490436804&navType=by"
       },
       "upcomingSchedules": [
         {
@@ -7310,6 +7463,7 @@
     "./theaters/gangneung/sessions/2026-12-08-1920-2z6otwodp786s/",
     "./theaters/gangneung/sessions/2026-12-08-1920-162il641o9brb/",
     "./theaters/gangneung/sessions/2026-12-08-2100-2z6otwodp786s/",
-    "./theaters/pyeongtaek/sessions/2026-12-06-2110-2z6otwodp786s/"
+    "./theaters/pyeongtaek/sessions/2026-12-06-2110-2z6otwodp786s/",
+    "./theaters/jeju/sessions/2026-12-06-2250-2z6otwodp786s/"
   ]
 }
