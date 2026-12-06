@@ -283,7 +283,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "권율로 120의 1·2관에 11월 30일~12월 6일 시간표가 있습니다. 권율로 112와 101-14의 이전 상영관은 2020년 폐업했습니다.",
+    "statusNote": "권율로 120의 1·2관에 12.7(월)~12.11(금) 시간표가 있고, 영진위 편성과 회차가 일치합니다. 권율로 112와 101-14의 이전 상영관은 2020년 폐업했습니다.",
     "price": "차량 1대 월~목 25,000원 · 금~일·공휴일 30,000원 · 장애인·국가유공자 2,000원 할인",
     "bookingUrl": "http://www.driveinmovie.co.kr/",
     "radio": "입장권에 FM 채널 표시",
@@ -326,7 +326,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "운영사가 대전 상영작으로 11월 개봉작을 안내합니다.",
+    "statusNote": "운영사 1관이 폭설 19:30·슬픈 열대 21:30을 게시(2관 공란)하고, 영진위에는 17:00 스틸레이만 있어 3회로 합쳐 정리했습니다.",
     "price": "운영사 게시 요금 차량 1대 20,000원. 현금 결제 시 회원쿠폰 1,000원, 장애인·국가유공자 등 해당자 2,000원 할인",
     "bookingUrl": "https://expocinema.co.kr/",
     "scheduleUrl": "https://expocinema.co.kr/",
@@ -373,7 +373,7 @@
       "delivery": null,
       "restrooms": "극장 내 화장실을 이용할 수 있습니다."
     },
-    "statusNote": "운영사 및 예매처에서 11월 상영작을 확인했습니다.",
+    "statusNote": "1관 현재상영작에 폭설 19:30, 2관(12월 7일 게시)에 완벽한 집 21:20이 올라와 있습니다.",
     "price": "차량 1대 23,000원 · 극장 할인권 20,000원 · 장애인·국가유공자 본인 탑승 및 증명서 제시 시 18,000원",
     "bookingUrl": "https://cinema.bigbrothers.co.kr/mo/main/00034",
     "scheduleUrl": "http://blumacine.com/now_movie",
@@ -419,7 +419,7 @@
       "delivery": null,
       "restrooms": null
     },
-    "statusNote": "운영사가 현재 상영작으로 11월 개봉작 폭설을 게시했습니다.",
+    "statusNote": "게시판 12 .07(월요일) 이미지 시간표(1회 19:30 짱구, 2회 21:20 폭설)를 판독해 확인했습니다.",
     "price": "차량 1대 26,000원 · 요일·차종·탑승 인원에 관계없이 동일",
     "bookingUrl": "http://www.driveinjeju.com/",
     "radio": "당일 배정된 FM 채널 · 비상용 라디오 대여",
@@ -750,7 +750,7 @@
       "delivery": null,
       "restrooms": "2021년 현장 사진 기준 매점 옆. 입장 시 현재 위치를 확인하세요."
     },
-    "statusNote": "광릉수목원로 967에서 11월 개봉작 두 편을 안내합니다. 2023년 폐업한 신북면 허브아일랜드와 다른 곳입니다.",
+    "statusNote": "광릉수목원로 967 홈페이지 현재 상영작 머리글에 회차(1회 19:50 폭설·2회 21:30 슬픈 열대)만 있고 날짜 표기는 없습니다. 2023년 폐업한 신북면 허브아일랜드와 다른 곳입니다.",
     "price": "차량 1대 25,000원",
     "bookingUrl": "http://www.pocheoncarmovie.co.kr/",
     "phone": "031-541-5442",
@@ -832,7 +832,7 @@
       "delivery": null,
       "restrooms": "2020년 방문 기록상 차량 주차열 맨 뒤쪽입니다."
     },
-    "statusNote": "오송점 예매처에서 폭설·슬픈 열대를 확인했습니다.",
+    "statusNote": "당근 비즈 공지(12월 2일~8일 상영안내)에서 12월 7일(월) 오후 7시 30분 폭설을 확인했습니다.",
     "price": "차량 1대 17,000원 · 탑승 인원 제한 없음 (극장 업체 프로필)",
     "bookingUrl": "https://cinema.bigbrothers.co.kr/mo/main/00033",
     "phone": "043-238-0590",
