@@ -1,5 +1,5 @@
 {
-  "checkedOn": "2026-12-06",
+  "checkedOn": "2026-12-07",
   "venues": {
     "gwangju": {
       "lat": 35.2252454,
@@ -42,15 +42,15 @@
           "roadMeters": 6243,
           "roadPath": "}m|uE{~ieWAp@AH@DBF@BJ?Z@j@@PA@bC?T]?_A?cACUISOKWIY?c@CeA`DwNLe@D]dA{EPu@ZuAXiAh@wBBs@J[FSa@IOC}@Ik@Ee@I[G]OMGgIkEkAq@}BuAiDgBqBaAe@UsAq@o@a@u@a@{CcBc@W{A{@eAk@yF{CeHsD{BkAoFyCeAi@aEgCQKg@]YSeAu@aDyBe@Wa@W]SMGaIqEuHgE_@U_GmD?GCGCGECEAG?EBEBmIyEmJoFkJoFw@i@mAkAe@g@i@y@Yo@]y@LEtBq@dA[xEsA\\KVIhA[hBk@n@QhDcA\\Or@]`CuAbAq@r@g@x@q@dAaA`Ay@dA_AlDyCdAy@t@s@jC_Ct@o@TOh@]b@YNERKf@Ov@MbC_@z@Ox@Sn@S^Od@U`@S\\QNXVp@DFDDH@F?FCDEBGL_@@CVs@LB",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3455",
@@ -63,15 +63,15 @@
           "roadMeters": 4496,
           "roadPath": "i_xuEq~oeWy@EC?sAE]A]?Q?Q@WDSD{Cz@E@[HWF[F_@FG?I?Q?_@EUCUGWI]QMKQQi@i@CCIIOOSOQMs@]SGOEmBQ}@Gu@Ew@EI?M?U?]@G?i@@Y?_BBYBa@A}ABC?O?e@?k@@G?I?cA?W@K?i@CU?OBg@F[FWFeCl@yAb@UFgAZaDz@QFQKICCCCCEEUEw@eFI_@y@{EUmAaBb@_ATc@LSDG@_ANs@BuDCU?{@A}@A}ACsA@aGJqDFkA@{BBaBBwCDw@@aBBa@Au@Eo@Ii@K{@OOEQEa@Iq@UKCMGEUm@]KGwB}AWQQMc@U{@]WIwAWsBWk@GwBYyAO}@Ac@B]BQBq@H{E|@yB`@q@Lm@L}AXYDMB[Hu@Lu@NiAZ_@Nk@V]PWLe@^a@\\cAz@ONUXURSRu@r@KXQLNXVp@DFDDH@F?FCDEBGL_@@CVs@LB",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3836",
@@ -84,15 +84,15 @@
           "roadMeters": 6056,
           "roadPath": "qpyuE}tieW[@AkJBmK@uCA}@?k@@}A?a@A[?{G@qA?qB?G?c@?uB?I@iB?S?eB@W@iDBcD@wA?G@kB@gB@mBFkH@sB?WK}AI}@OkAEQGa@UgAaAeDa@wAqGmTwA{Eq@}BcBaG[eAQu@Ms@]oBkAcHe@uCKs@a@eCy@}EG]Ia@EYG[w@eFI_@y@{EUmAaBb@_ATc@LSDG@_ANs@BuDCU?{@A}@A}ACsA@aGJqDFkA@{BBaBBwCDw@@aBBa@Au@Eo@Ii@K{@OOEQEa@Iq@UKCMGEUm@]KGwB}AWQQMc@U{@]WIwAWsBWk@GwBYyAO}@Ac@B]BQBq@H{E|@yB`@q@Lm@L}AXYDMB[Hu@Lu@NiAZ_@Nk@V]PWLe@^a@\\cAz@ONUXURSRu@r@KXQLNXVp@DFDDH@F?FCDEBGL_@@CVs@LB",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4449",
@@ -105,15 +105,15 @@
           "roadMeters": 5562,
           "roadPath": "mw{uE{bkeWEr@cCW}AQgDYs@Ia@IOC}@Ik@Ee@I[G]OMGgIkEkAq@}BuAiDgBqBaAe@UsAq@o@a@u@a@{CcBc@W{A{@eAk@yF{CeHsD{BkAoFyCeAi@aEgCQKg@]YSeAu@aDyBe@Wa@W]SMGaIqEuHgE_@U_GmD?GCGCGECEAG?EBEBmIyEmJoFkJoFw@i@mAkAe@g@i@y@Yo@]y@LEtBq@dA[xEsA\\KVIhA[hBk@n@QhDcA\\Or@]`CuAbAq@r@g@x@q@dAaA`Ay@dA_AlDyCdAy@t@s@jC_Ct@o@TOh@]b@YNERKf@Ov@MbC_@z@Ox@Sn@S^Od@U`@S\\QNXVp@DFDDH@F?FCDEBGL_@@CVs@LB",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -132,15 +132,15 @@
           "roadMeters": 8804,
           "roadPath": "c|~eF_qzdWr@YpAe@b@M\\GTGx@IASu@H_@F]H]H{@Vi@VqAj@{@`@o@ZYNm@TCBgBt@FR^dBh@pBBLr@pCrBpIhDbNlAhF`@hE@J@hA@ZGjAe@HQJ[Pk@`@s@l@eBvA_@Z}GxFsR~OwHvGsGbFu@x@x@t@~@t@p@h@^d@Xb@bArBfCbF\\v@Xt@X|@Vt@`@pAVj@Z\\j@n@bBfAxCpBpBxAl@f@^XRRXZz@~ArAhD~@hCzA~DX`Av@jEp@nEl@zGl@fGd@zFj@~Ev@vBT\\\\Zp@Vb@Nt@Hr@GfEi@pB[fB[x@LVFn@f@b@r@Xv@nA|DNn@Hz@FvDTz@Zl@n@`AbA~AZ|@@^CfAD`@H\\RTdAj@Z^Nb@Pn@R`@Z^XPXDhAIVAXJ\\NdAt@hBbATLzDbA|F|DhBrAb@ZlBrAvBz@`Cb@`APjAThAHvAXlCdAtBv@|B|@lDzA|AlAxDjEdBtBVj@BPNt@DTF`@Db@XpC^lDRnA}AZLrADd@yB`@{@\\}@f@_CxBuAvAi@d@g@o@k@_@QVKKGAWBS@MA{@Mo@Co@BeABe@EaBSmBC_AKm@OeAI}@Sc@Um@q@q@]yAk@c@GO?",
           "dtHours": {
-            "2026-12-06": "07:30~22:00",
             "2026-12-07": "07:30~22:00",
             "2026-12-08": "07:30~22:00",
             "2026-12-09": "07:30~22:00",
             "2026-12-10": "07:30~22:00",
             "2026-12-11": "07:30~21:30",
-            "2026-12-12": "07:30~22:00"
+            "2026-12-12": "07:30~22:00",
+            "2026-12-13": "07:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -172,15 +172,15 @@
           "roadMeters": 3978,
           "roadPath": "uim~Ek|adWwAc@mA[g@Mi@Ii@Ig@G{Ge@a@C}@G}@GeCQmAIiEYmAIaCQ_AC}@?aABK@e@Bm@Hu@Ju@NcLfC}@Rq@Jw@Jw@Di@@e@@k@Ci@Cm@I{@K_AMyYuD}@MoBYcDc@mCW]CiBMwBOuBOgAG_AEm@AWAgAAmA?}@?y@@g@BmAFo@BQ@E?K?oAFcEPo@Bu@@m@@qG?uA?}@Bm@Bi@Fe@H_APo@Je@Hc@Fg@Dg@Bi@@mC?_A?M?E??\\Fp@?\\AXCTK\\KXOzAe@fAqAtA",
           "dtHours": {
-            "2026-12-06": "07:00~21:30",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~21:30"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -225,15 +225,15 @@
           "roadMeters": 2864,
           "roadPath": "cphbFybegWZy@`A_DdC{H@eBy@i@O[CS?S?Y@cA@cB@cALsAFsAEo@eBcNEWCUCW?UBs@Fm@TaAn@gANa@vB{MLaBt@iJ{@c@wG_DOK{@i@qD}BoA{@wGkEo@c@aB}@qCYMAiFJw@@k@@w@BGAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3575",
@@ -246,15 +246,15 @@
           "roadMeters": 6978,
           "roadPath": "_ilbFeo_gWFh@MLJ`@iAh@uBhAgCtB?X\\]lBwA|C{AfCgAtE}BTKbBs@fFgATG`B]`AUPGZK`CyApD}BvE_D~@_A^c@Tc@zAcDNc@Lk@XyATuCAcEIwG?aA@kFByEByCDk@Dk@LoAX_BV}@rAgEpA}DHQh@sATo@bCoFVa@nByChBwBdAyAxAsBfEkEl@q@hDaEpCaDbBkBh@k@nFmG|A_Ct@cBz@wB|AuElAkD`A_DdC{H@eBy@i@O[CS?S?Y@cA@cB@cALsAFsAEo@eBcNEWCUCW?UBs@Fm@TaAn@gANa@vB{MLaBt@iJ{@c@wG_DOK{@i@qD}BoA{@wGkEo@c@aB}@qCYMAiFJw@@k@@w@BGAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3687",
@@ -267,15 +267,15 @@
           "roadMeters": 3104,
           "roadPath": "cjhbFizlgWJH~DzCN\\bChAGdCCVCVCdBAxCB|@LjAXpBVbBt@vEn@bEXvBDrA@ZARQzB_@lD]jDKfAKvBIbCYCmAO}AKgBQmEa@eA\\u@T{@f@aChCg@h@kAvAiAvAuAdFeAxEuBjEuAvBuBjBsBhBiEpCa@^MLMRMRIPUp@GAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3842",
@@ -288,15 +288,15 @@
           "roadMeters": 4114,
           "roadPath": "ofgbFo`ngWDQH_@DOd@DTHNRFrF@~@DzJBpL?T?zBB`@?ZBpCTxHFrBHjDHlEBjF?l@?xC?jE@dD@nD?rAEnAIv@YhA[t@c@~AWv@YfAa@lAk@CmAIk@EQA?g@aEWiFm@I?}AMYCmAO}AKgBQmEa@eA\\u@T{@f@aChCg@h@kAvAiAvAuAdFeAxEuBjEuAvBuBjBsBhBiEpCa@^MLMRMRIPUp@GAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "08:00~21:00",
             "2026-12-07": "07:00~21:00",
             "2026-12-08": "07:00~21:00",
             "2026-12-09": "07:00~21:00",
             "2026-12-10": "07:00~21:00",
             "2026-12-11": "07:00~21:00",
-            "2026-12-12": "07:00~21:00"
+            "2026-12-12": "07:00~21:00",
+            "2026-12-13": "08:00~21:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4227",
@@ -309,15 +309,15 @@
           "roadMeters": 4988,
           "roadPath": "kvdbFyqlgWfFvAFSoAc@gD}@sBk@kBg@}@Sw@KcCSsD]sE_@qAOaGe@qAMu@GcAEiABkAJi@JgAZqBt@_EbB_Bp@}@\\kAXy@No@Fe@@c@Bm@Bk@DuDPo@H_CPq@FsAFaAF_AHmBNk@Fc@Vq@BM@CdBAxCB|@LjAXpBVbBt@vEn@bEXvBDrA@ZARQzB_@lD]jDKfAKvBIbCYCmAO}AKgBQmEa@eA\\u@T{@f@aChCg@h@kAvAiAvAuAdFeAxEuBjEuAvBuBjBsBhBiEpCa@^MLMRMRIPUp@GAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4295",
@@ -330,15 +330,15 @@
           "roadMeters": 4388,
           "roadPath": "itjbFydmgWnC@tAAvB?fEa@xBWP?rAEfMPp@FpAPb@JvBl@TFhIbCLBFDn@Tj@TbBhAtDtCfGxEvAbAd@Zt@PCdBAxCB|@LjAXpBVbBt@vEn@bEXvBDrA@ZARQzB_@lD]jDKfAKvBIbCYCmAO}AKgBQmEa@eA\\u@T{@f@aChCg@h@kAvAiAvAuAdFeAxEuBjEuAvBuBjBsBhBiEpCa@^MLMRMRIPUp@GAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4383",
@@ -351,15 +351,15 @@
           "roadMeters": 4142,
           "roadPath": "ifibFyengWn@h@d@h@jAvANPBBn@t@dEhEeAfD]fAsAbENFRRvAl@vC~@d@Ff@@bAKVYLCZ\\rAbAjAz@HFfAz@lCjBvBbBZR?VI~DGdCCVCVCdBAxCB|@LjAXpBVbBt@vEn@bEXvBDrA@ZARQzB_@lD]jDKfAKvBIbCYCmAO}AKgBQmEa@eA\\u@T{@f@aChCg@h@kAvAiAvAuAdFeAxEuBjEuAvBuBjBsBhBiEpCa@^MLMRMRIPUp@GAe@?k@?K[GIMMkAKqAuAe@a@k@KSOKa@?e@LoBTi@`@[PM`@c@FDNRNG",
           "dtHours": {
-            "2026-12-06": "07:30~21:30",
             "2026-12-07": "07:30~21:30",
             "2026-12-08": "07:30~21:30",
             "2026-12-09": "07:30~21:30",
             "2026-12-10": "07:30~21:30",
             "2026-12-11": "07:30~21:30",
-            "2026-12-12": "07:30~21:30"
+            "2026-12-12": "07:30~21:30",
+            "2026-12-13": "07:30~21:30"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -391,15 +391,15 @@
           "roadMeters": 4816,
           "roadPath": "ageuEq`wrWOKAAA?A?A?CDQZ?B?@?@NL@B?DFTLG|@i@hBcAzBoAn@ShA]nAWv@E~AGd@MNKLQJSHc@Do@Dy@@QBSDO^k@v@eAj@aAX[ZQlAg@RUL]J[TeDFYFULUb@i@`@_@bA}@|AwAfAgAn@i@XQTKLEb@Eh@BZJZ@VC`@SXSRWBCP_@Ni@Hi@@MDSPi@Jc@Bi@Ck@EwA?{A@g@Da@Je@L]RW^]t@]zAm@j@Eb@?l@Jh@Tv@`@l@^l@l@h@r@zB`DLR^j@RTHa@Ha@H[Je@^BvA?|@AlCAnEGpBCfCQ|@Oz@MjAYv@SbCq@z@WtCiA|A{@hAeAf@w@h@iAb@cBZy@BC\\o@\\a@j@k@r@a@|@_@lBw@t@_@LE~@k@d@YPIJCTGRGn@@TKJCXUPMROLQNQLMj@m@^YJGJGTGb@Kf@Ab@Bx@D|@B|@DF?t@DD?XDTBJBb@HXJTFn@LbAJh@B\\IRCJCl@O|@Mj@Gr@GF?dAAj@AbARF@F?FCDEDE@I@G?ICIAEQo@Ue@GQEKJe@Na@JSPuA?k@AWAa@iBC?A",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -431,15 +431,15 @@
           "roadMeters": 5746,
           "roadPath": "sbdeFyfqeW`@\\h@ZnBr@`@L^F`APzBVJ@f@BAUg@EcCW{@Os@Mm@QmAi@oAu@eB}AWY_B_BuAuAs@m@mAy@_@WOI_Ae@kDqAiBcAeBaAeCwBwE}EwA{Ag@i@]e@[i@e@}@c@yAScAGkAAi@?[Ag@BoD@}C?EFsFCaAC}AIqAQwAa@eDo@{FUiCKiA]uDQiCGqC?u@JkA?E@kB?cAFeCFaB@eADuB?iDAkDAsC@QDc@VcA`@w@p@cAL]r@w@rFcGNOf@[nBqBj@u@|@qBb@wBNwBEgB]aCm@wA[k@aBaDS_@m@gA_AeBgAsBc@mAOi@W_AaA_@q@WkAa@eAsAWs@aAaDaAgBkAkAaCmBcAk@[k@Se@{BuDc@s@EIkB}Ai@YmBkA[Sg@]UUwA}Ay@oAaAyAkBaCY]eAu@OKbAyB",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3695",
@@ -452,15 +452,15 @@
           "roadMeters": 4799,
           "roadPath": "{veeFek~eWJNLLLNj@l@f@^\\Vb@\\lBdAdCvAz@h@^XTd@@b@lB`FBFR\\b@t@LN`AfAz@bAj@p@n@|@Zb@^n@Tj@Ph@Nn@Jd@D\\Hd@Fz@@z@?bAEv@I|@Ov@q@rCs@pCw@tCk@zBc@`BOd@Od@c@lB]~AMdAKv@Cj@Cr@Az@@jAF|AN|ALv@Hh@LhADd@@h@?`@?b@AVIt@Kf@Kf@Wj@S^_@h@UVMNeAn@ITyAv@u@b@q@^SNsBjBeJrOkApBo@pAQnAAHG\\G~@OtBBnAFhARdA`@fAh@~@@@fB`C~BnDp@rAVr@n@bCf@zBX`AaA_@q@WkAa@eAsAWs@aAaDaAgBkAkAaCmBcAk@[k@Se@{BuDc@s@EIkB}Ai@YmBkA[Sg@]UUwA}Ay@oAaAyAkBaCY]eAu@OKbAyB",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~21:00",
             "2026-12-08": "07:00~21:00",
             "2026-12-09": "07:00~21:00",
             "2026-12-10": "07:00~21:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -484,15 +484,15 @@
           "roadMeters": 2383,
           "roadPath": "}nmxEcp`uWE@qCr@YHk@N}Bj@mB\\k@H[DB\\^xFBZ]Ds@Fi@@o@Be@BgAFY?[?{DFaA@cAIWCWEm@Ks@Ww@YYQsBqA[QUQuAgAGIQUUWoAwACCQWYLA?iBjAa@^GDA@GDE@EBC@C@IDG?EBEFIDMBM?S@QFSJqAHM@c@BCl@[~IQ`GOjDa@xEGjAKn@WxBA^Bd@@PBz@At@k@lAS`@OJG@k@BQFmAfANXPO",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -550,15 +550,15 @@
           "roadMeters": 3151,
           "roadPath": "{kpkEo|~bWVFJBXBdAJ^DVDXFXH\\JRJLHJJFFDHDHDJBLHZLp@Lr@ThBLt@RhAFZFTFPHPJRXf@Zl@P\\NXHRFTH\\Hd@LjA\\zCD^BNDPFPN`@P^HZFXF^BR?R?`A@rBJ?hA?PAPCTGfCs@pCw@RELAL?JBLBLFJFLLHJHLvAfDxBjFrAfDl@lBlAdDpB~EP`@Jn@XnBPt@z@fCzBfGNb@Nb@ThAJx@LpAFf@ZBbAAL?H@H@LDJDJFHFHHFHFJFLnB~EHPHJHHHFHDHDJ@J@J@H?JAJCJEJExCkBtDeC|DsD|@{@`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3708",
@@ -571,15 +571,15 @@
           "roadMeters": 4398,
           "roadPath": "{llkEgxsbWI}DE{ACgBu@?q@Da@uGK}AG_@Gu@AGMaAWsBa@eCi@eDYeCAk@OyAQaBK_A[}CCa@Ca@?s@C[@a@LoADSFa@XyAr@mDPaAR_A^oCLmANiC?_@@wBM_CEk@UcCQ{AK{@CKaAiFg@sDOaAESAM{BkPe@iDOqAIs@I}@G}@AQCm@E}@Cw@Ay@Cq@AoAA}E[iL?m@@o@@q@@q@Bg@Dg@Fu@Hy@Z_CTmBd@aFn@_GDa@`@_Ed@mEHkANyBHyCHqB@y@BcBoA?sAAmBd@e@LKDIFKFIHGJEJGJCJCNCNGv@CPENEJELGHIJCB`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3803",
@@ -592,15 +592,15 @@
           "roadMeters": 6047,
           "roadPath": "ygqkEuvbcWSv@Ol@GZGTCLAJAJAH?N?P?Z?f@VC|Is@p@ItAMf@Gr@GlE]LANAfE]n@KvAUvF_AZGlCm@VGt@Mn@Uf@Y\\WtBiBpAkAHI~EiEbAu@f@Uf@OTEPGtAUj@KXMn@nAJZRn@Fr@Bj@@v@At@KlAO~AIv@eAhJKhAEn@KfAEXJDTJFBFDHHFPHh@F|@JfBDbB@`AAdF@lD?|A?zABl@?n@Bt@H~@H|@Jp@Np@Rz@JXPh@L^|@jBN^fAhC`B`ErB`F|@tB~B|F`A~BN^j@hA~@`Bp@dAhB`ChAxAjBhCxBpDfBfDJPTn@rAxCf@hAfEtJLX\\v@N\\Zp@Rn@JTPf@`AvBNXb@~@NZj@v@GlD_@tVGbCUxJC`BoA?sAAmBd@e@LKDIFKFIHGJEJGJCJCNCNGv@CPENEJELGHIJCB`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~21:30",
             "2026-12-08": "07:00~21:30",
             "2026-12-09": "07:00~21:30",
             "2026-12-10": "07:00~21:30",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3997",
@@ -613,15 +613,15 @@
           "roadMeters": 4167,
           "roadPath": "cbnkE{cccWz@_@fEvRdAzEfClLhA|FBJ`@~AXpANt@BJDRn@rCLj@^tBPv@Ld@N^PZb@j@zBxAbHtEhB|AV\\?bD?XB~CDtD@fBBlD@dEDrF?fB?|A@p@DbBAp@B|I@bALtOCxBCbAAfD?^Ab@CbDGlD_@tVGbCUxJC`BoA?sAAmBd@e@LKDIFKFIHGJEJGJCJCNCNGv@CPENEJELGHIJCB`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4120",
@@ -634,15 +634,15 @@
           "roadMeters": 6137,
           "roadPath": "gufkEooxbW??Jb@Z~@Vl@BHjCrEb@t@T`@HLjAzBXj@z@|ADHT^tAfCLEw@cB_@y@q@qAMUMUiBaD_@s@QYCEQYUa@Yg@wAcC[s@[_Ac@iBm@uCGUIo@SsEGgAAMKaASaA[q@a@o@g@a@c@SmCw@a@Mo@WQG]SQMuCuBgA{@u@i@o@e@_@_@uIwJ{AwA{@q@iBkAa@Y_@YyAiAkA{@k@i@wBgCuA{AeBqB_@c@OP_@`@GDOFMBw@@gC?_B?U?k@?eG@yD?cGAmPFcE]iBg@yAwASUyCoD]a@_BaCU_@U[SWkGaI_AmA]a@{@eAsCoDsB_CsAcBkG}HqBuBiE~DqGbGUxJC`BoA?sAAmBd@e@LKDIFKFIHGJEJGJCJCNCNGv@CPENEJELGHIJCB`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~21:00",
             "2026-12-07": "07:00~21:00",
             "2026-12-08": "07:00~21:00",
             "2026-12-09": "07:00~21:00",
             "2026-12-10": "07:00~21:00",
             "2026-12-11": "07:00~21:00",
-            "2026-12-12": "07:00~21:00"
+            "2026-12-12": "07:00~21:00",
+            "2026-12-13": "07:00~21:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4133",
@@ -655,15 +655,15 @@
           "roadMeters": 1087,
           "roadPath": "wclkEy}|bW_@b@aCpCiE~DqGbGUxJC`BoA?sAAmBd@e@LKDIFKFIHGJEJGJCJCNCNGv@CPENEJELGHIJCB`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4261",
@@ -676,15 +676,15 @@
           "roadMeters": 3778,
           "roadPath": "}{gkEw}~bWMCoBUIA{Fy@aBNmCVa@FuAVi@@e@Jw@N{OzCo@XoOdEcMdDeD~@_Cj@aF|AyDlAiA^[JYHgAb@A?g@ZWXy@`AQXu@z@qCjDeCzCmAvAsA`By@`Au@z@uClDwB`CaCpCiE~DqGbGUxJC`BoA?sAAmBd@e@LKDIFKFIHGJEJGJCJCNCNGv@CPENEJELGHIJCB`Ad@RBn@_@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -726,15 +726,15 @@
           "roadMeters": 1526,
           "roadPath": "yzvuEqossWFLX^LTLv@EJOPy@k@i@WkCy@yFgBiGeBiD_AwBo@_Cu@w@e@a@c@a@s@g@mAO]kA}Ce@gAu@aBaAr@yFvD_@Z]AUQgBoDWTUPq@j@?B",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:30",
-            "2026-12-12": "07:00~22:30"
+            "2026-12-12": "07:00~22:30",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -753,15 +753,15 @@
           "roadMeters": 7327,
           "roadPath": "{ntyEahapWe@W_AtB_DtFo@z@sAZk@^WNkB|AEr@Mv@B`A@TFhBHzBF~A@\\`@hKFhCJlEDfABv@JzEh@dOFfCFv@DlC?Xd@FfCTpKdAfDZPE^Jh@TRMRMrAy@nAo@d@UrAg@nAe@|By@jA_@l@Sd@O`C}@lE}An@SzB{@n@SrBs@tCeAdBi@PGpAi@~@g@v@k@bAs@\\YxEmDfEcDhDiCj@e@jCgBlBqAf@[pAcAdA{@ROfAw@\\Sf@_@v@s@\\]VW\\YnAsAhBkBzA{Ab@a@zAaBXUbA_APUr@y@\\[j@K`@BjA\\HBH@bA~@X`@FHXh@`@`@|@d@t@BZAH?v@Eb@KZGf@I`@IPAZCl@Df@PPJ\\UZSHCNIhAm@nBs@d@UbCiAt@[NIFCp@m@^e@v@aB`@y@HMp@eArBuBbAgAlAsAvA{AlAiAt@w@p@m@xBuBt@k@|@g@TM^Id@O|Cq@rFcA~@Yj@Sh@]d@e@x@}@j@}@\\{@Xy@\\{ARu@HiCF}BFoCHgCHmCR_Ch@Wl@y@FSTRJNFNBPGdF",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -793,15 +793,15 @@
           "roadMeters": 5919,
           "roadPath": "_{v}EqwugWD?XDh@FpAHtAFjB?rBAnEIl@AJrA?VA^Dj@NbB?HB`@?ZCPABCDCH?J@HDFDFD@FZDl@LdFBh@N|K@d@?b@CBCDAF?D?FBD@BBBD`@@F?J?PBn@JfB?H^hC^bCJp@?NA@AF?F?HBFBDDBFJJ\\fCvNHf@BX@XABAHIJg@ZeB~@UJ_Bx@QLg@b@yBnBw@n@SNmAx@IDWPs@d@mAp@y@ZgAZ_@JaB\\kBPiBHaCBoCk@qAQyAScCW}@C_A?{@Ea@?[CMA]CAV?nBAt@EpGIvKAbACjC?bBBjDLlCPbD\\dDT|Bd@bER|BNbDJrAFbBNzHLxGFfCHpFB|@Bn@B`@B^m@ZIFGFEHYh@MhAQhBCXK|AAXBZFl@Pt@j@`CT`ABZ@l@Er@G^K\\]h@QPUNgAt@w@f@YVUVY^OXM`@Kd@Kp@OdCGz@_@tEC\\@HGd@ANGfA?`A@r@Bb@Ht@Lt@J`@q@k@uCmEcBiC",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -877,15 +877,15 @@
           "roadMeters": 8624,
           "roadPath": "ueobFig_gWHVWLSe@IUOc@Us@O{@K{@OyA]oHAo@MuFKkDEeAMgASeAn@U`@M|@[jAe@f@SlAi@dEuAtA]|@UhBs@n@_@d@c@X[Nm@h@}@dBoCz@{@~@s@dBeAvC_BlB{AjEgDpBkAhFoCz@[PG~@u@hBoBdDmDvCcDjBeBjC_BlBsAdCsCrJkNv@y@`AqAFGjAaA\\[zDuClCqBfB{ARe@tBsBd@a@d@_@`@]\\EjDeD|BqAjBa@pAE|@H\\Db@HH@FBn@VB@t@\\jA`Ar@JJ@NB`@RpChBp@`@^LN@X?hEFh@@xEHf@C|Ba@LA|@EPJTTh@k@nFmG|A_CRZd@x@^lARr@Vz@VvARxANnBPdALlAL~@d@dDVbCJ`AXz@h@r@Zf@b@`BPpA?j@@p@A\\Eb@OjAC`@@XBRDNJPPXDFJNVj@L\\R`A\\bBLp@J\\XV\\Lr@L|BZx@P`AVf@Xd@\\v@r@b@DdBAXFl@\\z@j@dAZRDx@RpDx@n@TbB`@h@`@j@r@b@hAXfAN~A@bB[fCo@vFYzCEpA@dAPpCP~C?`A?pBEzD?\\G`@YhAa@f@Uh@GXAROhBKhCIv@WbBSrAOhAUlAe@zA[t@Uf@EHsAhEYl@OZKJMNUTQRq@h@SPMLSZm@hAq@nA",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3248",
@@ -898,15 +898,15 @@
           "roadMeters": 3883,
           "roadPath": "cphbFybegWZy@p@d@ANGl@Fr@JdBGj@g@lAMh@MdBUl@[\\sAn@mAn@^lARr@Vz@VvARxANnBPdALlAL~@d@dDVbCJ`AXz@h@r@Zf@b@`BPpA?j@@p@A\\Eb@OjAC`@@XBRDNJPPXDFJNVj@L\\R`A\\bBLp@J\\XV\\Lr@L|BZx@P`AVf@Xd@\\v@r@b@DdBAXFl@\\z@j@dAZRDx@RpDx@n@TbB`@h@`@j@r@b@hAXfAN~A@bB[fCo@vFYzCEpA@dAPpCP~C?`A?pBEzD?\\G`@YhAa@f@Uh@GXAROhBKhCIv@WbBSrAOhAUlAe@zA[t@Uf@EHsAhEYl@OZKJMNUTQRq@h@SPMLSZm@hAq@nA",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3551",
@@ -919,15 +919,15 @@
           "roadMeters": 4617,
           "roadPath": "snkbFqdxfW@?\\Er@Gt@GvBK^Nn@?XCPCJEIm@S{@y@cEm@kDMy@]_BYeB[cCy@gHQcBaAuIUmBi@_DMm@Os@MaAKiAGaBD_C\\{Ct@yFDq@BYWmG]{FC}AB{@FgAv@qEDUN{@p@URMNIDEV[Nk@Pm@Ho@HeAX{@Zg@dFcGd@]l@Wp@Wj@QFAl@[~@g@x@e@z@w@l@m@`Aw@NGp@]jA]p@Or@QZCRCn@En@CJ?h@Ah@IHCr@Sh@_@LI^[TW^e@d@k@\\_@p@a@p@[TGh@Iz@?fADV@f@B^@b@?l@Ux@g@FENMjAu@tAs@lAo@fAo@vBwBxEyEl@m@@AJIb@e@JK^]XIb@Ed@?rAD\\CZCz@WlAs@bAu@x@c@b@Ij@AxBRHST]j@u@V[d@y@d@cAFM",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3575",
@@ -940,15 +940,15 @@
           "roadMeters": 7334,
           "roadPath": "_ilbFeo_gWFh@MLJ`@iAh@uBhAgCtB?X\\]lBwA|C{AfCgAtE}BTKbBs@fFgATG`B]`AUPGZK`CyApD}BvE_D~@_A^c@Tc@zAcDNc@Lk@XyATuCAcEIwG?aA@kFByEByCDk@Dk@LoAX_BV}@rAgEpA}DHQh@sATo@bCoFVa@nByChBwBdAyAxAsBfEkEl@q@hDaEpCaDbBkBh@k@nFmG|A_CRZd@x@^lARr@Vz@VvARxANnBPdALlAL~@d@dDVbCJ`AXz@h@r@Zf@b@`BPpA?j@@p@A\\Eb@OjAC`@@XBRDNJPPXDFJNVj@L\\R`A\\bBLp@J\\XV\\Lr@L|BZx@P`AVf@Xd@\\v@r@b@DdBAXFl@\\z@j@dAZRDx@RpDx@n@TbB`@h@`@j@r@b@hAXfAN~A@bB[fCo@vFYzCEpA@dAPpCP~C?`A?pBEzD?\\G`@YhAa@f@Uh@GXAROhBKhCIv@WbBSrAOhAUlAe@zA[t@Uf@EHsAhEYl@OZKJMNUTQRq@h@SPMLSZm@hAq@nA",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-3869",
@@ -961,15 +961,15 @@
           "roadMeters": 3296,
           "roadPath": "qqkbF_pzfWTkBt@yFDq@BYWmG]{FC}AB{@FgAv@qEDUN{@p@URMNIDEV[Nk@Pm@Ho@HeAX{@Zg@dFcGd@]l@Wp@Wj@QFAl@[~@g@x@e@z@w@l@m@`Aw@NGp@]jA]p@Or@QZCRCn@En@CJ?h@Ah@IHCr@Sh@_@LI^[TW^e@d@k@\\_@p@a@p@[TGh@Iz@?fADV@f@B^@b@?l@Ux@g@FENMjAu@tAs@lAo@fAo@vBwBxEyEl@m@@AJIb@e@JK^]XIb@Ed@?rAD\\CZCz@WlAs@bAu@x@c@b@Ij@AxBRHST]j@u@V[d@y@d@cAFM",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4099",
@@ -982,15 +982,15 @@
           "roadMeters": 6639,
           "roadPath": "mijbF}ytfWV}CLwBYkBc@aBi@gAsAwAiAm@qAYsHe@yAWqAi@WKmAy@}@eAMOUYaCmDgA_BZQNIHMjFcRJWZi@rCgKTw@Nq@Hm@?sAMw@Ck@WwCMs@?Q@IF]DOZoADk@?a@CaCAWGe@M_ACURO`@Sb@@j@F@]g@EQAc@?o@@U@aADKAS{@y@cEm@kDMy@]_BYeB[cCy@gHQcBaAuIUmBi@_DMm@Os@MaAKiAGaBD_C\\{Ct@yFDq@BYWmG]{FC}AB{@FgAv@qEDUN{@p@URMNIDEV[Nk@Pm@Ho@HeAX{@Zg@dFcGd@]l@Wp@Wj@QFAl@[~@g@x@e@z@w@l@m@`Aw@NGp@]jA]p@Or@QZCRCn@En@CJ?h@Ah@IHCr@Sh@_@LI^[TW^e@d@k@\\_@p@a@p@[TGh@Iz@?fADV@f@B^@b@?l@Ux@g@FENMjAu@tAs@lAo@fAo@vBwBxEyEl@m@@AJIb@e@JK^]XIb@Ed@?rAD\\CZCz@WlAs@bAu@x@c@b@Ij@AxBRHST]j@u@V[d@y@d@cAFM",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~21:00",
             "2026-12-08": "07:00~21:00",
             "2026-12-09": "07:00~21:00",
             "2026-12-10": "07:00~21:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4250",
@@ -1003,15 +1003,15 @@
           "roadMeters": 6956,
           "roadPath": "mznbF}eyfWGKEODINOVSDQ~@bBn@`BHRLb@BHV`A`@nBVlCD^LzCIhAIh@CXGd@C^ALT?\\?p@AxCBH@pBFJ?`@B`ABjBJF?nEJl@FPRnAD`A@~@Dt@Bp@AxCFtADt@Dl@J\\Jh@T~AdA\\Tb@PRFfAR`@@~A@f@GtIIjBKNAV?rCIvBKj@CXCzBUdAM|Cc@\\Er@Gt@GvBK^Nn@?XCPCJEIm@S{@y@cEm@kDMy@]_BYeB[cCy@gHQcBaAuIUmBi@_DMm@Os@MaAKiAGaBD_C\\{Ct@yFDq@BYWmG]{FC}AB{@FgAv@qEDUN{@p@URMNIDEV[Nk@Pm@Ho@HeAX{@Zg@dFcGd@]l@Wp@Wj@QFAl@[~@g@x@e@z@w@l@m@`Aw@NGp@]jA]p@Or@QZCRCn@En@CJ?h@Ah@IHCr@Sh@_@LI^[TW^e@d@k@\\_@p@a@p@[TGh@Iz@?fADV@f@B^@b@?l@Ux@g@FENMjAu@tAs@lAo@fAo@vBwBxEyEl@m@@AJIb@e@JK^]XIb@Ed@?rAD\\CZCz@WlAs@bAu@x@c@b@Ij@AxBRHST]j@u@V[d@y@d@cAFM",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -1030,15 +1030,15 @@
           "roadMeters": 5062,
           "roadPath": "{aueFum|fW{Ao@{C{AaFkCkDmBK\\dAn@dAf@tAp@|DxBdAn@pDzAb@LXFf@Lv@Lt@D`ALlAHd@?Z@dDJhDFnBFzAAj@?j@@r@@V?l@@v@DpBNd@BhAVf@Vz@\\l@Z`@XtAlAtDnDxGdGrHzG`@^b@^jAbAbA`A`@^h@d@x@|@d@d@h@d@~@~@r@dALPvAjBPSh@i@p@e@|@m@BOBM@KFQJYDIP]LUNUNSRSVQRKVETE^ERCRETGRIRKLITQPONST]NYL]FMBKF_@Dc@BW@W?U?SCq@E_@M{BGgAEiA?e@@]D_A@cAASBeBAs@?QEc@M_AK{@CYIe@U{ACO?MAO@QDUH]^qBDQJe@BY@]@{@Ba@B_@Hs@Fg@XaBVgBLw@TwARoARiAFQTe@JSDMBMBS@c@?QAWGoAAW@WD[L}@Ly@BUB]?Y?SCWG]Ke@]eAOe@MYU_@MQw@aAZ_@@cALcAP}Ah@_@JUJWFQFKg@i@Mi@Lc@TEp@x@",
           "dtHours": {
-            "2026-12-06": "07:00~21:00",
             "2026-12-07": "07:00~21:00",
             "2026-12-08": "07:00~21:00",
             "2026-12-09": "07:00~21:00",
             "2026-12-10": "07:00~21:00",
             "2026-12-11": "07:00~21:00",
-            "2026-12-12": "07:00~21:00"
+            "2026-12-12": "07:00~21:00",
+            "2026-12-13": "07:00~21:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -1057,15 +1057,15 @@
           "roadMeters": 2974,
           "roadPath": "c~aeFaynhWq@UuBq@}@a@e@W_@]]a@W]_@k@q@eBYs@i@gA_@g@e@a@{CyBqCsBuCwBcD_CgFoEeHqF{GqGo@m@u@s@oBeBUOiBsAqJaGmBoA_BoAuE}DqA_AsA{@kAo@{CiB}@q@mAaA{A{AwE}EmCmCwA}AY]{@}@|@oB?A",
           "dtHours": {
-            "2026-12-06": "08:00~20:00",
             "2026-12-07": "08:00~20:00",
             "2026-12-08": "08:00~20:00",
             "2026-12-09": "08:00~20:00",
             "2026-12-10": "08:00~20:00",
             "2026-12-11": "08:00~20:00",
-            "2026-12-12": "08:00~20:00"
+            "2026-12-12": "08:00~20:00",
+            "2026-12-13": "08:00~20:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -1102,15 +1102,15 @@
           "roadMeters": 2107,
           "roadPath": "aio_FofbfW\\JNgAwA_@ObAGf@QhAy@pFG^WhBSrAYhBpAj@xDbBNH\\N|Ap@tFdCn@Zf@TNFtAl@v@\\LRdCdA\\R|CdCDB`EnDZHnGrF\\^pArA^\\`@V[TuA~Bi@z@}@`B]n@EPq@jAGTEX?XHh@Fd@F`@\\pBLr@",
           "dtHours": {
-            "2026-12-06": "06:30~22:00",
             "2026-12-07": "06:30~22:00",
             "2026-12-08": "06:30~22:00",
             "2026-12-09": "06:30~22:00",
             "2026-12-10": "06:30~22:00",
             "2026-12-11": "06:30~22:00",
-            "2026-12-12": "06:30~22:00"
+            "2026-12-12": "06:30~22:00",
+            "2026-12-13": "06:30~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     },
@@ -1147,15 +1147,15 @@
           "roadMeters": 4269,
           "roadPath": "usuaFospmWCVBHLBHENkA]EeAQcDk@_Eo@wDk@cEg@wDk@_@Gs@Ki@Cg@@M?kAF{AJwARKBYFoAX_@PqAt@{Ax@w@Zo@P}@NiDd@mARgFjAoGrBiA^gFnBqFCQAc@?sOOaCC}GGa@E}@IaBCa@AoKMcBC[A{CCsDh@u@@s@EeCoAc@[WSsAk@aBm@q@Ye@Kk@@i@HsB^}@RWL[TwAlB{@jAa@h@cBhAaCdAdAvFr@vDQh@GNaCdBO\\CVBp@",
           "dtHours": {
-            "2026-12-06": "07:00~22:00",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~22:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4308",
@@ -1168,15 +1168,15 @@
           "roadMeters": 5799,
           "roadPath": "yctaFu{mmW?CAeB}ACyAYmA]kAm@sFiFmAs@aBCoB\\yDj@qBh@}Ah@gDpA}Al@Q_@w@eBIQgAgCuByEwByEIQcCmFg@iA{@kBsBqEm@qAiFqKWe@_CoFUi@oCyFy@gBsAyCSq@Y{A_@PqAt@{Ax@w@Zo@P}@NiDd@mARgFjAoGrBiA^gFnBqFCQAc@?sOOaCC}GGa@E}@IaBCa@AoKMcBC[A{CCsDh@u@@s@EeCoAc@[WSsAk@aBm@q@Ye@Kk@@i@HsB^}@RWL[TwAlB{@jAa@h@cBhAaCdAdAvFr@vDQh@GNaCdBO\\CVBp@",
           "dtHours": {
-            "2026-12-06": "07:00~21:30",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~21:30",
-            "2026-12-12": "07:00~21:30"
+            "2026-12-12": "07:00~21:30",
+            "2026-12-13": "07:00~21:00"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         },
         {
           "key": "starbucks-4418",
@@ -1189,15 +1189,15 @@
           "roadMeters": 4642,
           "roadPath": "qvvaFkdsmWgAe@u@[o@YaCgAuAbFoAhFEfI?PArAEjHAr@KfQT~FL|CHrB@ZNjANx@_@PqAt@{Ax@w@Zo@P}@NiDd@mARgFjAoGrBiA^gFnBqFCQAc@?sOOaCC}GGa@E}@IaBCa@AoKMcBC[A{CCsDh@u@@s@EeCoAc@[WSsAk@aBm@q@Ye@Kk@@i@HsB^}@RWL[TwAlB{@jAa@h@cBhAaCdAdAvFr@vDQh@GNaCdBO\\CVBp@",
           "dtHours": {
-            "2026-12-06": "07:00~21:30",
             "2026-12-07": "07:00~22:00",
             "2026-12-08": "07:00~22:00",
             "2026-12-09": "07:00~22:00",
             "2026-12-10": "07:00~22:00",
             "2026-12-11": "07:00~22:00",
-            "2026-12-12": "07:00~22:00"
+            "2026-12-12": "07:00~22:00",
+            "2026-12-13": "07:00~21:30"
           },
-          "hoursCheckedOn": "2026-12-06"
+          "hoursCheckedOn": "2026-12-07"
         }
       ]
     }
