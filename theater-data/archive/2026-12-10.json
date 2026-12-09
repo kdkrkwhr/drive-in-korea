@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-09T22:13:53.545Z",
+  "updatedAt": "2026-12-09T22:22:00.000Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -1874,8 +1874,8 @@
       "schedule": {
         "date": "2026-12-10",
         "status": "confirmed",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
-        "checkedAt": "2026-12-09T22:13:53.545Z",
+        "source": "https://expocinema.co.kr/",
+        "checkedAt": "2026-12-09T22:22:00.000Z",
         "shows": [
           {
             "title": "스틸레이",
@@ -1884,14 +1884,45 @@
             "runtime": 90,
             "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/10/thumb_x192/thn_fcff8b332a674f1daf325a576accc12b.jpg",
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20265383"
+          },
+          {
+            "title": "폭설",
+            "time": "19:30",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "청어",
+            "time": "21:30",
+            "rating": null,
+            "runtime": null,
+            "posterUrl": null
           }
         ],
         "operator": {
           "date": "2026-12-10",
-          "status": "unavailable",
-          "shows": [],
-          "checkedAt": null,
-          "reason": "sourceError"
+          "status": "confirmed",
+          "source": "https://expocinema.co.kr/",
+          "checkedAt": "2026-12-09T22:22:00.000Z",
+          "shows": [
+            {
+              "title": "폭설",
+              "time": "19:30",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "청어",
+              "time": "21:30",
+              "rating": null,
+              "runtime": null,
+              "posterUrl": null
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
@@ -2630,18 +2661,16 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
       "schedule": {
         "date": "2026-12-10",
-        "status": "unavailable",
-        "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-        "checkedAt": "2026-12-09T22:13:53.545Z",
+        "status": "none",
+        "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3093",
+        "checkedAt": "2026-12-09T22:22:00.000Z",
         "shows": [],
-        "reason": "noDatedProgram",
         "operator": {
           "date": "2026-12-10",
-          "status": "unavailable",
-          "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-          "checkedAt": "2026-12-09T22:13:53.545Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "status": "none",
+          "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3093",
+          "checkedAt": "2026-12-09T22:22:00.000Z",
+          "shows": []
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
@@ -2649,7 +2678,8 @@
           "status": "empty",
           "checkedAt": "2026-12-09T22:13:53.545Z",
           "shows": []
-        }
+        },
+        "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3093"
       },
       "upcomingSchedules": [
         {
