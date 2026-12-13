@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-13T22:20:51.000Z",
+  "updatedAt": "2026-12-13T22:24:02.000Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -2363,8 +2363,7 @@
             }
           ],
           "lastAttemptFailedAt": "2026-12-13T22:13:19.932Z"
-        },
-        "lastAttemptFailedAt": "2026-12-13T22:13:19.932Z"
+        }
       },
       "upcomingSchedules": [
         {
@@ -2630,8 +2629,8 @@
       "schedule": {
         "date": "2026-12-14",
         "status": "confirmed",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105014&basareaCd=010601403&theaCd=014012",
-        "checkedAt": "2026-12-13T09:23:24.274Z",
+        "source": "http://blumacine.com/now_movie",
+        "checkedAt": "2026-12-13T22:24:02.000Z",
         "shows": [
           {
             "title": "폭설",
@@ -2650,13 +2649,29 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20257409"
           }
         ],
-        "lastAttemptFailedAt": "2026-12-13T22:13:19.932Z",
         "operator": {
           "date": "2026-12-14",
-          "status": "unavailable",
-          "shows": [],
-          "checkedAt": null,
-          "reason": "sourceError"
+          "status": "confirmed",
+          "source": "http://blumacine.com/now_movie",
+          "checkedAt": "2026-12-13T22:24:02.000Z",
+          "shows": [
+            {
+              "title": "폭설",
+              "time": "19:30",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "완벽한 집",
+              "time": "21:20",
+              "rating": "15세이상관람가",
+              "runtime": 94,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_f4aa7deab35e4ca9afba9c7ac43518f0.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20257409"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105014&basareaCd=010601403&theaCd=014012",
