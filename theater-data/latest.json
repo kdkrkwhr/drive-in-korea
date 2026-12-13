@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2026-12-13T22:24:02.000Z",
+  "updatedAt": "2026-12-13T22:26:49.000Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -1522,7 +1522,7 @@
         "date": "2026-12-14",
         "status": "confirmed",
         "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601113&theaCd=011077",
-        "checkedAt": "2026-12-13T09:23:24.274Z",
+        "checkedAt": "2026-12-13T22:26:49.000Z",
         "shows": [
           {
             "title": "폭설",
@@ -1533,7 +1533,6 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
           }
         ],
-        "lastAttemptFailedAt": "2026-12-13T22:13:19.932Z",
         "operator": {
           "date": "2026-12-14",
           "status": "unavailable",
@@ -1545,15 +1544,14 @@
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601113&theaCd=011077",
           "url": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105011&basareaCd=010601113&theaCd=011077",
           "status": "listed",
-          "checkedAt": "2026-12-13T09:23:24.274Z",
+          "checkedAt": "2026-12-13T22:26:49.000Z",
           "shows": [
             {
               "title": "폭설",
               "time": "20:00",
               "kobisMovieCode": "20247221"
             }
-          ],
-          "lastAttemptFailedAt": "2026-12-13T22:13:19.932Z"
+          ]
         }
       },
       "upcomingSchedules": [
