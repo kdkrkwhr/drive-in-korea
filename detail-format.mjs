@@ -1,4 +1,4 @@
-import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=a793aacab57c';
+import {escapeHtml as e, labels, isStopped, weekDays, koreaDay,currentSchedule,screeningSource,screeningPath} from './model.mjs?v=137edd22d14f';
 
 const paths = {
   share:'<path d="M12 15V3m-4 4 4-4 4 4M6 11H4v10h16V11h-2"/>',
@@ -197,4 +197,10 @@ export async function shareTheater(button,name,day=koreaDay(),film=null,pinnedDa
 
 export function handlePosterError(event) {
   if (event.target.matches?.('img.film-art')) event.target.hidden = true;
+}
+
+export function pendingProgram(schedule) {
+  if(!schedule.pendingShows?.length)return '';
+  return '<ul class="posted-program" aria-label="확인 필요 회차">'+schedule.pendingShows.map(row=>
+    '<li><time>'+e(row.time)+'</time> '+e(row.title)+' <small class="screening-source">확인 필요 · 극장 시간표 미확인</small></li>').join('')+'</ul>';
 }

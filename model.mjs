@@ -25,8 +25,23 @@ export function validRow(row) {
   return row && typeof row.title === 'string' && row.title.trim().length > 0 && row.title.length <= 120 && /^([01]\d|2[0-3]):[0-5]\d$/.test(row.time);
 }
 
+// Narrow review only: the 29 repeated 17:00 KOBIS-only listings in the Dec 16 snapshot.
+const reviewedTheaters=new Set(['blumacine','jeju','pocheon','pyeongtaek','yongbongsan']);
+export function reviewSchedule(theaterId, daily) {
+  if (!daily || !reviewedTheaters.has(theaterId) || daily.date < (theaterId==='jeju'?'2026-12-18':'2026-12-17') ||
+      daily.date > '2026-12-22' || daily.status!=='confirmed' || daily.kobis?.status!=='listed' || !Array.isArray(daily.shows)) return daily;
+  const pending=daily.shows.filter(row=>row.title==='스틸레이' && row.time==='17:00' &&
+    daily.kobis.shows?.some(k=>k.kobisMovieCode==='20265383' && k.time===row.time && sameFilm(k.title,row.title)) &&
+    !(daily.operator?.status==='confirmed' && daily.operator.date===daily.date &&
+      daily.operator.shows?.some(s=>s.time===row.time && sameFilm(s.title,row.title))));
+  if (!pending.length) return daily;
+  const shows=daily.shows.filter(row=>!pending.includes(row));
+  return {...daily,shows,pendingShows:pending,...(!shows.length?{status:'unavailable',reason:'reviewPending'}:{})};
+}
+
 export function currentSchedule(theater, day = koreaDay()) {
-  const daily = theater.schedule?.date===day?theater.schedule:theater.upcomingSchedules?.find(s=>s.date===day);
+  const raw = theater.schedule?.date===day?theater.schedule:theater.upcomingSchedules?.find(s=>s.date===day);
+  const daily=reviewSchedule(theater.id,raw);
   const missing = {date:day, status:'unavailable', shows:[], checkedAt:null};
   if (!daily || daily.date !== day || theater.operation === 'closed' || theater.operation === 'paused') return missing;
   if (!Object.hasOwn(labels.schedule,daily.status) || !Array.isArray(daily.shows)) return missing;
@@ -40,6 +55,7 @@ export function isStopped(theater) {
 
 export function scheduleMessage(schedule) {
   if (schedule.status === 'none' || schedule.status === 'unpublished') return labels.schedule[schedule.status];
+  if (schedule.reason === 'reviewPending') return labels.schedule.unavailable;
   if (schedule.reason === 'undatedProgram') return '게시 시간표 · 적용 날짜 미표기';
   if (schedule.reason === 'imageNotice') return '이미지 시간표 · 원문에서 확인';
   if (schedule.operator?.reason === 'sourceError' || schedule.reason === 'sourceError') return '시간표 출처 연결 실패';

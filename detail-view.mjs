@@ -1,6 +1,6 @@
-import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=a793aacab57c';
-import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath,noticeUrl,scheduleUpdate,checkedTime as stamp} from './detail-format.mjs?v=a793aacab57c';
-import {nearbyStops,describeStop} from './drive-thru.mjs?v=a793aacab57c';
+import {activeWeather,currentSchedule,labels,escapeHtml as e,koreaDay,visitInfo,isStopped,weekDays,scheduleMessage,startedLabel,filmSelection,screeningSource} from './model.mjs?v=137edd22d14f';
+import {icon,dateLabel,dateBasis,statusBadge,venueLinks,theaterPath,noticeUrl,scheduleUpdate,checkedTime as stamp,pendingProgram} from './detail-format.mjs?v=137edd22d14f';
+import {nearbyStops,describeStop} from './drive-thru.mjs?v=137edd22d14f';
 export {dateLabel};
 
 const link = (url,text,cls='') => `<a class="${cls}" href="${e(url)}" target="_blank" rel="noreferrer">${text}</a>`;
@@ -61,7 +61,7 @@ function weekProgram(t,today,day) {
       return '<span><time>'+e(row.time)+'</time> '+e(row.title)+(source?'<small class="screening-source">'+e(source)+'</small>':'')+'</span>';
     }).join(''):
       '<small>'+e(scheduleMessage(s))+'</small>'+(!isStopped(t)&&noticeUrl(t,s)?' '+link(noticeUrl(t,s),'극장 공지 보기 ↗'):'');
-    return '<div'+(date===day?' class="chosen"':'')+'><dt>'+e(dateLabel(date))+'</dt><dd>'+summary+'</dd></div>';
+    return '<div'+(date===day?' class="chosen"':'')+'><dt>'+e(dateLabel(date))+'</dt><dd>'+summary+pendingProgram(s)+'</dd></div>';
   });
   return '<details class="week-program"><summary>일주일 시간표</summary><dl>'+rows.join('')+'</dl></details>';
 }
@@ -145,6 +145,7 @@ export function details(t,day=koreaDay(),{staticPage=false,dated=true,now=new Da
     ${(isStopped(t)||t.operation==='unknown')&&t.statusNote?'<p class="venue-status-note">'+e(t.statusNote)+'</p>':''}
     <section class="info-box"><div class="section-title"><h3>${dated&&day===koreaDay(now)?'오늘의 상영시간표':'상영시간표'}</h3><span>${dated?e(dateLabel(day)):''}</span></div>
     ${rows?'<ol class="showtimes">'+rows+'</ol>':'<p class="unavailable">'+e(isStopped(t)?labels.operation[t.operation]:scheduleMessage(s))+(notice?' '+link(notice,'극장 공지 보기 ↗'):'')+'</p>'}
+    ${pendingProgram(s)}
     ${s.listedShows?.length?'<ul class="posted-program">'+s.listedShows.map(r=>'<li><time>'+e(r.time)+'</time> '+e(r.title)+'</li>').join('')+'</ul>':''}
     ${dated&&rows&&!info.next?'<p class="meta">'+e(info.summary)+'</p>':''}
     ${evidence?'<p class="meta">'+evidence+'</p>':''}</section>
