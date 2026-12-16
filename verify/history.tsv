@@ -1200,3 +1200,31 @@ ts	id	event	commit	hash	note	result
 2026-12-01T04:10:27Z	journey	run	a851986	d5c9b04971c47611	exit 0, 97.3 s	holds
 2026-12-01T04:12:42Z	journey	run	a851986	4553fc16fb4b2c34	exit 0, 82.3 s	holds
 2026-12-01T04:14:05Z	journey	sync	a851986	4553fc16fb4b2c34	Checked pin wheel forwarding and tile replacement against the browser journey and verified anchored route positions, button bursts and reduced motion on Naver Maps.	holds
+2026-12-16T22:58:58Z	state	run	da2a894	dfbcd385dd01eb72	exit 0, 0.1 s	holds
+2026-12-16T22:58:58Z	transitions	run	da2a894	dfbcd385dd01eb72	exit 0, 0.1 s	holds
+2026-12-16T22:58:58Z	preconditions	run	da2a894	dfbcd385dd01eb72	exit 0, 0.1 s	holds
+2026-12-16T22:58:58Z	postconditions	run	da2a894	dfbcd385dd01eb72	exit 0, 0.1 s	holds
+2026-12-16T22:58:59Z	invariants	run	da2a894	dfbcd385dd01eb72	exit 0, 0.1 s	holds
+2026-12-16T22:58:59Z	liveness	run	da2a894	dfbcd385dd01eb72	exit 0, 0.1 s	holds
+2026-12-16T22:58:59Z	system	run	da2a894	1486aa019ccff89e	exit 0, 0.1 s	holds
+2026-12-16T22:58:59Z	visit	run	da2a894	fc1b3f9396bfe50b	exit 0, 0.1 s	holds
+2026-12-16T22:58:59Z	journey	run	da2a894	6d2cbcb45f96898e	exit 0, 37.3 s	holds
+2026-12-16T22:59:36Z	refresh	run	da2a894	c7bbaf1a7ee7ee79	exit 0, 0.3 s	holds
+2026-12-16T22:59:36Z	forecast	run	da2a894	51665720ee44696a	exit 0, 0.2 s	holds
+2026-12-16T22:59:37Z	movie-metadata	run	da2a894	7f4ef09ff9fdb2e0	exit 0, 0.3 s	holds
+2026-12-16T22:59:37Z	published-program	run	da2a894	b28d54d83b8fb39f	exit 0, 0.3 s	holds
+2026-12-16T22:59:37Z	comparison	run	da2a894	df916121c27f42f4	exit 0, 0.3 s	holds
+2026-12-16T22:59:38Z	visual-assets	run	da2a894	2446803b27e893c1	exit 0, 3.3 s	holds
+2026-12-16T22:59:41Z	drive-thru	run	da2a894	821a261b72284d26	exit 0, 0.4 s	holds
+2026-12-16T22:59:58Z	state	sync	da2a894	dfbcd385dd01eb72	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T22:59:59Z	transitions	sync	da2a894	dfbcd385dd01eb72	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T22:59:59Z	preconditions	sync	da2a894	dfbcd385dd01eb72	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T22:59:59Z	postconditions	sync	da2a894	dfbcd385dd01eb72	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T22:59:59Z	invariants	sync	da2a894	dfbcd385dd01eb72	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T22:59:59Z	liveness	sync	da2a894	dfbcd385dd01eb72	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T22:59:59Z	system	sync	da2a894	1486aa019ccff89e	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T23:00:00Z	visit	sync	da2a894	fc1b3f9396bfe50b	Reviewed the scoped pending-show schedule projection and venue detail changes. Confirmed schedules, KST date boundaries and unrelated rows retain their verified behavior. The corresponding check passed.	holds
+2026-12-16T23:00:00Z	forecast	sync	da2a894	51665720ee44696a	Reviewed the schedule review projection: it does not change KST forecast validity or evening hours. The forecast check passed.	holds
+2026-12-16T23:00:00Z	comparison	sync	da2a894	df916121c27f42f4	Reviewed the pending cinema row separation and comparison rendering. Confirmed rows retain their ordering and filters. The comparison check passed.	holds
+2026-12-16T23:00:00Z	drive-thru	sync	da2a894	821a261b72284d26	Reviewed the venue detail render changes; pending cinema rows do not change drive-thru distance, hours or ranking. The drive-thru check passed.	holds
+2026-12-16T23:00:00Z	journey	sync	da2a894	6d2cbcb45f96898e	Reviewed the map pin zoom and tile replacement checks, browser journey additions, pending row rendering and Pages projection. The browser journey passed on the current main.	holds
