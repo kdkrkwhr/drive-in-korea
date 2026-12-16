@@ -5296,7 +5296,25 @@
             }
           ]
         },
-        "reason": "undatedProgram"
+        "reason": "undatedProgram",
+        "listedShows": [
+          {
+            "title": "폭설",
+            "time": "19:50",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "청어",
+            "time": "21:30",
+            "rating": "15세이상관람가",
+            "runtime": 111,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_22b7118607d14f268ef2fa73e8c09828.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268126"
+          }
+        ]
       },
       "upcomingSchedules": [
         {
