@@ -3,11 +3,13 @@ import {createHash} from 'node:crypto';
 import {validate} from './validate.mjs';
 import {socialHead,buildTheaterPages} from './build-sitemap.mjs';
 import {buildInvitations} from './build-invitations.mjs';
-import {escapeHtml as e,koreaDay} from '../model.mjs';
+import {escapeHtml as e,koreaDay,reviewSchedule} from '../model.mjs';
 const data=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')));
 const catalog=JSON.parse(await readFile('theater-data/theaters-master.json','utf8'));
 const driveThru=JSON.parse(await readFile('theater-data/drive-thru.json','utf8'));
 for(const t of data.theaters){
+  if(t.schedule)t.schedule=reviewSchedule(t.id,t.schedule);
+  if(t.upcomingSchedules)t.upcomingSchedules=t.upcomingSchedules.map(s=>reviewSchedule(t.id,s));
   const nearby=driveThru.venues[t.id];
   const point=Number.isFinite(t.arrival?.lat)&&Number.isFinite(t.arrival?.lon)?t.arrival:t;
   if(nearby&&nearby.lat===point.lat&&nearby.lon===point.lon){

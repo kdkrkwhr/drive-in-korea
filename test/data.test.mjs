@@ -444,3 +444,32 @@ test('movie metadata survives deduplication, prior same-day enrichment and offli
     assert.throws(()=>validate(bad));
   }
 });
+
+test('scoped Dec 17–22 review separates the uncorroborated show from confirmed listings',()=>{
+  const date='2026-12-19', suspect={title:'스틸레이',time:'17:00'}, other={title:'다른 영화',time:'19:20'};
+  const schedule={...venue.schedule,date,shows:[suspect,other],
+    kobis:{status:'listed',shows:[{...suspect,kobisMovieCode:'20265383'}]},
+    operator:{date,status:'unavailable',shows:[]}};
+  const t={...venue,id:'jeju',schedule};
+  const reviewed=currentSchedule(t,date);
+  assert.equal(reviewed.status,'confirmed');
+  assert.deepEqual(reviewed.shows,[other]);
+  assert.deepEqual(reviewed.pendingShows,[suspect]);
+  assert.deepEqual(schedule.shows,[suspect,other]);
+  const now=new Date('2026-12-19T06:00:00Z');
+  assert.deepEqual(visitInfo(t,now,date).next,other);
+  const html=comparisonRows([t],new Map([[t.id,visitInfo(t,now,date)]]),date,'name','',now);
+  assert.match(html,/스틸레이.*확인 필요 · 극장 시간표 미확인/);
+  assert.match(html,/19:20.*다른 영화/);
+  const detail=details(t,date,{now});
+  assert.match(detail,/스틸레이.*확인 필요 · 극장 시간표 미확인/);
+  assert.doesNotMatch(detail,/data-share-film="스틸레이"/);
+  const only=currentSchedule({...t,schedule:{...schedule,shows:[suspect]}}, date);
+  assert.equal(only.status,'unavailable');
+  assert.deepEqual(only.shows,[]);
+  assert.deepEqual(only.pendingShows,[suspect]);
+  assert.equal(currentSchedule({...t,schedule:only},date).pendingShows[0],suspect);
+  assert.deepEqual(currentSchedule({...t,id:'other'},date).shows,schedule.shows);
+  assert.deepEqual(currentSchedule({...t,schedule:{...schedule,date:'2026-12-23'}},'2026-12-23').shows,schedule.shows);
+  assert.deepEqual(currentSchedule({...t,schedule:{...schedule,operator:{date,status:'confirmed',shows:[suspect]}}},date).shows,schedule.shows);
+});
