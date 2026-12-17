@@ -49,14 +49,14 @@
         "delivery": null,
         "restrooms": "상영 중 화장실은 걸어서 이용합니다."
       },
-      "statusNote": "운영사 12월 16~17·20일(수목·일) 시간표에 1회 듄: 파트 3 19:20, 2회 폭설 19:40, 3회 듄: 파트 3 21:20이 있습니다.",
+      "statusNote": "운영사 12월 18~19일(금토) 시간표에 1회 듄: 파트 3 19:20, 2회 폭설 19:40, 3회 듄: 파트 3 21:20, 4회 폭설 22:00이 있습니다.",
       "operationStatus": "open",
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
       "schedule": {
         "date": "2026-12-18",
         "status": "confirmed",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
+        "source": "https://gwangjudit.co.kr/movies",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
         "shows": [
           {
             "title": "듄: 파트 3",
@@ -93,11 +93,43 @@
         ],
         "operator": {
           "date": "2026-12-18",
-          "status": "unavailable",
+          "status": "confirmed",
           "source": "https://gwangjudit.co.kr/movies",
-          "checkedAt": "2026-12-17T22:16:47.168Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "checkedAt": "2026-12-17T23:10:00.000Z",
+          "shows": [
+            {
+              "title": "듄: 파트 3",
+              "time": "19:20",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            },
+            {
+              "title": "폭설",
+              "time": "19:40",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "듄: 파트 3",
+              "time": "21:20",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            },
+            {
+              "title": "폭설",
+              "time": "22:00",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105016&basareaCd=010601604&theaCd=016039",
@@ -581,14 +613,15 @@
         "date": "2026-12-18",
         "status": "confirmed",
         "source": "https://carmovie.co.kr/screening-information",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
         "shows": [
           {
-            "title": "듄 파트3",
+            "title": "듄: 파트 3",
             "time": "19:40",
-            "rating": null,
-            "runtime": null,
-            "posterUrl": null
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
           },
           {
             "title": "폭설",
@@ -611,14 +644,15 @@
           "date": "2026-12-18",
           "status": "confirmed",
           "source": "https://carmovie.co.kr/screening-information",
-          "checkedAt": "2026-12-17T22:16:47.168Z",
+          "checkedAt": "2026-12-17T23:10:00.000Z",
           "shows": [
             {
-              "title": "듄 파트3",
+              "title": "듄: 파트 3",
               "time": "19:40",
-              "rating": null,
-              "runtime": null,
-              "posterUrl": null
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
             },
             {
               "title": "폭설",
@@ -899,7 +933,7 @@
         "delivery": null,
         "restrooms": "남녀 분리 화장실을 24시간 이용할 수 있습니다."
       },
-      "statusNote": "운영사 당일 운행표에 폭설 19:00·슬픈 열대 20:40만 있어 영진위에만 있는 17:00 스틸레이·18:30 작전명 나이트폴은 뺐습니다.",
+      "statusNote": "운영사 당일 운행표에 폭설 19:00·슬픈 열대 20:40이 있어 영진위에만 있는 17:00 스틸레이는 뺐습니다.",
       "bookingUrl": "https://cinecar.com/",
       "operationStatus": "open",
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600515&theaCd=005034",
@@ -926,7 +960,6 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
           }
         ],
-        "evidenceUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105005&basareaCd=010600515&theaCd=005034",
         "operator": {
           "date": "2026-12-18",
           "status": "confirmed",
@@ -963,17 +996,7 @@
               "kobisMovieCode": "20265383"
             }
           ]
-        },
-        "pendingShows": [
-          {
-            "title": "스틸레이",
-            "time": "17:00",
-            "rating": "12세이상관람가",
-            "runtime": 90,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/10/thumb_x192/thn_fcff8b332a674f1daf325a576accc12b.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20265383"
-          }
-        ]
+        }
       },
       "upcomingSchedules": [
         {
@@ -2098,18 +2121,98 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
       "schedule": {
         "date": "2026-12-18",
-        "status": "unavailable",
+        "status": "confirmed",
         "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
-        "shows": [],
-        "reason": "noDatedProgram",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
+        "shows": [
+          {
+            "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+            "time": "19:35",
+            "rating": "전체관람가",
+            "runtime": 100,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+          },
+          {
+            "title": "듄: 파트 3",
+            "time": "19:40",
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+          },
+          {
+            "title": "폭설",
+            "time": "21:30",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "듄: 파트 3",
+            "time": "22:25",
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+          },
+          {
+            "title": "폭설",
+            "time": "23:10",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          }
+        ],
         "operator": {
           "date": "2026-12-18",
-          "status": "unavailable",
+          "status": "confirmed",
           "source": "http://www.driveinmovie.co.kr/sub/movieinfo.php",
-          "checkedAt": "2026-12-17T22:16:47.168Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "checkedAt": "2026-12-17T23:10:00.000Z",
+          "shows": [
+            {
+              "title": "극장판 짱구는 못말려: 기기괴괴! 나의 요괴 바캉스(디지털 더빙)",
+              "time": "19:35",
+              "rating": "전체관람가",
+              "runtime": 100,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_8f08d2c092224da1874486814a78e84b.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20268441"
+            },
+            {
+              "title": "듄: 파트 3",
+              "time": "19:40",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            },
+            {
+              "title": "폭설",
+              "time": "21:30",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "듄: 파트 3",
+              "time": "22:25",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            },
+            {
+              "title": "폭설",
+              "time": "23:10",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600227&theaCd=002257",
@@ -2417,17 +2520,82 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
       "schedule": {
         "date": "2026-12-18",
-        "status": "unavailable",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
-        "shows": [],
-        "reason": "noDatedProgram",
+        "status": "confirmed",
+        "source": "https://expocinema.co.kr/",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
+        "shows": [
+          {
+            "title": "듄: 파트 3",
+            "time": "19:20",
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+          },
+          {
+            "title": "폭설",
+            "time": "19:30",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "폭설",
+            "time": "21:30",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          },
+          {
+            "title": "듄: 파트 3",
+            "time": "22:00",
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+          }
+        ],
         "operator": {
           "date": "2026-12-18",
-          "status": "unavailable",
-          "shows": [],
-          "checkedAt": null,
-          "reason": "sourceError"
+          "status": "confirmed",
+          "source": "https://expocinema.co.kr/",
+          "checkedAt": "2026-12-17T23:10:00.000Z",
+          "shows": [
+            {
+              "title": "듄: 파트 3",
+              "time": "19:20",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            },
+            {
+              "title": "폭설",
+              "time": "19:30",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "폭설",
+              "time": "21:30",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            },
+            {
+              "title": "듄: 파트 3",
+              "time": "22:00",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105013&basareaCd=010601303&theaCd=013021",
@@ -2657,7 +2825,7 @@
         "delivery": null,
         "restrooms": "극장 내 화장실을 이용할 수 있습니다."
       },
-      "statusNote": "1관 현재상영작에 폭설 19:30, 2관(12월 7일 게시)에 완벽한 집 21:20이 올라와 있습니다. 영진위 17:00 편성은 오탐이라 뺐습니다.",
+      "statusNote": "1관 현재상영작에 슬픈 열대 1회 19:30, 2관에 폭설 2회 21:30이 올라와 있습니다. 영진위에만 있는 17:00 스틸레이와 21:20 완벽한 집은 뺐습니다.",
       "price": "차량 1대 23,000원 · 극장 할인권 20,000원 · 장애인·국가유공자 본인 탑승 및 증명서 제시 시 18,000원",
       "bookingUrl": "https://cinema.bigbrothers.co.kr/mo/main/00034",
       "scheduleUrl": "http://blumacine.com/now_movie",
@@ -2673,32 +2841,49 @@
       "schedule": {
         "date": "2026-12-18",
         "status": "confirmed",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105014&basareaCd=010601403&theaCd=014012",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
+        "source": "http://blumacine.com/now_movie",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
         "shows": [
           {
-            "title": "폭설",
+            "title": "슬픈 열대",
             "time": "19:30",
+            "rating": "청소년관람불가",
+            "runtime": 107,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_4a9aa61846ed404396dc37a687ab6e22.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
+          },
+          {
+            "title": "폭설",
+            "time": "21:30",
             "rating": "15세이상관람가",
             "runtime": 88,
             "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
-          },
-          {
-            "title": "완벽한 집",
-            "time": "21:20",
-            "rating": "15세이상관람가",
-            "runtime": 94,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_f4aa7deab35e4ca9afba9c7ac43518f0.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20257409"
           }
         ],
         "operator": {
           "date": "2026-12-18",
-          "status": "unavailable",
-          "shows": [],
-          "checkedAt": null,
-          "reason": "sourceError"
+          "status": "confirmed",
+          "source": "http://blumacine.com/now_movie",
+          "checkedAt": "2026-12-17T23:10:00.000Z",
+          "shows": [
+            {
+              "title": "슬픈 열대",
+              "time": "19:30",
+              "rating": "청소년관람불가",
+              "runtime": 107,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_4a9aa61846ed404396dc37a687ab6e22.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20244970"
+            },
+            {
+              "title": "폭설",
+              "time": "21:30",
+              "rating": "15세이상관람가",
+              "runtime": 88,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+            }
+          ]
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105014&basareaCd=010601403&theaCd=014012",
@@ -2722,17 +2907,7 @@
               "kobisMovieCode": "20257409"
             }
           ]
-        },
-        "pendingShows": [
-          {
-            "title": "스틸레이",
-            "time": "17:00",
-            "rating": "12세이상관람가",
-            "runtime": 90,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/10/thumb_x192/thn_fcff8b332a674f1daf325a576accc12b.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20265383"
-          }
-        ]
+        }
       },
       "upcomingSchedules": [
         {
@@ -3106,7 +3281,7 @@
         "delivery": null,
         "restrooms": null
       },
-      "statusNote": "게시판 12 .17(목요일) 이미지 시간표(1회 저녁 8시, 2회 저녁 10시 30분 모두 듄 파트 3)를 판독해 확인했습니다.",
+      "statusNote": "게시판 12 .18(금요일) 이미지 시간표(1회 저녁 8시, 2회 저녁 10시 30분 모두 듄 파트 3)를 판독해 확인했습니다.",
       "price": "차량 1대 26,000원 · 요일·차종·탑승 인원에 관계없이 동일",
       "bookingUrl": "http://www.driveinjeju.com/",
       "radio": "당일 배정된 FM 채널 · 비상용 라디오 대여",
@@ -3116,17 +3291,52 @@
       "kobisUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
       "schedule": {
         "date": "2026-12-18",
-        "status": "unavailable",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
-        "shows": [],
+        "status": "confirmed",
+        "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
+        "shows": [
+          {
+            "title": "듄: 파트 3",
+            "time": "20:00",
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+          },
+          {
+            "title": "듄: 파트 3",
+            "time": "22:30",
+            "rating": "12세이상관람가",
+            "runtime": 150,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+          }
+        ],
+        "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3102",
         "operator": {
           "date": "2026-12-18",
-          "status": "unavailable",
+          "status": "confirmed",
           "source": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita",
-          "checkedAt": "2026-12-17T22:16:47.168Z",
-          "shows": [],
-          "reason": "noDatedProgram"
+          "checkedAt": "2026-12-17T23:10:00.000Z",
+          "shows": [
+            {
+              "title": "듄: 파트 3",
+              "time": "20:00",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            },
+            {
+              "title": "듄: 파트 3",
+              "time": "22:30",
+              "rating": "12세이상관람가",
+              "runtime": 150,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_e39408bb332648be88bdeb3b95827149.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
+            }
+          ],
+          "noticeUrl": "http://www.driveinjeju.com/bbs/board.php?bo_table=movita&wr_id=3102"
         },
         "kobis": {
           "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105010&basareaCd=010601002&theaCd=010020",
@@ -3140,18 +3350,7 @@
               "kobisMovieCode": "20265383"
             }
           ]
-        },
-        "pendingShows": [
-          {
-            "title": "스틸레이",
-            "time": "17:00",
-            "rating": "12세이상관람가",
-            "runtime": 90,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/10/thumb_x192/thn_fcff8b332a674f1daf325a576accc12b.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20265383"
-          }
-        ],
-        "reason": "reviewPending"
+        }
       },
       "upcomingSchedules": [
         {
@@ -3657,7 +3856,7 @@
         "delivery": null,
         "restrooms": "배치도에서 주차열 뒤쪽, 1관 영사기와 카페 사이에 있습니다."
       },
-      "statusNote": "운영사 12.17(목) 시간표에 듄: 파트 3 19:20·21:45, 짱구 19:20, 폭설 21:40이 있어 영진위의 17:00 편성은 뺐습니다.",
+      "statusNote": "운영사 12.18(금) 시간표에 듄: 파트 3 19:20·21:40·23:00, 짱구 19:20, 폭설 21:40이 있어 영진위의 17:00 고인아파트 편성은 뺐습니다.",
       "price": "차량 1대 24,000원 (한국관광공사 안내)",
       "bookingUrl": "http://www.xn--939ax9a56inwg9stxd746a.com/",
       "scheduleUrl": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
@@ -3674,14 +3873,6 @@
         "source": "http://www.xn--939ax9a56inwg9stxd746a.com/html/timetable/timetable.html",
         "checkedAt": "2026-12-17T22:16:47.168Z",
         "shows": [
-          {
-            "title": "고인아파트",
-            "time": "17:00",
-            "rating": "15세이상관람가",
-            "runtime": 83,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_0e45a70838404395ae1ca8d622567b78.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20252688"
-          },
           {
             "title": "듄: 파트 3",
             "time": "19:20",
@@ -3721,7 +3912,6 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
           }
         ],
-        "evidenceUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105003&basareaCd=010600301&theaCd=003209",
         "operator": {
           "date": "2026-12-18",
           "status": "confirmed",
@@ -4914,7 +5104,7 @@
         "delivery": null,
         "restrooms": null
       },
-      "statusNote": "11월 30일 확인 당시 공식 예매처에 남아 있던 눈동자 회차는 6월 26~28일용입니다. 이후 정규 영업은 확인되지 않았습니다.",
+      "statusNote": "11월 30일 확인 당시 공식 예매처에 남아 있던 눈동자 회차는 6월 26~28일용입니다. 이후 정규 영업은 확인되지 않았고, 12월 18일에는 홈페이지가 자동 접속 차단 화면으로 열려 재확인하지 못했습니다.",
       "price": "차량 1대 25,000원부터 · 입장권 5매로 평일 1회 무료 · 당근 단골 인증 시 기본가 10% 할인 (업체 게시 조건)",
       "bookingUrl": "https://choicinema.kr/",
       "radio": "입장권에 FM 채널 표시",
@@ -5259,7 +5449,6 @@
             "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20262701"
           }
         ],
-        "evidenceUrl": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600223&theaCd=002140",
         "operator": {
           "date": "2026-12-18",
           "status": "confirmed",
@@ -5297,17 +5486,7 @@
               "kobisMovieCode": "20265383"
             }
           ]
-        },
-        "pendingShows": [
-          {
-            "title": "스틸레이",
-            "time": "17:00",
-            "rating": "12세이상관람가",
-            "runtime": 90,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/10/thumb_x192/thn_fcff8b332a674f1daf325a576accc12b.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20265383"
-          }
-        ]
+        }
       },
       "upcomingSchedules": [
         {
@@ -6019,7 +6198,7 @@
         "delivery": null,
         "restrooms": "2021년 현장 사진 기준 매점 옆. 입장 시 현재 위치를 확인하세요."
       },
-      "statusNote": "광릉수목원로 967 홈페이지 머리글에 1회 19:50 폭설·2회 21:30 청어만 있고 날짜 표기가 없습니다. 2023년 폐업한 신북면 허브아일랜드와 다른 곳입니다.",
+      "statusNote": "광릉수목원로 967 홈페이지 머리글에 1관 1회 19:50 폭설만 있고 2회와 2관은 비어 있으며 날짜 표기가 없습니다. 2023년 폐업한 신북면 허브아일랜드와 다른 곳입니다.",
       "price": "차량 1대 25,000원",
       "bookingUrl": "http://www.pocheoncarmovie.co.kr/",
       "phone": "031-541-5442",
@@ -6033,14 +6212,25 @@
       "schedule": {
         "date": "2026-12-18",
         "status": "unavailable",
-        "source": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600231&theaCd=002248",
-        "checkedAt": "2026-12-17T22:16:47.168Z",
+        "source": "http://www.pocheoncarmovie.co.kr/",
+        "checkedAt": "2026-12-17T23:10:00.000Z",
         "shows": [],
+        "reason": "undatedProgram",
+        "listedShows": [
+          {
+            "title": "폭설",
+            "time": "19:50",
+            "rating": "15세이상관람가",
+            "runtime": 88,
+            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/11/thumb_x192/thn_8ed53ead23da41928fa4776418c1e2c9.jpg",
+            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20247221"
+          }
+        ],
         "operator": {
           "date": "2026-12-18",
           "status": "unavailable",
           "source": "http://www.pocheoncarmovie.co.kr/",
-          "checkedAt": "2026-12-17T22:16:47.168Z",
+          "checkedAt": "2026-12-17T23:10:00.000Z",
           "shows": [],
           "reason": "noDatedProgram"
         },
@@ -6056,18 +6246,7 @@
               "kobisMovieCode": "20265383"
             }
           ]
-        },
-        "pendingShows": [
-          {
-            "title": "스틸레이",
-            "time": "17:00",
-            "rating": "12세이상관람가",
-            "runtime": 90,
-            "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/10/thumb_x192/thn_fcff8b332a674f1daf325a576accc12b.jpg",
-            "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20265383"
-          }
-        ],
-        "reason": "reviewPending"
+        }
       },
       "upcomingSchedules": [
         {
@@ -6664,7 +6843,7 @@
         "delivery": null,
         "restrooms": "2020년 방문 기록상 차량 주차열 맨 뒤쪽입니다."
       },
-      "statusNote": "카카오톡 채널 최신 공지는 12월 9~15일(청어 19:30)이고 12월 16일 이후 편성은 아직 없습니다. 예매 사이트에도 예매 가능한 편성이 없습니다.",
+      "statusNote": "카카오톡 채널 최신 공지는 12월 9~15일(청어 19:30)이고 그 뒤 편성은 아직 없습니다. 12월 18일 확인에도 예매 사이트는 연결 오류입니다.",
       "price": "차량 1대 17,000원 · 탑승 인원 제한 없음 (극장 업체 프로필)",
       "bookingUrl": "https://cinema.bigbrothers.co.kr/mo/main/00033",
       "phone": "043-238-0590",
@@ -7838,6 +8017,20 @@
     "./theaters/gangneung/sessions/2026-12-19-2330-2z6otwodp786s/",
     "./theaters/gangneung/sessions/2026-12-20-1840-162il641o9brb/",
     "./theaters/pyeongtaek/sessions/2026-12-18-1920-2tcta8mfoilmk/",
-    "./theaters/pyeongtaek/sessions/2026-12-18-2210-2tcta8mfoilmk/"
+    "./theaters/pyeongtaek/sessions/2026-12-18-2210-2tcta8mfoilmk/",
+    "./theaters/jayuro/sessions/2026-12-18-1940-2tcta8mfoilmk/",
+    "./theaters/jangheung/sessions/2026-12-18-1935-5zetmduw2sa1/",
+    "./theaters/jangheung/sessions/2026-12-18-1940-2tcta8mfoilmk/",
+    "./theaters/jangheung/sessions/2026-12-18-2130-2z6otwodp786s/",
+    "./theaters/jangheung/sessions/2026-12-18-2225-2tcta8mfoilmk/",
+    "./theaters/jangheung/sessions/2026-12-18-2310-2z6otwodp786s/",
+    "./theaters/starlight/sessions/2026-12-18-1920-2tcta8mfoilmk/",
+    "./theaters/starlight/sessions/2026-12-18-1930-2z6otwodp786s/",
+    "./theaters/starlight/sessions/2026-12-18-2130-2z6otwodp786s/",
+    "./theaters/starlight/sessions/2026-12-18-2200-2tcta8mfoilmk/",
+    "./theaters/blumacine/sessions/2026-12-18-1930-mnsbxmgo76ph/",
+    "./theaters/blumacine/sessions/2026-12-18-2130-2z6otwodp786s/",
+    "./theaters/jeju/sessions/2026-12-18-2000-2tcta8mfoilmk/",
+    "./theaters/jeju/sessions/2026-12-18-2230-2tcta8mfoilmk/"
   ]
 }
