@@ -8,8 +8,16 @@ import {additionalShows,districtTheater,includesShows,kobisLookup,kobisSchedule,
 import {feedUrl,operatorProgram} from './operator-schedules.mjs';
 import {plainText,extractEvents,gwangjuShows,yongbongsanShows,uniqueRows,acceptsEvidence,evidencedFields,jangheungShows,movieDetail,yongbongsanMetadata} from './schedules.mjs';
 import {validate} from './validate.mjs';
+import {autoRefreshGuard,lastDataCommitAuthor} from './refresh-guard.mjs';
 const now=new Date(),today=koreaDay(now),days=weekDays(today),checkedAt=now.toISOString(),dir='work/'+today;
 const previous=validate(JSON.parse(await readFile('theater-data/latest.json','utf8')));
+const guard=autoRefreshGuard(process.env.GITHUB_EVENT_NAME,now,previous.updatedAt,await lastDataCommitAuthor());
+if(guard.skip){
+  const message='### '+today+' KST 자동차극장 수집\n\n'+'오늘 스냅샷이 수동 확인으로 갱신되어('+guard.author+') 자동 수집 덮어쓰기를 건너뜁니다.';
+  console.log(message);
+  if(process.env.GITHUB_STEP_SUMMARY)await writeFile(process.env.GITHUB_STEP_SUMMARY,message+'\n',{flag:'a'});
+  process.exit(0);
+}
 const catalog=JSON.parse(await readFile('theater-data/theaters-master.json','utf8'));
 const notices=JSON.parse(await readFile('theater-data/verified-notices.json','utf8'));
 await mkdir(dir,{recursive:true});

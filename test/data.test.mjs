@@ -17,6 +17,7 @@ import {routePoints} from '../drive-thru.mjs';
 import {card,theaterPath} from '../detail-format.mjs';
 import {additionalShows,districtTheater,kobisLookup,kobisSchedule,kobisSchedulePage} from '../scripts/kobis.mjs';
 import {operatorProgram,jejuImageShows} from '../scripts/operator-schedules.mjs';
+import {autoRefreshGuard} from '../scripts/refresh-guard.mjs';
 const day='2026-11-30', row={title:'폭설',time:'19:20'};
 const venue={id:'one',name:'광주 극장',region:'호남',city:'광주',address:'북구',operation:'open',suv:'conditional',booking:'both',food:'yes',schedule:{date:day,status:'confirmed',checkedAt:day+'T09:00:00+09:00',source:'https://example.org/',shows:[row]}};
 test('drive-thru ranks by driving time, handles dated closures and identifies store-only hours',()=>{
@@ -472,4 +473,18 @@ test('scoped Dec 17–22 review separates the uncorroborated show from confirmed
   assert.deepEqual(currentSchedule({...t,id:'other'},date).shows,schedule.shows);
   assert.deepEqual(currentSchedule({...t,schedule:{...schedule,date:'2026-12-23'}},'2026-12-23').shows,schedule.shows);
   assert.deepEqual(currentSchedule({...t,schedule:{...schedule,operator:{date,status:'confirmed',shows:[suspect]}}},date).shows,schedule.shows);
+});
+
+test('delayed schedule and push refreshes keep a snapshot that was manually confirmed today',()=>{
+  const now=new Date('2026-12-22T02:57:17Z'),updatedAt='2026-12-21T22:24:21Z';
+  const manual='김동기 <kdkdongki1997@gmail.com>',bot='github-actions[bot] <41898282+github-actions[bot]@users.noreply.github.com>';
+  assert.deepEqual(autoRefreshGuard('schedule',now,updatedAt,manual),{skip:true,author:manual});
+  assert.equal(autoRefreshGuard('push',now,updatedAt,manual).skip,true);
+  assert.equal(autoRefreshGuard('workflow_dispatch',now,updatedAt,manual).skip,false);
+  assert.equal(autoRefreshGuard(undefined,now,updatedAt,manual).skip,false);
+  assert.equal(autoRefreshGuard('schedule',now,updatedAt,bot).skip,false);
+  assert.equal(autoRefreshGuard('schedule',now,updatedAt,'').skip,false);
+  assert.equal(autoRefreshGuard('schedule',now,updatedAt,undefined).skip,false);
+  assert.equal(autoRefreshGuard('schedule',new Date('2026-12-22T22:00:00Z'),updatedAt,manual).skip,false);
+  assert.equal(autoRefreshGuard('schedule',now,'not-a-date',manual).skip,false);
 });
