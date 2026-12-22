@@ -1228,3 +1228,8 @@ ts	id	event	commit	hash	note	result
 2026-12-16T23:00:00Z	comparison	sync	da2a894	df916121c27f42f4	Reviewed the pending cinema row separation and comparison rendering. Confirmed rows retain their ordering and filters. The comparison check passed.	holds
 2026-12-16T23:00:00Z	drive-thru	sync	da2a894	821a261b72284d26	Reviewed the venue detail render changes; pending cinema rows do not change drive-thru distance, hours or ranking. The drive-thru check passed.	holds
 2026-12-16T23:00:00Z	journey	sync	da2a894	6d2cbcb45f96898e	Reviewed the map pin zoom and tile replacement checks, browser journey additions, pending row rendering and Pages projection. The browser journey passed on the current main.	holds
+2026-12-22T08:23:36Z	refresh-guard	add	88a3d54a	2927ddd1f9c3c3bb	A delayed schedule or push refresh keeps a snapshot a person confirmed for the same KST day, while workflow_dispatch still collects.	unchecked
+2026-12-22T08:23:38Z	refresh-guard	run	88a3d54a	2927ddd1f9c3c3bb	exit 0, 0.1 s	holds
+2026-12-22T08:23:38Z	refresh	run	88a3d54a	cce973f89e6f2380	exit 0, 0.3 s	holds
+2026-12-22T08:23:39Z	refresh-guard	sync	88a3d54a	2927ddd1f9c3c3bb	Read the new guard: schedule and push refreshes skip only when a non-bot commit last changed latest.json for today's KST date, and workflow_dispatch is exempt. The seeded-defect run failed and the delayed-refresh test passed.	holds
+2026-12-22T08:23:39Z	refresh	sync	88a3d54a	cce973f89e6f2380	Added the auto-refresh guard hook at the top of the collector and an end-to-end check in verify/refresh.mjs: a delayed schedule keeps a manually confirmed snapshot, while workflow_dispatch still collects. Offline, archive and confirmation-loss checks still pass.	holds

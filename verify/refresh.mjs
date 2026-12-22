@@ -61,6 +61,36 @@ try {
     if(t.id!=='jeju')assert.deepEqual(t.schedule.listedShows,[show]);
   }
   console.log('PASS same-day public notices survive unreadable responses while undated rows stay separate');
+  const guarded = await mkdtemp(join(tmpdir(), 'drive-in-guard-'));
+  try {
+    const guardedData = join(guarded, 'theater-data');
+    await mkdir(guardedData);
+    await writeFile(join(guardedData, 'theaters-master.json'), JSON.stringify(venues));
+    await writeFile(join(guardedData, 'verified-notices.json'), '[]');
+    const confirmed = validate({ ...current, updatedAt: new Date().toISOString() });
+    await writeFile(join(guardedData, 'latest.json'), JSON.stringify(confirmed));
+    const git = (...args) => execFileSync('git', args, { cwd: guarded, stdio: 'pipe', env: {
+      ...process.env, GIT_AUTHOR_NAME: 'Tester', GIT_AUTHOR_EMAIL: 'tester@example.org',
+      GIT_COMMITTER_NAME: 'Tester', GIT_COMMITTER_EMAIL: 'tester@example.org'
+    } });
+    git('init', '-q');
+    git('add', '.');
+    git('commit', '-q', '-m', 'Confirm today showtimes');
+    const before = await readFile(join(guardedData, 'latest.json'), 'utf8');
+    const guardSummary = join(guarded, 'summary-guard.md');
+    execFileSync(process.execPath, ['--import', pathToFileURL(offline).href, collector], {
+      cwd: guarded, env: { ...process.env, GITHUB_EVENT_NAME: 'schedule', GITHUB_STEP_SUMMARY: guardSummary, USE_CODEX: '0', KMA_SERVICE_KEY: '' }, stdio: 'pipe'
+    });
+    assert.equal(await readFile(join(guardedData, 'latest.json'), 'utf8'), before, 'a delayed schedule must not overwrite a snapshot confirmed today');
+    assert.match(await readFile(guardSummary, 'utf8'), /수동 확인/, 'the skipped run must report the manual confirmation');
+    execFileSync(process.execPath, ['--import', pathToFileURL(offline).href, collector], {
+      cwd: guarded, env: { ...process.env, GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_STEP_SUMMARY: guardSummary, USE_CODEX: '0', KMA_SERVICE_KEY: '' }, stdio: 'pipe'
+    });
+    assert.notEqual(await readFile(join(guardedData, 'latest.json'), 'utf8'), before, 'workflow_dispatch must still collect');
+    console.log('PASS delayed schedule keeps a manually confirmed snapshot while workflow_dispatch still collects');
+  } finally {
+    await rm(guarded, { recursive: true, force: true });
+  }
 } finally {
   await rm(cwd, { recursive: true, force: true });
 }

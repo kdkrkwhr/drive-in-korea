@@ -1,4 +1,6 @@
 import {execFileSync} from 'node:child_process';
+import {existsSync} from 'node:fs';
+import path from 'node:path';
 import {koreaDay} from '../model.mjs';
 
 const BOT_AUTHOR = 'github-actions[bot]';
@@ -28,6 +30,7 @@ async function apiDataCommitAuthor(repo) {
 
 // Actions checks out only the latest commit, so the file log is empty when HEAD changed another file.
 export async function lastDataCommitAuthor(dir = '.') {
+  if (!existsSync(path.join(dir, '.git'))) return '';
   try {
     const author = execFileSync('git', ['log', '-1', '--format=%an <%ae>', '--', 'theater-data/latest.json'], {cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore']}).trim();
     if (author) return author;

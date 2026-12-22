@@ -1,0 +1,3 @@
+Seeded change: return {skip: false} from autoRefreshGuard even when today's snapshot was manually confirmed.
+FAIL AssertionError [ERR_ASSERTION]: delayed schedule and push refreshes keep a snapshot that was manually confirmed today
+Expected values to be strictly deep-equal: { skip: false } vs { skip: true, author: '김동기 <kdkdongki1997@gmail.com>' }
