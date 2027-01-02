@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "updatedAt": "2027-01-01T22:32:20Z",
+  "updatedAt": "2027-01-02T10:23:42.080Z",
   "theaters": [
     {
       "id": "gwangju",
@@ -647,18 +647,82 @@
       "upcomingSchedules": [
         {
           "date": "2027-01-03",
-          "status": "unavailable",
+          "status": "confirmed",
           "source": "https://carmovie.co.kr/screening-information",
-          "checkedAt": "2027-01-01T22:21:48.488Z",
-          "shows": [],
-          "reason": "noDatedProgram",
+          "checkedAt": "2027-01-02T10:23:42.080Z",
+          "shows": [
+            {
+              "title": "신병 더 무비: 군병원에 귀신이 산다",
+              "time": "18:40",
+              "rating": "15세이상관람가",
+              "runtime": 96,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_6131d64c09f74fedb5d2261d60a76b08.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20267725"
+            },
+            {
+              "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+              "time": "18:40",
+              "rating": "15세이상관람가",
+              "runtime": 106,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_adbd54508c6342c8ae711bc62392602c.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20240822"
+            },
+            {
+              "title": "신병 더 무비: 군병원에 귀신이 산다",
+              "time": "21:40",
+              "rating": "15세이상관람가",
+              "runtime": 96,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_6131d64c09f74fedb5d2261d60a76b08.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20267725"
+            },
+            {
+              "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+              "time": "21:40",
+              "rating": "15세이상관람가",
+              "runtime": 106,
+              "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_adbd54508c6342c8ae711bc62392602c.jpg",
+              "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20240822"
+            }
+          ],
           "operator": {
             "date": "2027-01-03",
-            "status": "unavailable",
+            "status": "confirmed",
             "source": "https://carmovie.co.kr/screening-information",
-            "checkedAt": "2027-01-01T22:21:48.488Z",
-            "shows": [],
-            "reason": "noDatedProgram"
+            "checkedAt": "2027-01-02T10:23:42.080Z",
+            "shows": [
+              {
+                "title": "신병 더 무비: 군병원에 귀신이 산다",
+                "time": "18:40",
+                "rating": "15세이상관람가",
+                "runtime": 96,
+                "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_6131d64c09f74fedb5d2261d60a76b08.jpg",
+                "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20267725"
+              },
+              {
+                "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+                "time": "18:40",
+                "rating": "15세이상관람가",
+                "runtime": 106,
+                "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_adbd54508c6342c8ae711bc62392602c.jpg",
+                "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20240822"
+              },
+              {
+                "title": "신병 더 무비: 군병원에 귀신이 산다",
+                "time": "21:40",
+                "rating": "15세이상관람가",
+                "runtime": 96,
+                "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_6131d64c09f74fedb5d2261d60a76b08.jpg",
+                "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20267725"
+              },
+              {
+                "title": "실연당한 사람들을 위한 일곱 시 조찬모임",
+                "time": "21:40",
+                "rating": "15세이상관람가",
+                "runtime": 106,
+                "posterUrl": "https://www.kobis.or.kr/common/mast/movie/2026/12/thumb_x192/thn_adbd54508c6342c8ae711bc62392602c.jpg",
+                "metadataSource": "https://www.kobis.or.kr/kobis/mobile/mast/mvie/searchMovieDtl.do?movieCd=20240822"
+              }
+            ]
           },
           "kobis": {
             "directory": "https://www.kobis.or.kr/kobis/business/mast/thea/findTheaterSchedule.do?wideareaCd=0105002&basareaCd=010600222&theaCd=002149",
@@ -7923,6 +7987,10 @@
     "./theaters/jeju/sessions/2027-01-02-2020-1z256m4n766sl/",
     "./theaters/jeju/sessions/2027-01-02-2210-1mg62z48dcca9/",
     "./theaters/pocheon/sessions/2027-01-02-1950-1z256m4n766sl/",
-    "./theaters/pocheon/sessions/2027-01-02-2150-1mg62z48dcca9/"
+    "./theaters/pocheon/sessions/2027-01-02-2150-1mg62z48dcca9/",
+    "./theaters/jayuro/sessions/2027-01-03-1840-1mg62z48dcca9/",
+    "./theaters/jayuro/sessions/2027-01-03-1840-1z256m4n766sl/",
+    "./theaters/jayuro/sessions/2027-01-03-2140-1mg62z48dcca9/",
+    "./theaters/jayuro/sessions/2027-01-03-2140-1z256m4n766sl/"
   ]
 }
