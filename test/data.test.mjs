@@ -317,6 +317,27 @@ test('operator feeds isolate venue, weekday and date; undated hours stay outside
   const undated=await operatorProgram({id:'pocheon'},'<p>1회 7:50 (pm)<br>폭설</p>',day);
   assert.deepEqual(undated,{listedShows:[{time:'19:50',title:'폭설'}]});
 });
+test('Jayuro only confirms future screenings inside a printed date range including year rollover',async()=>{
+  const film=(heading,title)=>[heading,'개봉 2026.12.30.','소개',title,
+    '30일 수요일','1회 : PM 07시 30분','2회 : PM 09시 40분',
+    '31일(목) - 1월 3일','1회 : PM 06시 40분','2회 : PM 09시 40분'].join('<br>');
+  const first='신병 더무비 군병원에 귀신이 산다',second='실연당한 사람들을 위한 일곱시 조찬모임';
+  const html=film(first+':<br>상영중',first)+'<br>'+
+    film('실연당한 사람들을 위한 일곱시<br>조찬모임: 상영중','실연당한 사람들을 위한<br>일곱시 조찬모임')+
+    '<br>고딩형사: 상영예정작<br>개봉 2027.01.13.<br>고딩형사<br>1월 13일 - 1월 16일<br>1회 : PM 08시 00분';
+  const run=(date,future=true,source=html)=>operatorProgram({id:'jayuro'},source,date,null,null,{future});
+  const expected=[first,second].flatMap(title=>['18:40','21:40'].map(time=>({title,time,releaseDate:'2026-12-30'})));
+  for(const date of ['2026-12-31','2027-01-01','2027-01-02','2027-01-03']){
+    assert.deepEqual((await run(date)).shows,expected);
+    assert.deepEqual((await run(date,false)).shows,expected);
+  }
+  for(const date of ['2026-12-30','2027-01-04','2027-01-13','2032-01-03'])
+    assert.deepEqual(await run(date),{reason:'noDatedProgram'});
+  assert.deepEqual(await run('2027-01-03',true,html.replaceAll('31일(목)','31일(금)')),{reason:'noDatedProgram'});
+  const recurring='폭설: 상영중<br>개봉 2026.11.18.<br>폭설<br>월 - 금요일<br>1회 : PM 07시 40분';
+  assert.deepEqual(await run('2026-11-30',true,recurring),{reason:'noDatedProgram'});
+  assert.equal((await run('2026-11-30',false,recurring)).shows[0].time,'19:40');
+});
 test('operator OCR requires the printed KST date, numbered row, time and corroborated movie title',()=>{
   const line=(n,text,x,y)=>['5','1',n,'1','1','1',x,y,30,20,95,text].join('\t');
   const tsv=[line(1,"2026'11월.30일.(월)상영시간표",100,10),line(2,'상영시작',150,100),line(3,'영화',400,100),

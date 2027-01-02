@@ -49,25 +49,67 @@ function pyeongtaekShows(data,day){
   }
   return rows;
 }
-function jayuroShows(html,day){
+// Jayuro prints ranges such as "31일(목) - 1월 3일". The missing month
+// is implied by the other endpoint, not by the requested screening date.
+function jayuroPrintedDay(label,day,releaseDate){
+  const range=/^(?:(\d{1,2})월\s*)?(\d{1,2})일\s*(?:\(([일월화수목금토])(?:요일)?\)|([일월화수목금토])요일)?(?:\s*[-~～–]\s*(?:(\d{1,2})월\s*)?(\d{1,2})일\s*(?:\(([일월화수목금토])(?:요일)?\)|([일월화수목금토])요일)?)?$/.exec(label);
+  if(!range)return null;
+  const [,sm,sd,sw,swLong,em,ed,ew,ewLong]=range;
+  if(!sm&&!em)return false; // no calendar month: do not infer from weekday alone
+  const startMonth=sm?+sm:(+sd>+ed?(+em+10)%12+1:+em);
+  const endMonth=em?+em:(ed&&+ed<+sd?startMonth%12+1:startMonth);
+  const date=(y,m,d)=>{
+    if(m<1||m>12||+d<1||+d>31)return null;
+    const value=new Date(Date.UTC(y,m-1,+d));
+    return value.getUTCMonth()===m-1&&value.getUTCDate()===+d?value:null;
+  };
+  const age=Date.parse(day)-Date.parse(releaseDate);
+  if(!(age>=0&&age<=180*86400000))return false;
+  const requested=Date.parse(day),year=Number(day.slice(0,4));
+  return [year-1,year].some(y=>{
+    const first=date(y,startMonth,sd),last=date(y+Number(endMonth<startMonth),endMonth,ed||sd);
+    if(!first||!last||last<first||last-first>6*86400000)return false;
+    const w1=sw||swLong,w2=ew||ewLong;
+    return (!w1||weekdays[first.getUTCDay()]===w1)&&(!w2||weekdays[last.getUTCDay()]===w2)&&+first<=requested&&requested<=+last;
+  });
+}
+function jayuroShows(html,day,{future=false}={}){
   const text=lines(html),rows=[];
   let film=null,inTimes=false,inDay=false;
-  for(const line of text){
-    const heading=/^(.{1,90}?)\s*:\s*(상영중|상영예정작)$/.exec(line);
-    if(heading){film=heading[2]==='상영중'?{title:heading[1].trim()}:null;inTimes=false;inDay=false;continue;}
+  const compact=s=>s.replace(/\s/g,'');
+  for(let i=0;i<text.length;i++){
+    const line=text[i],previous=text[i-1]||'';
+    // Some title cards wrap the film name or "상영중" onto another line.
+    const split=/^상영(?:중|예정작)$/.test(line)&&previous.endsWith(':');
+    const heading=/^(.{1,120}?)\s*:\s*(상영중|상영예정작)$/.exec(split?previous+' '+line:line);
+    if(heading){
+      const start=i-Number(split);
+      const titles=[heading[1].trim()];
+      for(let n=1;n<=2&&start-n>=0;n++)titles.push(text.slice(start-n,start).join(' ')+' '+heading[1].trim());
+      film=heading[2]==='상영중'?{titles}:null;
+      inTimes=false;inDay=false;continue;
+    }
     if(!film)continue;
     const release=/^개봉\s*(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})/.exec(line);
     if(release)film.releaseDate=[release[1],release[2].padStart(2,'0'),release[3].padStart(2,'0')].join('-');
-    if(line===film.title){inTimes=true;continue;}
+    if(!inTimes&&film.releaseDate){
+      // Require the published schedule heading to repeat the film title;
+      // choose the longest exact whitespace-insensitive match on both sides.
+      const repeated=film.titles.slice().reverse().find(title=>
+        [0,1,2].some(n=>i>=n&&compact(text.slice(i-n,i+1).join(' '))===compact(title)));
+      if(repeated){film.title=repeated;inTimes=true;continue;}
+    }
     if(!inTimes||!film.releaseDate||film.releaseDate>day)continue;
+    const printed=jayuroPrintedDay(line,day,film.releaseDate);
+    if(printed!==null){inDay=printed;continue;}
     const range=/^([일월화수목금토])(?:요일)?(?:\s*[-~]\s*([일월화수목금토]))?요일$/.exec(line);
     if(range){
       const first=weekdays.indexOf(range[1]),last=weekdays.indexOf(range[2]||range[1]);
-      inDay=(weekdays.indexOf(weekday(day))-first+7)%7<=(last-first+7)%7;continue;
+      inDay=!future&&(weekdays.indexOf(weekday(day))-first+7)%7<=(last-first+7)%7;continue;
     }
     const time=/^\d+회\s*:\s*(AM|PM)\s*(\d{1,2})시\s*(\d{1,2})분$/i.exec(line);
     if(!time){inDay=false;continue;}
-    const row={...film,time:clock(time[1],time[2],time[3])};
+    const row={title:film.title,releaseDate:film.releaseDate,time:clock(time[1],time[2],time[3])};
     if(inDay&&validRow(row))rows.push(row);
   }
   return rows;
@@ -218,10 +260,13 @@ async function choiProgram(html,day,load) {
 
 export async function operatorProgram(t,html,day,note,load,{future=false}={}){
   // Current listings and recurring weekdays have no published end date.
-  if(future&&['pyeongtaek','jayuro','pocheon','starlight'].includes(t.id))return {reason:'noDatedProgram'};
+  if(future&&['pyeongtaek','pocheon','starlight'].includes(t.id))return {reason:'noDatedProgram'};
   if(bookingCodes[t.id])return {shows:bookingShows(JSON.parse(html),bookingCodes[t.id],day)};
   if(t.id==='pyeongtaek')return {shows:pyeongtaekShows(JSON.parse(html),day)};
-  if(t.id==='jayuro')return {shows:jayuroShows(html,day)};
+  if(t.id==='jayuro'){
+    const shows=jayuroShows(html,day,{future});
+    return shows.length?{shows}:future?{reason:'noDatedProgram'}:{shows};
+  }
   if(t.id==='gangneung')return {shows:await gangneungShows(t,html,day,note,load)};
   if(t.id==='choi')return choiProgram(html,day,load);
   if(t.id==='jeju')return jejuProgram(html,day,note,load);
