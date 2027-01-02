@@ -317,7 +317,7 @@ test('operator feeds isolate venue, weekday and date; undated hours stay outside
   const undated=await operatorProgram({id:'pocheon'},'<p>1회 7:50 (pm)<br>폭설</p>',day);
   assert.deepEqual(undated,{listedShows:[{time:'19:50',title:'폭설'}]});
 });
-test('Jayuro only confirms future screenings inside a printed date range including year rollover',async()=>{
+test('Jayuro operator only confirms future screenings inside a printed date range including year rollover',async()=>{
   const film=(heading,title)=>[heading,'개봉 2026.12.30.','소개',title,
     '30일 수요일','1회 : PM 07시 30분','2회 : PM 09시 40분',
     '31일(목) - 1월 3일','1회 : PM 06시 40분','2회 : PM 09시 40분'].join('<br>');
